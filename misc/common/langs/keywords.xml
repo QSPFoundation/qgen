@@ -42,7 +42,7 @@
     <Keyword name="savegame" desc="SAVEGAME [$file] - save the game state"/>
     <Keyword name="openqst" desc="OPENQST [$file] - open and run a game file"/>
     <Keyword name="inclib" desc="INCLIB [$file] - add locations from the specified file"/>
-    <Keyword name="freelib" desc="FREELIB - remove all locations added via INCLIB"/>
+    <Keyword name="freelib" desc="FREELIB [$file] - remove the locations added via INCLIB from the specified file / from all files"/>
     <Keyword name="refint" desc="REFINT - refresh the user interface"/>
     <Keyword name="showacts" desc="SHOWACTS [#show] - show / hide the action list"/>
     <Keyword name="showinput" desc="SHOWINPUT [#show] - show / hide the input line"/>
