@@ -31,6 +31,7 @@ Controls::Controls()
 
     _settings = new Settings();
     _container = new DataContainer();
+    _search = new GameSearch(_container);
 
 #ifdef __WXMSW__
     _keysParser = new KeysParser(_settings->GetHotKeys());
@@ -44,6 +45,7 @@ Controls::Controls()
 Controls::~Controls()
 {
     delete _settings;
+    delete _search;
     delete _container;
 
 #ifdef __WXMSW__
@@ -66,6 +68,7 @@ int Controls::GetSelectedLocationIndex() const
 
 int Controls::AddLocationByName(const wxString &name)
 {
+    ResetLocationsFilter();
     wxString locName(_locListBox->GetStringSelection());
     wxString folder(_locListBox->GetSelectedFolder());
     int locInd = _container->AddLocation(name);
@@ -324,6 +327,7 @@ void Controls::SortLocations(bool isAscending)
 {
     if (_container->GetLocationsCount() > 1)
     {
+        ResetLocationsFilter();
         SyncWithLocationsList();
         int selFolder = GetSelectedFolderIndex();
         _container->SortLocsInFolder(selFolder, isAscending);
@@ -784,6 +788,7 @@ bool Controls::SaveGame(const wxString &filename, const wxString &password)
 
 bool Controls::LoadGame(const wxString &filename)
 {
+    ResetLocationsFilter();
     _locNotebook->ClosePages(CLOSE_ALL);
 
     bool wasOpened = false;
@@ -839,45 +844,37 @@ bool Controls::JoinGame(const wxString &filename)
 
 void Controls::UpdateLocationsList()
 {
-    size_t locsCount = _container->GetLocationsCount();
     _locListBox->Freeze();
-    _locListBox->Clear();
-    wxString folderName;
-    wxArrayInt locs;
-    int oldPos = -1, pos = 0, folderIndex;
-    while (pos != oldPos)
-    {
-        oldPos = pos;
-        folderIndex = _container->FindFolderForPos(pos);
-        if (folderIndex >= 0)
-        {
-            _locListBox->AddFolder(_container->GetFolderName(folderIndex));
-            ++pos;
-        }
-        if (locs.GetCount() < locsCount)
-        {
-            for (size_t i = 0; i < locsCount; ++i)
-            {
-                if (locs.Index(i) < 0 && _container->GetLocFolder(i) == folderIndex)
-                {
-                    if (folderIndex >= 0)
-                        folderName = _container->GetFolderName(folderIndex);
-                    else
-                    {
-                        if (_container->FindFolderForPos(pos) >= 0)
-                            break;
-                        folderName = wxEmptyString;
-                    }
-                    _locListBox->Insert(_container->GetLocationName(i), wxEmptyString, folderName);
-                    locs.Add(i);
-                    ++pos;
-                }
-            }
-        }
-    }
-    UpdateActionsOnAllLocs();
+    _locListBox->UpdateLocations();
     ShowOpenedLocationsIcons();
     _locListBox->Thaw();
+}
+
+void Controls::SetLocationsFilter(const wxString &filter)
+{
+    if (filter == _locListBox->GetFilter()) return;
+    if (!_locListBox->IsFiltered())
+    {
+        SyncWithLocationsList();
+        _locListBox->SaveExpandedFolders();
+    }
+    wxString locName(_locListBox->GetStringSelection());
+    wxString folderName(_locListBox->GetSelectedFolder());
+    _locListBox->SetFilter(filter);
+    UpdateLocationsList();
+    if (!_locListBox->IsFiltered())
+        _locListBox->RestoreExpandedFolders();
+    if (!locName.IsEmpty())
+        _locListBox->Select(locName);
+    else if (!folderName.IsEmpty())
+        _locListBox->SelectFolder(folderName);
+}
+
+void Controls::ResetLocationsFilter()
+{
+    if (!_locListBox->IsFiltered()) return;
+    _mainFrame->GetLocFilter()->Reset();
+    SetLocationsFilter(wxEmptyString);
 }
 
 bool Controls::IsActionsOnSelectedLocEmpty() const
@@ -891,77 +888,12 @@ bool Controls::IsAllLocsClosed() const
     return (_locNotebook->GetPageCount() == 0);
 }
 
-SearchResult Controls::FindSubString(const wxString& s, const wxString& sub, bool isCaseSensitive, bool isWholeString, bool isRegExp, size_t startInd)
+bool Controls::SearchNextLoc(bool isBackward)
 {
-    size_t subLen, textEndInd, length = s.length();
-    if (isRegExp)
-    {
-        wxRegEx regExp(sub, isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
-        if (!regExp.IsValid())
-        {
-            ShowMessage(QGEN_MSG_INVALIDREGEXP);
-            return SearchResult(true);
-        }
-
-        size_t subStart;
-        wxString textToSearch(s.Mid(startInd));
-        while (regExp.Matches(textToSearch))
-        {
-            if (!regExp.GetMatch(&subStart, &subLen))
-                break;
-            startInd += subStart;
-
-            if (!isWholeString)
-                return SearchResult((int)startInd, textToSearch.Mid(subStart, subLen));
-
-            textEndInd = startInd + subLen;
-            if ((startInd == 0 || QSP_STRCHR(QSP_DELIMS, s[startInd - 1])) &&
-                (textEndInd >= length || QSP_STRCHR(QSP_DELIMS, s[textEndInd])))
-                return SearchResult((int)startInd, textToSearch.Mid(subStart, subLen));
-
-            ++startInd;
-            textToSearch = s.Mid(startInd);
-        }
-    }
-    else
-    {
-        wxString sourceText(isCaseSensitive ? s : s.Upper());
-        wxString textToFind(isCaseSensitive ? sub : sub.Upper());
-        subLen = sub.length();
-        while (true)
-        {
-            /* We search depending on casing setting, but the found text always matches the source */
-            startInd = sourceText.find(textToFind, startInd);
-            if (startInd == wxString::npos)
-                break;
-
-            if (!isWholeString)
-                return SearchResult((int)startInd, s.Mid(startInd, subLen));
-
-            textEndInd = startInd + subLen;
-            if ((startInd == 0 || QSP_STRCHR(QSP_DELIMS, s[startInd - 1])) &&
-                (textEndInd >= length || QSP_STRCHR(QSP_DELIMS, s[textEndInd])))
-                return SearchResult((int)startInd, s.Mid(startInd, subLen));
-
-            ++startInd;
-        }
-    }
-    return SearchResult();
-}
-
-bool Controls::SearchNextLoc()
-{
-    size_t locsCount = _container->GetLocationsCount();
-    _dataSearch.FindAt = SEARCH_LOCNAME;
-    _dataSearch.StartPos = -1;
-    _dataSearch.FoundString.Clear();
-    if (++_dataSearch.LocIndex >= locsCount) _dataSearch.LocIndex = 0;
-    if (++_dataSearch.LocsChecked >= locsCount)
-    {
-        ShowMessage(_dataSearch.FoundAny ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
-        return false;
-    }
-    return true;
+    if (_search->SkipLocation(isBackward))
+        return true;
+    ShowMessage(_search->HasFoundAny() ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
+    return false;
 }
 
 void Controls::JumpToSelectedLoc()
@@ -992,233 +924,120 @@ wxString Controls::GetSelectedWord() const
     return wxEmptyString;
 }
 
-bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp)
+bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
 {
-    wxString data;
-    wxString locName;
-    wxString actName;
-    LocationPage *page = NULL;
-    size_t locsCount = _container->GetLocationsCount();
-    if (!locsCount) return false;
+    if (!_container->GetLocationsCount()) return false;
     SyncWithLocationsList();
 
     _locNotebook->SaveOpenPages();
 
-    if (_dataSearch.LocIndex >= locsCount)
-        _dataSearch.LocIndex = 0;
+    int locIndex = GetSelectedLocationIndex();
+    if (locIndex < 0) locIndex = 0;
 
-    if (toFindAgain
-        || str != _dataSearch.SearchString
-        || _dataSearch.LocsChecked >= locsCount)
+    switch (_search->Find(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward, locIndex))
     {
-        InitSearchData();
-        int locIndex = GetSelectedLocationIndex();
-        if (locIndex < 0) locIndex = 0;
-        _dataSearch.LocIndex = locIndex;
+    case SEARCH_FOUND:
+        ShowFoundString();
+        return true;
+    case SEARCH_ENDED:
+        ShowMessage(_search->HasFoundAny() ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
+        break;
+    case SEARCH_BADREGEXP:
+        ShowMessage(QGEN_MSG_INVALIDREGEXP);
+        break;
     }
+    return false;
+}
 
-    _dataSearch.FoundAt = SEARCH_NONE;
-    _dataSearch.SearchString = str;
-
-    SearchResult searchRes;
-    while (true) // we stop when _dataSearch.LocsChecked >= locsCount
+void Controls::ShowFoundString()
+{
+    wxString locName(_container->GetLocationName(_search->GetLocIndex()));
+    size_t actIndex = _search->GetActIndex();
+    long startPos = _search->GetFoundPos();
+    long endPos = startPos + _search->GetFoundString().length();
+    bool isListed = _locListBox->Select(locName);
+    if (!isListed) _locListBox->UnselectAll();
+    LocationPage *page = ShowLocation(locName);
+    switch (_search->GetFoundAt())
     {
-        locName = _container->GetLocationName(_dataSearch.LocIndex);
-        if (_dataSearch.FindAt == SEARCH_LOCNAME)
+    case SEARCH_LOCNAME:
+        if (isListed) _locListBox->SetFocus();
+        break;
+    case SEARCH_LOCDESC:
+        if (page) page->SelectLocDescString(startPos, endPos);
+        break;
+    case SEARCH_LOCCODE:
+        if (page) page->SelectLocCodeString(startPos, endPos);
+        break;
+    case SEARCH_ACTNAME:
+        if (page) page->SelectAction(actIndex);
+        break;
+    case SEARCH_PATHPICT:
+        if (page)
         {
-            _dataSearch.FindAt = SEARCH_LOCDESC;
-            _dataSearch.StartPos = -1;
-            _dataSearch.FoundString.Clear();
-            searchRes = FindSubString(locName, str, isCaseSensitive, isWholeString, isRegExp);
-            if (searchRes.IsError) return false;
-            if (searchRes.Position >= 0)
-            {
-                _locListBox->Select(locName);
-                ShowLocation(locName);
-                _locListBox->SetFocus();
-                _dataSearch.FoundAt = SEARCH_LOCNAME;
-                _dataSearch.FoundAny = true;
-                return true;
-            }
+            page->SelectAction(actIndex);
+            page->SelectPicturePathString(startPos, endPos);
         }
-        if (_dataSearch.FindAt == SEARCH_LOCDESC)
+        break;
+    case SEARCH_ACTCODE:
+        if (page)
         {
-            data = _container->GetLocationDesc(_dataSearch.LocIndex);
-            searchRes = FindSubString(data, str, isCaseSensitive, isWholeString, isRegExp, _dataSearch.StartPos + 1);
-            if (searchRes.IsError) return false;
-            if (searchRes.Position >= 0)
-            {
-                _locListBox->Select(locName);
-                page = ShowLocation(locName);
-                if (page) page->SelectLocDescString(searchRes.Position, searchRes.Position + searchRes.FoundString.length());
-                _dataSearch.StartPos = searchRes.Position;
-                _dataSearch.FoundString = searchRes.FoundString;
-                _dataSearch.FoundAt = SEARCH_LOCDESC;
-                _dataSearch.FoundAny = true;
-                return true;
-            }
-            else
-            {
-                _dataSearch.FindAt = SEARCH_LOCCODE;
-                _dataSearch.StartPos = -1;
-                _dataSearch.FoundString.Clear();
-            }
+            page->SelectAction(actIndex);
+            page->SelectActionCodeString(startPos, endPos);
         }
-
-        if (_dataSearch.FindAt == SEARCH_LOCCODE)
-        {
-            data = _container->GetLocationCode(_dataSearch.LocIndex);
-            searchRes = FindSubString(data, str, isCaseSensitive, isWholeString, isRegExp, _dataSearch.StartPos + 1);
-            if (searchRes.IsError) return false;
-            if (searchRes.Position >= 0)
-            {
-                _locListBox->Select(locName);
-                page = ShowLocation(locName);
-                if (page) page->SelectLocCodeString(searchRes.Position, searchRes.Position + searchRes.FoundString.length());
-                _dataSearch.StartPos = searchRes.Position;
-                _dataSearch.FoundString = searchRes.FoundString;
-                _dataSearch.FoundAt = SEARCH_LOCCODE;
-                _dataSearch.FoundAny = true;
-                return true;
-            }
-            else
-            {
-                _dataSearch.FindAt = SEARCH_ACTNAME;
-                _dataSearch.StartPos = -1;
-                _dataSearch.FoundString.Clear();
-                _dataSearch.ActIndex = 0;
-            }
-        }
-
-        size_t actsCount = _container->GetActionsCount(_dataSearch.LocIndex);
-
-        for (; _dataSearch.ActIndex < actsCount; ++_dataSearch.ActIndex)
-        {
-            if (_dataSearch.FindAt == SEARCH_ACTNAME)
-            {
-                actName = _container->GetActionName(_dataSearch.LocIndex, _dataSearch.ActIndex);
-                searchRes = FindSubString(actName, str, isCaseSensitive, isWholeString, isRegExp, _dataSearch.StartPos + 1);
-                if (searchRes.IsError) return false;
-                if (searchRes.Position >= 0)
-                {
-                    _locListBox->Select(locName);
-                    page = ShowLocation(locName);
-                    if (page) page->SelectAction(_dataSearch.ActIndex);
-                    _dataSearch.StartPos = searchRes.Position;
-                    _dataSearch.FoundString = searchRes.FoundString;
-                    _dataSearch.FoundAt = SEARCH_ACTNAME;
-                    _dataSearch.FoundAny = true;
-                    return true;
-                }
-                else
-                {
-                    _dataSearch.FindAt = SEARCH_PATHPICT;
-                    _dataSearch.StartPos = -1;
-                    _dataSearch.FoundString.Clear();
-                }
-            }
-            if (_dataSearch.FindAt == SEARCH_PATHPICT)
-            {
-                data = _container->GetActionPicturePath(_dataSearch.LocIndex, _dataSearch.ActIndex);
-                searchRes = FindSubString(data, str, isCaseSensitive, isWholeString, isRegExp, _dataSearch.StartPos + 1);
-                if (searchRes.IsError) return false;
-                if (searchRes.Position >= 0)
-                {
-                    _locListBox->Select(locName);
-                    page = ShowLocation(locName);
-                    if (page)
-                    {
-                        page->SelectAction(_dataSearch.ActIndex);
-                        page->SelectPicturePathString(searchRes.Position, searchRes.Position + searchRes.FoundString.length());
-                    }
-                    _dataSearch.StartPos = searchRes.Position;
-                    _dataSearch.FoundString = searchRes.FoundString;
-                    _dataSearch.FoundAt = SEARCH_PATHPICT;
-                    _dataSearch.FoundAny = true;
-                    return true;
-                }
-                else
-                {
-                    _dataSearch.FindAt = SEARCH_ACTCODE;
-                    _dataSearch.StartPos = -1;
-                    _dataSearch.FoundString.Clear();
-                }
-            }
-            if (_dataSearch.FindAt == SEARCH_ACTCODE)
-            {
-                data = _container->GetActionCode(_dataSearch.LocIndex, _dataSearch.ActIndex);
-                searchRes = FindSubString(data, str, isCaseSensitive, isWholeString, isRegExp, _dataSearch.StartPos + 1);
-                if (searchRes.IsError) return false;
-                if (searchRes.Position >= 0)
-                {
-                    _locListBox->Select(locName);
-                    page = ShowLocation(locName);
-                    if (page)
-                    {
-                        page->SelectAction( _dataSearch.ActIndex);
-                        page->SelectActionCodeString(searchRes.Position, searchRes.Position + searchRes.FoundString.length());
-                    }
-                    _dataSearch.StartPos = searchRes.Position;
-                    _dataSearch.FoundString = searchRes.FoundString;
-                    _dataSearch.FoundAt = SEARCH_ACTCODE;
-                    _dataSearch.FoundAny = true;
-                    return true;
-                }
-                else
-                {
-                    _dataSearch.FindAt = SEARCH_ACTNAME;
-                    _dataSearch.StartPos = -1;
-                    _dataSearch.FoundString.Clear();
-                }
-            }
-        }
-        if (!SearchNextLoc()) return false;
+        break;
+    default:
+        break;
     }
 }
 
 bool Controls::ReplaceSearchString(const wxString& replaceString, bool isCaseSensitive, bool isRegExp)
 {
-    if (_dataSearch.FoundAt == SEARCH_NONE) return true;
-    LocationPage *page = _locNotebook->GetPageByLocName(_container->GetLocationName(_dataSearch.LocIndex));
+    if (_search->GetFoundAt() == SEARCH_NONE) return true;
+    size_t locIndex = _search->GetLocIndex();
+    size_t actIndex = _search->GetActIndex();
+    int startPos = _search->GetFoundPos();
+    wxString foundString(_search->GetFoundString());
+    LocationPage *page = _locNotebook->GetPageByLocName(_container->GetLocationName(locIndex));
     wxString temp, newSubString;
 
     if (isRegExp)
     {
-        wxRegEx regExp(_dataSearch.SearchString, isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
+        wxRegEx regExp(_search->GetSearchString(), isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
         if (!regExp.IsValid())
         {
             ShowMessage(QGEN_MSG_INVALIDREGEXP);
             return false;
         }
 
-        wxString newString = _dataSearch.FoundString;
+        wxString newString = foundString;
         regExp.ReplaceFirst(&newString, replaceString);
         newSubString = newString;
     }
     else
         newSubString = replaceString;
 
-    switch (_dataSearch.FoundAt)
+    switch (_search->GetFoundAt())
     {
     case SEARCH_LOCDESC:
-        temp = _container->GetLocationDesc(_dataSearch.LocIndex);
-        temp.replace(_dataSearch.StartPos, _dataSearch.FoundString.length(), newSubString);
-        _container->SetLocationDesc(_dataSearch.LocIndex, temp);
-        if (page) page->ReplaceLocDescString(_dataSearch.StartPos, _dataSearch.StartPos + _dataSearch.FoundString.length(), newSubString);
+        temp = _container->GetLocationDesc(locIndex);
+        temp.replace(startPos, foundString.length(), newSubString);
+        _container->SetLocationDesc(locIndex, temp);
+        if (page) page->ReplaceLocDescString(startPos, startPos + foundString.length(), newSubString);
         break;
     case SEARCH_LOCCODE:
-        temp = _container->GetLocationCode(_dataSearch.LocIndex);
-        temp.replace(_dataSearch.StartPos, _dataSearch.FoundString.length(), newSubString);
-        _container->SetLocationCode(_dataSearch.LocIndex, temp);
-        if (page) page->ReplaceLocCodeString(_dataSearch.StartPos, _dataSearch.StartPos + _dataSearch.FoundString.length(), newSubString);
+        temp = _container->GetLocationCode(locIndex);
+        temp.replace(startPos, foundString.length(), newSubString);
+        _container->SetLocationCode(locIndex, temp);
+        if (page) page->ReplaceLocCodeString(startPos, startPos + foundString.length(), newSubString);
         break;
     case SEARCH_ACTNAME:
-        temp = _container->GetActionName(_dataSearch.LocIndex, _dataSearch.ActIndex);
-        temp.replace(_dataSearch.StartPos, _dataSearch.FoundString.length(), newSubString);
-        if (_container->RenameAction(_dataSearch.LocIndex, _dataSearch.ActIndex, temp))
+        temp = _container->GetActionName(locIndex, actIndex);
+        temp.replace(startPos, foundString.length(), newSubString);
+        if (_container->RenameAction(locIndex, actIndex, temp))
         {
-            if (page) page->RenameAction(_dataSearch.ActIndex, temp);
-            _locListBox->UpdateLocationActions(_container->GetLocationName(_dataSearch.LocIndex));
+            if (page) page->RenameAction(actIndex, temp);
+            _locListBox->UpdateLocationActions(_container->GetLocationName(locIndex));
         }
         else
         {
@@ -1227,38 +1046,25 @@ bool Controls::ReplaceSearchString(const wxString& replaceString, bool isCaseSen
         }
         break;
     case SEARCH_PATHPICT:
-        temp = _container->GetActionPicturePath(_dataSearch.LocIndex, _dataSearch.ActIndex);
-        temp.replace(_dataSearch.StartPos, _dataSearch.FoundString.length(), newSubString);
-        _container->SetActionPicturePath(_dataSearch.LocIndex, _dataSearch.ActIndex, temp);
-        if (page) page->ReplacePicturePathString(_dataSearch.StartPos, _dataSearch.StartPos + _dataSearch.FoundString.length(), newSubString);
+        temp = _container->GetActionPicturePath(locIndex, actIndex);
+        temp.replace(startPos, foundString.length(), newSubString);
+        _container->SetActionPicturePath(locIndex, actIndex, temp);
+        if (page) page->ReplacePicturePathString(startPos, startPos + foundString.length(), newSubString);
         break;
     case SEARCH_ACTCODE:
-        temp = _container->GetActionCode(_dataSearch.LocIndex, _dataSearch.ActIndex);
-        temp.replace(_dataSearch.StartPos, _dataSearch.FoundString.length(), newSubString);
-        _container->SetActionCode(_dataSearch.LocIndex, _dataSearch.ActIndex, temp);
-        if (page) page->ReplaceActionCodeString(_dataSearch.StartPos, _dataSearch.StartPos + _dataSearch.FoundString.length(), newSubString);
+        temp = _container->GetActionCode(locIndex, actIndex);
+        temp.replace(startPos, foundString.length(), newSubString);
+        _container->SetActionCode(locIndex, actIndex, temp);
+        if (page) page->ReplaceActionCodeString(startPos, startPos + foundString.length(), newSubString);
         break;
     }
-    _dataSearch.StartPos += (int)newSubString.length() - 1; /* point to the last char of replacement */
-    _dataSearch.FoundString.Clear();
-    _dataSearch.FoundAt = SEARCH_NONE;
+    _search->SetReplaced(newSubString.length());
     return true;
 }
 
 void Controls::InitSearchData()
 {
-    _dataSearch.SearchString.Clear();
-
-    _dataSearch.FoundAt = SEARCH_NONE;
-    _dataSearch.FindAt = SEARCH_LOCNAME;
-
-    _dataSearch.LocIndex = 0;
-    _dataSearch.ActIndex = 0;
-    _dataSearch.StartPos = -1;
-    _dataSearch.FoundString.Clear();
-
-    _dataSearch.LocsChecked = 0;
-    _dataSearch.FoundAny = false;
+    _search->Init();
 }
 
 void Controls::InitData()
@@ -1271,6 +1077,7 @@ void Controls::InitData()
 
 void Controls::NewGame()
 {
+    ResetLocationsFilter();
     if (!_container->IsEmpty())
     {
         _locNotebook->ClosePages(CLOSE_ALL);
@@ -1294,13 +1101,6 @@ bool Controls::IsGameSaved()
     SyncWithLocationsList();
     _locNotebook->SaveOpenPages();
     return _container->IsSaved();
-}
-
-void Controls::UpdateActionsOnAllLocs()
-{
-    size_t count = _container->GetLocationsCount();
-    for (size_t i = 0; i < count; ++i)
-        _locListBox->UpdateLocationActions(_container->GetLocationName(i));
 }
 
 void Controls::UpdateOpenedLocationsIndexes()
@@ -1639,6 +1439,7 @@ bool Controls::AddFolder()
                 ShowMessage( QGEN_MSG_TOOLONGFOLDERNAME );
             else
             {
+                ResetLocationsFilter();
                 if (_container->AddFolder(name) >= 0)
                 {
                     _locListBox->AddFolder(name);

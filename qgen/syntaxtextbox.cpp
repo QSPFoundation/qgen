@@ -34,6 +34,8 @@ BEGIN_EVENT_TABLE(SyntaxTextBox, wxStyledTextCtrl)
     EVT_STC_DWELLSTART(wxID_ANY, SyntaxTextBox::OnDwellStart)
     EVT_STC_DWELLEND(wxID_ANY, SyntaxTextBox::OnDwellEnd)
     EVT_MOTION(SyntaxTextBox::OnMouseMove)
+    EVT_LEAVE_WINDOW(SyntaxTextBox::OnMouseLeave)
+    EVT_KILL_FOCUS(SyntaxTextBox::OnKillFocus)
 END_EVENT_TABLE()
 
 SyntaxTextBox::SyntaxTextBox(wxWindow *owner, IControls *controls, int style) :
@@ -504,5 +506,19 @@ void SyntaxTextBox::OnMouseMove(wxMouseEvent& event)
 {
     if (!(_style & SYNTAX_STYLE_NOHELPTIPS))
         Tip(PositionFromPoint(event.GetPosition()), false);
+    event.Skip();
+}
+
+void SyntaxTextBox::OnMouseLeave(wxMouseEvent& event)
+{
+    if (!(_style & SYNTAX_STYLE_NOHELPTIPS))
+        CallAfter(&SyntaxTextBox::CallTipCancel);
+    event.Skip();
+}
+
+void SyntaxTextBox::OnKillFocus(wxFocusEvent& event)
+{
+    if (!(_style & SYNTAX_STYLE_NOHELPTIPS))
+        CallAfter(&SyntaxTextBox::CallTipCancel);
     event.Skip();
 }

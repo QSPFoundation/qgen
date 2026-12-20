@@ -42,11 +42,11 @@ BEGIN_EVENT_TABLE(LocationsListBox, wxTreeCtrl)
     EVT_TIMER(ID_SHOW_TIMER, LocationsListBox::OnTimer)
 END_EVENT_TABLE()
 
-LocationsListBox::LocationsListBox(wxTopLevelWindow *parent, wxWindowID id, IControls *controls, long style) :
+LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls, long style) :
     wxTreeCtrl(parent, id, wxDefaultPosition, wxDefaultSize, style), _showTimer(this, ID_SHOW_TIMER)
 {
     _controls = controls;
-    _mainFrame = parent;
+    _mainFrame = mainFrame;
     _needForUpdate = false;
 
     _statesImageList.Create(16, 16);
@@ -207,9 +207,16 @@ wxTreeItemId LocationsListBox::GetFolderByName(const wxString &name)
     return idCur;
 }
 
-void LocationsListBox::Select(const wxString &name)
+bool LocationsListBox::Select(const wxString &name)
 {
     wxTreeItemId itemId(GetLocByName(GetRootItem(), name));
+    if (itemId.IsOk()) SelectItem(itemId);
+    return itemId.IsOk();
+}
+
+void LocationsListBox::SelectFolder(const wxString &name)
+{
+    wxTreeItemId itemId(GetFolderByName(name));
     if (itemId.IsOk()) SelectItem(itemId);
 }
 
@@ -268,6 +275,70 @@ void LocationsListBox::Clear()
     Freeze();
     DeleteChildren(GetRootItem());
     Thaw();
+}
+
+wxTreeItemId LocationsListBox::AppendLocation(const wxTreeItemId &parent, size_t locIndex)
+{
+    DataContainer *container = _controls->GetContainer();
+    bool toShowIcons = _controls->GetSettings()->GetShowLocsIcons();
+    wxTreeItemId id(AppendItem(parent, container->GetLocationName(locIndex), toShowIcons ? ICON_NOTACTIVELOC : -1));
+    size_t actsCount = container->GetActionsCount(locIndex);
+    for (size_t i = 0; i < actsCount; ++i)
+        AppendItem(id, container->GetActionName(locIndex, i), toShowIcons ? ICON_ACTION : -1);
+    return id;
+}
+
+void LocationsListBox::UpdateLocations()
+{
+    DataContainer *container = _controls->GetContainer();
+    wxString upperFilter(_filter.Upper());
+    LocationsGroupArray groups;
+    container->GetLocationsGroups(groups);
+    DeleteChildren(GetRootItem());
+    wxArrayInt locs;
+    for (size_t i = 0; i < groups.GetCount(); ++i)
+    {
+        locs.Clear();
+        for (size_t j = 0; j < groups[i].Locations.GetCount(); ++j)
+        {
+            int locIndex = groups[i].Locations[j];
+            if (!IsFiltered() || container->GetLocationName(locIndex).Upper().Find(upperFilter) != wxNOT_FOUND)
+                locs.Add(locIndex);
+        }
+        wxTreeItemId parent(GetRootItem());
+        if (groups[i].FolderIndex >= 0)
+        {
+            if (IsFiltered() && locs.IsEmpty()) continue;
+            parent = AddFolder(container->GetFolderName(groups[i].FolderIndex));
+        }
+        for (size_t j = 0; j < locs.GetCount(); ++j)
+            AppendLocation(parent, locs[j]);
+        if (IsFiltered() && parent != GetRootItem())
+            Expand(parent);
+    }
+    if (!groups.IsEmpty()) _needForUpdate = true;
+}
+
+void LocationsListBox::SaveExpandedFolders()
+{
+    _expandedFolders.Clear();
+    wxTreeItemIdValue cookie;
+    wxTreeItemId id(GetFirstChild(GetRootItem(), cookie));
+    while (id.IsOk())
+    {
+        if (IsFolderItem(id) && IsExpanded(id))
+            _expandedFolders.Add(GetItemText(id));
+        id = GetNextChild(GetRootItem(), cookie);
+    }
+}
+
+void LocationsListBox::RestoreExpandedFolders()
+{
+    for (size_t i = 0; i < _expandedFolders.GetCount(); ++i)
+    {
+        wxTreeItemId id(GetFolderByName(_expandedFolders[i]));
+        if (id.IsOk()) Expand(id);
+    }
 }
 
 void LocationsListBox::UpdateLocationActions(const wxString &name)
@@ -353,6 +424,7 @@ void LocationsListBox::OnEndLabelEdit(wxTreeEvent &event)
 
 void LocationsListBox::OnBeginDrag(wxTreeEvent &event)
 {
+    if (IsFiltered()) return;
     wxTreeItemId draggedItemId(event.GetItem());
     if (draggedItemId != GetRootItem() && draggedItemId.IsOk())
     {
@@ -465,16 +537,18 @@ void LocationsListBox::ApplyStatesImageList()
         SetImageList(NULL);
 }
 
-void LocationsListBox::AddFolder(const wxString &name)
+wxTreeItemId LocationsListBox::AddFolder(const wxString &name)
 {
+    wxTreeItemId id;
     if (_controls->GetSettings()->GetShowLocsIcons())
     {
-        wxTreeItemId id = AppendItem(GetRootItem(), name, ICON_FOLDER, -1, new FolderItem());
+        id = AppendItem(GetRootItem(), name, ICON_FOLDER, -1, new FolderItem());
         SetItemImage(id, ICON_FOLDEROPENED, wxTreeItemIcon_Expanded);
     }
     else
-        AppendItem(GetRootItem(), name, -1, -1, new FolderItem());
+        id = AppendItem(GetRootItem(), name, -1, -1, new FolderItem());
     _needForUpdate = true;
+    return id;
 }
 
 long LocationsListBox::GetItemType(const wxTreeItemId &id)
@@ -498,23 +572,16 @@ long LocationsListBox::GetItemType(const wxTreeItemId &id)
 
 void LocationsListBox::UpdateFolderLocations(const wxString &name)
 {
-    wxString text;
     wxTreeItemId parent(GetFolderByName(name));
     if (!parent.IsOk()) return;
     DeleteChildren(parent);
     DataContainer *container = _controls->GetContainer();
     int folderIndex = container->FindFolderIndex(name);
-    for (size_t i = 0; i < container->GetLocationsCount(); ++i)
+    size_t locsCount = container->GetLocationsCount();
+    for (size_t i = 0; i < locsCount; ++i)
     {
         if (container->GetLocFolder(i) == folderIndex)
-        {
-            text = container->GetLocationName(i);
-            if (_controls->GetSettings()->GetShowLocsIcons())
-                AppendItem(parent, text, ICON_NOTACTIVELOC);
-            else
-                AppendItem(parent, text);
-            UpdateLocationActions(text);
-        }
+            AppendLocation(parent, i);
     }
     _controls->ShowOpenedLocationsIcons();
 }
@@ -547,12 +614,20 @@ void LocationsListBox::SetFolderName(const wxString &name, const wxString &newNa
 
 void LocationsListBox::UpdateDataContainer()
 {
-    long locPos = -1, folderPos = -1, pos = -1;
-    UpdateDataContainer(GetRootItem(), -1, &locPos, &folderPos, &pos);
+    DataContainer *container = _controls->GetContainer();
+    size_t locsCount = container->GetLocationsCount();
+    LocationIndexTable locIndexes;
+    for (size_t i = 0; i < locsCount; ++i)
+        locIndexes[container->GetLocationName(i).Upper()] = i;
+    wxArrayInt order;
+    long folderPos = -1, pos = -1;
+    UpdateDataContainer(GetRootItem(), -1, locIndexes, order, &folderPos, &pos);
+    container->ArrangeLocations(order);
     _needForUpdate = false;
 }
 
-void LocationsListBox::UpdateDataContainer( const wxTreeItemId &parent, long folder, long *locPos, long *folderPos, long *pos)
+void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long folder,
+    const LocationIndexTable &locIndexes, wxArrayInt &order, long *folderPos, long *pos)
 {
     DataContainer *container = _controls->GetContainer();
     wxTreeItemIdValue cookie;
@@ -566,14 +641,16 @@ void LocationsListBox::UpdateDataContainer( const wxTreeItemId &parent, long fol
             long curInd = container->FindFolderIndex(GetItemText(idCur));
             container->SetFolderPos(curInd, *pos);
             container->MoveFolder(curInd, *folderPos);
-            UpdateDataContainer(idCur, *folderPos, locPos, folderPos, pos);
+            UpdateDataContainer(idCur, *folderPos, locIndexes, order, folderPos, pos);
         }
         else
         {
-            ++(*locPos);
-            long curInd = container->FindLocationIndex(GetItemText(idCur));
-            container->SetLocFolder(curInd, folder);
-            container->MoveLocationTo(curInd, *locPos);
+            LocationIndexTable::const_iterator it = locIndexes.find(GetItemText(idCur).Upper());
+            if (it != locIndexes.end())
+            {
+                container->SetLocFolder(it->second, folder);
+                order.Add(it->second);
+            }
         }
         idCur = GetNextChild(parent, cookie);
     }

@@ -349,6 +349,9 @@ msgstr "Expand all"
 msgid "File was changed"
 msgstr "File was changed"
 
+msgid "Filter"
+msgstr "Filter"
+
 msgid "Find / Replace"
 msgstr "Find / Replace"
 
@@ -710,6 +713,9 @@ msgstr "Save game into another file... (Ctrl+W)"
 
 msgid "Save text file"
 msgstr "Save text file"
+
+msgid "Search backwards"
+msgstr "Search backwards"
 
 msgid "Search only word"
 msgstr "Search only word"

@@ -349,6 +349,9 @@ msgstr "Развернуть все"
 msgid "File was changed"
 msgstr "Файл был изменён"
 
+msgid "Filter"
+msgstr "Фильтр"
+
 msgid "Find / Replace"
 msgstr "Поиск / замена"
 
@@ -710,6 +713,9 @@ msgstr "Сохранить игру под другим именем... (Ctrl+W)
 
 msgid "Save text file"
 msgstr "Сохранить файл"
+
+msgid "Search backwards"
+msgstr "Искать назад"
 
 msgid "Search only word"
 msgstr "Только слово целиком"

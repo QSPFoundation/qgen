@@ -127,12 +127,12 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Pos/Height"), &_frameHeight);
     cfg.Read(wxT("Pos/Maximize"), &_isFrameMaximized);
     cfg.Read(wxT("Pos/ShowStatusBar"), &_toShowStatusBar);
-    cfg.Read(wxT("Pos/HeightsCoef"), &coeff);
-    _heightsCoeff = (double) coeff / 100;
-    cfg.Read(wxT("Pos/WidthsCoef1"), &coeff);
-    _widthsCoeff1 = (double) coeff / 100;
-    cfg.Read(wxT("Pos/WidthsCoef2"), &coeff);
-    _widthsCoeff2 = (double) coeff / 100;
+    if (cfg.Read(wxT("Pos/HeightsCoef"), &coeff))
+        _heightsCoeff = (double) coeff / 100;
+    if (cfg.Read(wxT("Pos/WidthsCoef1"), &coeff))
+        _widthsCoeff1 = (double) coeff / 100;
+    if (cfg.Read(wxT("Pos/WidthsCoef2"), &coeff))
+        _widthsCoeff2 = (double) coeff / 100;
     cfg.Read(wxT("Pos/Panels"), &_panelsConfig);
     cfg.Read(wxT("OptionsDialog/Width"), &_optionsDialogWidth);
     cfg.Read(wxT("OptionsDialog/Height"), &_optionsDialogHeight);

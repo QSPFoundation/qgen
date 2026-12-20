@@ -81,6 +81,7 @@ else()
 	set(wxUSE_PROPGRID OFF)
 	set(wxUSE_DEBUGREPORT OFF)
 	set(wxUSE_WEBVIEW OFF)
+	set(wxUSE_WAYLAND OFF)
 
 	set(wxBUILD_MONOLITHIC OFF)
 	set(wxBUILD_SAMPLES OFF)
@@ -119,6 +120,7 @@ set(QGEN_SOURCES
 	qgen/optionshotkeysdialog.cpp
 	qgen/locationcode.cpp
 	qgen/locationslistbox.cpp
+	qgen/locationsfilter.cpp
 	qgen/application.cpp
 	qgen/datacontainer.cpp
 	qgen/hotkeytextbox.cpp
@@ -133,6 +135,7 @@ set(QGEN_SOURCES
 	qgen/hotkeysstore.cpp
 	qgen/locationtip.cpp
 	qgen/game.cpp
+	qgen/gamesearch.cpp
 	qgen/syntaxtextbox.cpp
 	qgen/mergedialog.cpp
 	qgen/locationactions.cpp

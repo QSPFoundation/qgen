@@ -666,42 +666,32 @@ bool qspImportTxt2Gam(const wxString &fileName, Controls *controls)
     return false;
 }
 
-bool ParseConfigFile(DataContainer *container, wxXmlNode *node, long folder, long *locPos, long *folderPos, long *pos)
+void ParseConfigFile(DataContainer *container, wxXmlNode *node, int folder,
+    LocationIndexTable &locIndexes, wxArrayInt &order, long *pos)
 {
-    wxString folderName;
-    node = node->GetChildren();
-    while (node)
+    for (node = node->GetChildren(); node; node = node->GetNext())
     {
         if (node->GetName() == wxT("Folder"))
         {
-            folderName = node->GetAttribute(wxT("name"));
-            long curInd = container->FindFolderIndex(folderName);
-            if (curInd < 0)
+            int folderIndex = container->AddFolder(node->GetAttribute(wxT("name")));
+            if (folderIndex >= 0)
             {
-                ++(*pos);
-                ++(*folderPos);
-                curInd = container->GetFoldersCount();
-                container->AddFolder(folderName);
-                container->SetFolderPos(curInd, *pos);
-                container->MoveFolder(curInd, *folderPos);
-                if (!ParseConfigFile(container, node, *folderPos, locPos, folderPos, pos))
-                    return false;
+                container->SetFolderPos(folderIndex, ++(*pos));
+                ParseConfigFile(container, node, folderIndex, locIndexes, order, pos);
             }
         }
         else if (node->GetName() == wxT("Location"))
         {
-            long curInd = container->FindLocationIndex(node->GetAttribute(wxT("name")));
-            if (curInd >= 0)
+            LocationIndexTable::iterator it = locIndexes.find(node->GetAttribute(wxT("name")).Upper());
+            if (it != locIndexes.end())
             {
                 ++(*pos);
-                ++(*locPos);
-                container->SetLocFolder(curInd, folder);
-                container->MoveLocationTo(curInd, *locPos);
+                container->SetLocFolder(it->second, folder);
+                order.Add(it->second);
+                locIndexes.erase(it);
             }
         }
-        node = node->GetNext();
     }
-    return true;
 }
 
 bool OpenConfigFile(DataContainer *container, const wxString &file)
@@ -712,16 +702,31 @@ bool OpenConfigFile(DataContainer *container, const wxString &file)
     if (root == NULL || root->GetName() != wxT("QGen-project")) return false;
     wxXmlNode *structure = root->GetChildren();
     if (structure == NULL) return false;
-    long locPos = -1, folderPos = -1, pos = -1;
     while (structure)
     {
         if (structure->GetName() == wxT("Structure"))
         {
-            return ParseConfigFile(container, structure, -1, &locPos, &folderPos, &pos);
+            LocationIndexTable locIndexes;
+            size_t locsCount = container->GetLocationsCount();
+            for (size_t i = 0; i < locsCount; ++i)
+                locIndexes[container->GetLocationName(i).Upper()] = i;
+            wxArrayInt order;
+            long pos = -1;
+            ParseConfigFile(container, structure, -1, locIndexes, order, &pos);
+            container->ArrangeLocations(order);
+            return true;
         }
         structure = structure->GetNext();
     }
     return false;
+}
+
+wxXmlNode *AddConfigNode(wxXmlNode *parent, wxXmlNode *prevNode, const wxString &type, const wxString &name)
+{
+    wxXmlNode *node = new wxXmlNode(wxXML_ELEMENT_NODE, type);
+    node->AddAttribute(wxT("name"), name);
+    parent->InsertChildAfter(node, prevNode);
+    return node;
 }
 
 bool SaveConfigFile(DataContainer *container, const wxString &file)
@@ -740,42 +745,25 @@ bool SaveConfigFile(DataContainer *container, const wxString &file)
     wxXmlNode *node = new wxXmlNode(wxXML_ELEMENT_NODE, wxT("QGen-project"));
     node->AddAttribute(wxT("version"), QGEN_VER);
     doc.SetRoot(node);
-    node = new wxXmlNode(node, wxXML_ELEMENT_NODE, wxT("Structure"));
-    size_t locsCount = container->GetLocationsCount();
-    wxArrayInt locs;
-    long oldPos = -1, pos = 0, folderIndex;
-    wxXmlNode *structure = node;
-    while (pos != oldPos)
+    wxXmlNode *structure = new wxXmlNode(node, wxXML_ELEMENT_NODE, wxT("Structure"));
+    LocationsGroupArray groups;
+    container->GetLocationsGroups(groups);
+    wxXmlNode *lastItem = NULL;
+    for (size_t i = 0; i < groups.GetCount(); ++i)
     {
-        oldPos = pos;
-        folderIndex = container->FindFolderForPos(pos);
-        if (folderIndex >= 0)
+        const wxArrayInt &locs = groups[i].Locations;
+        if (groups[i].FolderIndex >= 0)
         {
-            node = new wxXmlNode(wxXML_ELEMENT_NODE, wxT("Folder"));
-            node->AddAttribute(wxT("name"), container->GetFolderName(folderIndex));
-            structure->AddChild(node);
-            ++pos;
+            wxXmlNode *folder = AddConfigNode(structure, lastItem, wxT("Folder"), container->GetFolderName(groups[i].FolderIndex));
+            wxXmlNode *lastLoc = NULL;
+            for (size_t j = 0; j < locs.GetCount(); ++j)
+                lastLoc = AddConfigNode(folder, lastLoc, wxT("Location"), container->GetLocationName(locs[j]));
+            lastItem = folder;
         }
         else
-            node = structure;
-        if (locs.GetCount() < locsCount)
         {
-            for (size_t i = 0; i < locsCount; ++i)
-            {
-                if (locs.Index(i) < 0 && container->GetLocFolder(i) == folderIndex)
-                {
-                    if (folderIndex < 0)
-                    {
-                        if (container->FindFolderForPos(pos) >= 0)
-                            break;
-                    }
-                    wxXmlNode *temp = new wxXmlNode(wxXML_ELEMENT_NODE, wxT("Location"));
-                    temp->AddAttribute(wxT("name"), container->GetLocationName(i));
-                    node->AddChild(temp);
-                    locs.Add(i);
-                    ++pos;
-                }
-            }
+            for (size_t j = 0; j < locs.GetCount(); ++j)
+                lastItem = AddConfigNode(structure, lastItem, wxT("Location"), container->GetLocationName(locs[j]));
         }
     }
     return doc.Save(file);

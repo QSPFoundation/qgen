@@ -56,12 +56,14 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
     _chkMatchCase = new wxCheckBox(this, wxID_ANY, _("Match case"));
     _chkWholeWord = new wxCheckBox(this, wxID_ANY, _("Search only word"));
     _chkRegEx = new wxCheckBox(this, wxID_ANY, _("Regular expression"));
+    _chkBackward = new wxCheckBox(this, wxID_ANY, _("Search backwards"));
 
     leftSizer->Add(_textFind, 1, wxDOWN|wxGROW, 2);
     leftSizer->Add(_textRepl, 1, wxUP|wxGROW, 2);
     leftSizer->Add(_chkMatchCase, 1, wxUP|wxGROW, 6);
     leftSizer->Add(_chkWholeWord, 1, wxUP|wxGROW, 6);
     leftSizer->Add(_chkRegEx, 1, wxUP|wxGROW, 6);
+    leftSizer->Add(_chkBackward, 1, wxUP|wxGROW, 6);
 
     _btnSearchAgain = new wxButton(this, ID_FIND_ANEW, _("New search"));
     _btnNextSearch = new wxButton(this, ID_FIND_NEXT, _("Continue search"));
@@ -100,7 +102,8 @@ void SearchDialog::OnFindNext(wxCommandEvent &WXUNUSED(event))
     _controls->SearchString(searchString, false,
         _chkMatchCase->GetValue(),
         _chkWholeWord->GetValue(),
-        _chkRegEx->GetValue());
+        _chkRegEx->GetValue(),
+        _chkBackward->GetValue());
     _textFind->SetFocus();
     _btnNextSearch->SetDefault();
 }
@@ -113,7 +116,8 @@ void SearchDialog::OnFindAgain(wxCommandEvent &WXUNUSED(event))
     _controls->SearchString(searchString, true,
         _chkMatchCase->GetValue(),
         _chkWholeWord->GetValue(),
-        _chkRegEx->GetValue());
+        _chkRegEx->GetValue(),
+        _chkBackward->GetValue());
     _textFind->SetFocus();
     _btnNextSearch->SetDefault();
 }
@@ -152,7 +156,8 @@ void SearchDialog::OnFindReplAll(wxCommandEvent &WXUNUSED(event))
         if (!_controls->SearchString(searchString, toFindAgain,
                 _chkMatchCase->GetValue(),
                 _chkWholeWord->GetValue(),
-                _chkRegEx->GetValue()))
+                _chkRegEx->GetValue(),
+                _chkBackward->GetValue()))
             break;
 
         toFindAgain = false;
@@ -176,12 +181,13 @@ void SearchDialog::OnSkipLoc(wxCommandEvent &WXUNUSED(event))
     wxString searchString = _textFind->GetValue();
     AddSearchText(searchString);
 
-    if (_controls->SearchNextLoc())
+    if (_controls->SearchNextLoc(_chkBackward->GetValue()))
     {
         _controls->SearchString(searchString, false,
             _chkMatchCase->GetValue(),
             _chkWholeWord->GetValue(),
-            _chkRegEx->GetValue());
+            _chkRegEx->GetValue(),
+            _chkBackward->GetValue());
     }
     _textFind->SetFocus();
     _btnNextSearch->SetDefault();

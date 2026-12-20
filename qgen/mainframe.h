@@ -32,6 +32,7 @@
     #include "initevent.h"
     #include "icontrols.h"
     #include "locationslistbox.h"
+    #include "locationsfilter.h"
     #include "locationsnotebook.h"
     #include "searchdialog.h"
     #include "optionsdialog.h"
@@ -119,6 +120,8 @@
         wxTimer _timerUpdToolBar;
         ToolBar * _toolBar;
         wxMenuBar * _menu_bar;
+        wxPanel * _locListPanel;
+        LocationsFilter * _locFilter;
         LocationsListBox * _locListBox;
         LocationsNotebook * _locNotebook;
         IControls * _controls;
@@ -202,6 +205,7 @@
         bool Create(const wxSize& size = wxDefaultSize, long style = wxDEFAULT_FRAME_STYLE);
         void Update(bool isFromObservable = false);
         LocationsListBox *GetLocListBox() const { return _locListBox; }
+        LocationsFilter *GetLocFilter() const { return _locFilter; }
         LocationsNotebook *GetNotebook() const { return _locNotebook; }
         void UpdateTitle();
     };

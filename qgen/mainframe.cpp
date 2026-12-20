@@ -152,7 +152,7 @@ void MainFrame::CreateControls()
     _manager.AddPane(_toolBar, wxAuiPaneInfo().ToolbarPane().
         Name(wxT("Toolbar")).Top().LeftDockable(false).RightDockable(false).Floatable(true));
 
-    _manager.AddPane(_locListBox, wxAuiPaneInfo().Left().
+    _manager.AddPane(_locListPanel, wxAuiPaneInfo().Left().
         Layer(1).PinButton().MinimizeButton().MaximizeButton().Name(wxT("LocationList")));
 
     LoadLayout();
@@ -422,7 +422,8 @@ void MainFrame::Update(bool isFromObservable /*= false*/)
     menuBar->SetLabel(ID_HELP_CHECKUPDATES, _("Check for latest version"));
     menuBar->SetLabel(ID_ABOUT, _("&About..."));
 
-    _manager.GetPane(_locListBox).Caption(_("Locations"));
+    _manager.GetPane(_locListPanel).Caption(_("Locations"));
+    _locFilter->SetDescriptiveText(_("Filter"));
     _manager.Update();
 }
 
@@ -532,7 +533,13 @@ void MainFrame::OnSaveQuest(wxCommandEvent &WXUNUSED(event))
 
 void MainFrame::CreateLocListBox()
 {
-    _locListBox = new LocationsListBox(this, ID_LOCSLIST, _controls);
+    _locListPanel = new wxPanel(this, ID_LOCSLIST);
+    _locFilter = new LocationsFilter(_locListPanel, wxID_ANY, _controls);
+    _locListBox = new LocationsListBox(_locListPanel, this, wxID_ANY, _controls);
+    wxSizer *sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(_locFilter, 0, wxGROW);
+    sizer->Add(_locListBox, 1, wxGROW);
+    _locListPanel->SetSizer(sizer);
 }
 
 void MainFrame::CreateNotebook()
@@ -561,7 +568,7 @@ void MainFrame::LoadLayout()
     }
 
     _manager.LoadPerspective(settings->GetPanelsConfig());
-    wxAuiPaneInfo &locsListPane = _manager.GetPane(_locListBox);
+    wxAuiPaneInfo &locsListPane = _manager.GetPane(_locListPanel);
     locsListPane.Caption(_("Locations"));
     _manager.RestoreMaximizedPane();
     _menu_bar->Check(ID_TOGGLE_TOOLBAR, _manager.GetPane(wxT("Toolbar")).IsShown());

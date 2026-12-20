@@ -70,6 +70,8 @@
         void OnDwellStart(wxStyledTextEvent& event);
         void OnDwellEnd(wxStyledTextEvent& event);
         void OnMouseMove(wxMouseEvent& event);
+        void OnMouseLeave(wxMouseEvent& event);
+        void OnKillFocus(wxFocusEvent& event);
     public:
         SyntaxTextBox(wxWindow *owner, IControls *controls, int style);
         ~SyntaxTextBox();

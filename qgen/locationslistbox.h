@@ -68,6 +68,8 @@
         wxTopLevelWindow * _mainFrame;
         wxPoint _prevMousePos;
         wxTimer _showTimer;
+        wxString _filter;
+        wxArrayString _expandedFolders;
 
         void OnRightClick(wxMouseEvent &event);
         void OnKeyDown(wxKeyEvent &event);
@@ -83,26 +85,35 @@
         wxTreeItemId GetFolderByName(const wxString &name);
         long GetItemType(const wxTreeItemId &id);
         long GetItemPos(const wxTreeItemId &parent, const wxTreeItemId &id);
-        void UpdateDataContainer(const wxTreeItemId &parent, long folder, long *locPos, long *folderPos, long *pos);
+        void UpdateDataContainer(const wxTreeItemId &parent, long folder,
+            const LocationIndexTable &locIndexes, wxArrayInt &order, long *folderPos, long *pos);
         bool IsFolderItem(const wxTreeItemId &id);
+        wxTreeItemId AppendLocation(const wxTreeItemId &parent, size_t locIndex);
     public:
-        LocationsListBox(wxTopLevelWindow *parent, wxWindowID id, IControls *controls,
+        LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls,
                          long style = wxTR_HAS_BUTTONS|wxTR_LINES_AT_ROOT|
                                       wxTR_HIDE_ROOT|wxTR_NO_LINES|
                                       wxTR_ROW_LINES|wxTR_EDIT_LABELS|
                                       wxTR_FULL_ROW_HIGHLIGHT);
         ~LocationsListBox();
 
-        bool IsNeedForUpdate() const { return _needForUpdate; }
+        bool IsNeedForUpdate() const { return _needForUpdate && !IsFiltered(); }
         void Update(bool isFromObservable = false);
         void Insert(const wxString &name, const wxString &pos, const wxString &folder);
         void Delete(const wxString &name);
-        void Select(const wxString &name);
+        bool Select(const wxString &name);
+        void SelectFolder(const wxString &name);
         void SetLocName(const wxString &name, const wxString &newName);
         void SetFolderName(const wxString &name, const wxString &newName);
         wxString GetStringSelection();
         wxString GetSelectedFolder();
         void Clear();
+        void UpdateLocations();
+        void SetFilter(const wxString &filter) { _filter = filter; }
+        const wxString &GetFilter() const { return _filter; }
+        bool IsFiltered() const { return !_filter.IsEmpty(); }
+        void SaveExpandedFolders();
+        void RestoreExpandedFolders();
         void ExpandCollapseItems(bool isExpand);
         void ApplyStatesImageList();
 
@@ -110,7 +121,7 @@
         void UpdateFolderLocations(const wxString &name);
         void SetLocStatus(const wxString &name, bool isOpened);
 
-        void AddFolder(const wxString &name);
+        wxTreeItemId AddFolder(const wxString &name);
         void DeleteFolder(const wxString &name);
 
         void UpdateDataContainer();

@@ -66,7 +66,9 @@ void LocationsNotebook::OnClosePage(wxAuiNotebookEvent& event)
 
 void LocationsNotebook::OnPageChanged(wxAuiNotebookEvent &event)
 {
-    _controls->SelectLocation(((LocationPage *)GetPage(event.GetSelection()))->GetLocationIndex());
+    int selPage = event.GetSelection();
+    if (selPage >= 0)
+        _controls->SelectLocation(((LocationPage *)GetPage(selPage))->GetLocationIndex());
 }
 
 bool LocationsNotebook::ClosePages(CloseTypePage closeType)

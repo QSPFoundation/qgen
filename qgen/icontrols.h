@@ -85,6 +85,7 @@ class LocationPage;
         virtual void SyncWithLocationsList() = 0;
 
         virtual void UpdateLocationsList() = 0;
+        virtual void SetLocationsFilter(const wxString &filter) = 0;
         virtual void UpdateMenuItems(wxMenu *menu) = 0;
         virtual void ShowOpenedLocationsIcons() = 0;
         virtual void UpdateLocationIcon(size_t locIndex, bool isOpened) = 0;
@@ -109,10 +110,11 @@ class LocationPage;
         virtual bool SaveGame(const wxString &path, const wxString &password) = 0;
         virtual bool SaveGameWithCheck() = 0;
         virtual bool SearchString(const wxString &str, bool toFindAgain,
-            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false) = 0;
+            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false,
+            bool isBackward = false) = 0;
         virtual bool ReplaceSearchString(const wxString& replaceString,
             bool isCaseSensitive = false, bool isRegExp = false) = 0;
-        virtual bool SearchNextLoc() = 0;
+        virtual bool SearchNextLoc(bool isBackward) = 0;
         virtual void InitSearchData() = 0;
         virtual int AddLocation(const wxString &name = wxEmptyString) = 0;
         virtual bool DeleteSelectedLocation() = 0;

@@ -25,6 +25,8 @@
 WX_DEFINE_OBJARRAY(ActionDataArray);
 WX_DEFINE_OBJARRAY(LocationDataArray);
 WX_DEFINE_OBJARRAY(FolderDataArray);
+WX_DEFINE_OBJARRAY(LocationsGroupArray);
+WX_DEFINE_ARRAY_PTR(LocationData *, LocationDataPtrArray);
 
 int CmpLocationsAsc(const wxString &first, const wxString &second)
 {
@@ -91,6 +93,16 @@ bool DataContainer::RenameLocation(size_t locIndex, const wxString& newName)
 
 void DataContainer::DeleteLocation(size_t locIndex)
 {
+    int locPos = GetLocationPos(locIndex);
+    if (locPos >= 0)
+    {
+        size_t count = _folders.GetCount();
+        for (size_t i = 0; i < count; ++i)
+        {
+            if (_folders[i].Position > locPos)
+                _folders[i].Position--;
+        }
+    }
     _locationArray.RemoveAt(locIndex);
     _isSaved = false;
 }
@@ -235,6 +247,26 @@ void DataContainer::MoveLocationTo(size_t locIndex, size_t moveTo)
     _isSaved = false;
 }
 
+void DataContainer::ArrangeLocations(const wxArrayInt &order)
+{
+    size_t i, count = _locationArray.GetCount();
+    LocationDataPtrArray locs;
+    locs.Add(NULL, count);
+    for (i = count; i > 0; --i)
+        locs[i - 1] = _locationArray.Detach(i - 1);
+    wxArrayInt arranged(order);
+    for (i = 0; i < count; ++i)
+        arranged.Add(i);
+    for (i = 0; i < arranged.GetCount(); ++i)
+    {
+        size_t index = arranged[i];
+        if (index >= count || !locs[index]) continue;
+        if (index != _locationArray.GetCount()) _isSaved = false;
+        _locationArray.Add(locs[index]);
+        locs[index] = NULL;
+    }
+}
+
 void DataContainer::MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo)
 {
     ActionData *data = _locationArray[locIndex].Actions.Detach(actIndex);
@@ -320,13 +352,69 @@ wxString DataContainer::GetFolderName(size_t index) const
     return _folders[index].Name;
 }
 
-int DataContainer::FindFolderForPos(size_t pos) const
+void DataContainer::GetLocationsGroups(LocationsGroupArray &groups) const
 {
-    size_t count = _folders.GetCount();
-    for (size_t i = 0; i < count; ++i)
+    size_t i, locsCount = _locationArray.GetCount(), foldersCount = _folders.GetCount();
+    LocationsGroupArray folderGroups;
+    for (i = 0; i < foldersCount; ++i)
     {
-        if (_folders[i].Position == pos)
-            return (int)i;
+        LocationsGroup *group = new LocationsGroup;
+        group->FolderIndex = i;
+        folderGroups.Add(group);
+    }
+    wxArrayInt rootLocs;
+    for (i = 0; i < locsCount; ++i)
+    {
+        int folderIndex = _locationArray[i].FolderIndex;
+        if (folderIndex < 0)
+            rootLocs.Add(i);
+        else if ((size_t)folderIndex < foldersCount)
+            folderGroups[folderIndex].Locations.Add(i);
+    }
+    wxArrayInt folderAtPos;
+    folderAtPos.Add(-1, locsCount + foldersCount + 1);
+    for (i = 0; i < foldersCount; ++i)
+    {
+        int folderPos = _folders[i].Position;
+        if (folderPos >= 0 && (size_t)folderPos < folderAtPos.GetCount() && folderAtPos[folderPos] < 0)
+            folderAtPos[folderPos] = i;
+    }
+    groups.Clear();
+    size_t pos = 0, rootInd = 0;
+    while (folderAtPos[pos] >= 0 || rootInd < rootLocs.GetCount())
+    {
+        if (folderAtPos[pos] >= 0)
+        {
+            const LocationsGroup &folderGroup = folderGroups[folderAtPos[pos]];
+            groups.Add(folderGroup);
+            pos += folderGroup.Locations.GetCount() + 1;
+        }
+        else
+        {
+            LocationsGroup *rootGroup = new LocationsGroup;
+            rootGroup->FolderIndex = -1;
+            while (rootInd < rootLocs.GetCount() && folderAtPos[pos] < 0)
+            {
+                rootGroup->Locations.Add(rootLocs[rootInd++]);
+                ++pos;
+            }
+            groups.Add(rootGroup);
+        }
+    }
+}
+
+int DataContainer::GetLocationPos(size_t locIndex) const
+{
+    LocationsGroupArray groups;
+    GetLocationsGroups(groups);
+    int pos = 0;
+    for (size_t i = 0; i < groups.GetCount(); ++i)
+    {
+        if (groups[i].FolderIndex >= 0) ++pos;
+        int index = groups[i].Locations.Index(locIndex);
+        if (index != wxNOT_FOUND)
+            return pos + index;
+        pos += groups[i].Locations.GetCount();
     }
     return -1;
 }

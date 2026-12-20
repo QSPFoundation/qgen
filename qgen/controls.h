@@ -41,39 +41,7 @@
         #include "keysparser.h"
     #endif
     #include "utils.h"
-
-    struct DataSearch
-    {
-        wxString    SearchString;
-        size_t      LocIndex;
-        size_t      ActIndex;
-        int         StartPos; // position of the found text
-        wxString    FoundString;
-        size_t      LocsChecked;
-        SearchPlace FoundAt;
-        SearchPlace FindAt;
-        bool        FoundAny; // true if we found anything during the search session
-    };
-
-    struct SearchResult
-    {
-        int Position;
-        wxString FoundString;
-        bool IsError;
-
-        SearchResult(bool isError = false)
-        {
-            Position = -1;
-            IsError = isError;
-        }
-
-        SearchResult(int position, const wxString& foundString)
-        {
-            Position = position;
-            FoundString = foundString;
-            IsError = false;
-        }
-    };
+    #include "gamesearch.h"
 
     class Controls : public IControls
     {
@@ -89,16 +57,14 @@
         #endif
 
         KeywordsStore * _keywordsStore;
-        DataSearch _dataSearch;
+        GameSearch * _search;
         wxString _currentGamePath;
         wxString _currentGamePass;
         wxLongLong _lastSaveTime;
         long _execHotkeyEnters;
         wxLocale * _locale;
 
-        SearchResult FindSubString(const wxString& s, const wxString& sub,
-            bool isCaseSensitive, bool isWholeString, bool isRegExp,
-            size_t startInd = 0);
+        void ShowFoundString();
         static wxWindow *GetCurrentTopLevelWindow();
 
         void InitData();
@@ -126,13 +92,14 @@
         bool RenameAction(size_t locIndex, size_t actIndex, const wxString &name);
         int AddLocationByName(const wxString &name);
         int AddLocation(const wxString &name = wxEmptyString);
-        void UpdateActionsOnAllLocs();
 
         bool DeleteSelectedLocation();
         bool RenameSelectedLocation();
         void SortLocations(bool isAscending);
         void ClearSelectedLocation();
         void UpdateLocationsList();
+        void SetLocationsFilter(const wxString &filter);
+        void ResetLocationsFilter();
         void UpdateOpenedLocationsIndexes();
         void UpdateLocationIcon(size_t locIndex, bool isOpened);
         void UpdateMenuItems(wxMenu *menu);
@@ -194,10 +161,11 @@
         wxString GetSelectedWord() const;
         void JumpToSelectedLoc();
         bool SearchString(const wxString &str, bool toFindAgain,
-            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false);
+            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false,
+            bool isBackward = false);
         bool ReplaceSearchString(const wxString& replaceString,
             bool isCaseSensitive = false, bool isRegExp = false);
-        bool SearchNextLoc();
+        bool SearchNextLoc(bool isBackward);
         void InitSearchData();
         wxString GetGameInfo() const;
 

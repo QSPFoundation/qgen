@@ -24,6 +24,7 @@
 
     #include <wx/wx.h>
     #include <wx/dynarray.h>
+    #include <wx/hashmap.h>
 
     struct ActionData
     {
@@ -53,12 +54,23 @@
 
     WX_DECLARE_OBJARRAY(FolderData, FolderDataArray);
 
+    struct LocationsGroup
+    {
+        int         FolderIndex;
+        wxArrayInt  Locations;
+    };
+
+    WX_DECLARE_OBJARRAY(LocationsGroup, LocationsGroupArray);
+    WX_DECLARE_STRING_HASH_MAP(int, LocationIndexTable);
+
     class DataContainer
     {
     private:
         LocationDataArray _locationArray;
         FolderDataArray _folders;
         bool _isSaved;
+
+        int GetLocationPos(size_t locIndex) const;
     public:
         DataContainer();
 
@@ -93,6 +105,7 @@
         bool IsEmpty() const;
         bool GetLocActions(size_t locIndex, wxArrayString& actions) const;
         void MoveLocationTo(size_t locIndex, size_t moveTo);
+        void ArrangeLocations(const wxArrayInt &order);
         void MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo);
 
         size_t GetFoldersCount() const;
@@ -105,7 +118,7 @@
         int FindFolderIndex(const wxString &name) const;
         void MoveFolder(size_t folderIndex, size_t moveToPos);
         void SetFolderPos(size_t folderIndex, long pos);
-        int FindFolderForPos(size_t pos) const;
+        void GetLocationsGroups(LocationsGroupArray &groups) const;
     };
 
 #endif
