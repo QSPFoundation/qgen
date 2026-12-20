@@ -181,9 +181,6 @@ msgstr "Average number of actions per location: %.2f\n"
 msgid "Average location size: %i characters\n"
 msgstr "Average location size: %i characters\n"
 
-msgid "Base font color:"
-msgstr "Base font color:"
-
 msgid "Line numbers color:"
 msgstr "Line numbers color:"
 
@@ -505,8 +502,8 @@ msgstr "Locations without base description: %i\n"
 msgid "Main background color:"
 msgstr "Main background color:"
 
-msgid "Main font:"
-msgstr "Main font:"
+msgid "Main font color:"
+msgstr "Main font color:"
 
 msgid "Line numbers font:"
 msgstr "Line numbers font:"
@@ -843,11 +840,14 @@ msgstr "System variables color:"
 msgid "System variables font:"
 msgstr "System variables font:"
 
-msgid "Background color of location tabs:"
-msgstr "Background color of location tabs:"
+msgid "Text background color:"
+msgstr "Text background color:"
 
 msgid "Background color of line numbers:"
 msgstr "Background color of line numbers:"
+
+msgid "Text color:"
+msgstr "Text color:"
 
 msgid "Text file in TXT2GAM format..."
 msgstr "Text file in TXT2GAM format..."
@@ -857,6 +857,9 @@ msgstr "Text file..."
 
 msgid "Text files (*.txt)|*.txt"
 msgstr "Text files (*.txt)|*.txt"
+
+msgid "Text font:"
+msgstr "Text font:"
 
 msgid "Text:"
 msgstr "Text:"

@@ -182,7 +182,7 @@ void LocationsNotebook::SwitchPageFixed(size_t pageInd)
     if (!page) return;
     bool isFixed = !page->IsFixed();
     page->SetFixed(isFixed);
-    SetPageBitmap(pageInd, isFixed ? Icons::GetBitmap(SVG_PIN, 16, _controls->GetSettings()->GetTextBackColour()) : wxBitmapBundle());
+    SetPageBitmap(pageInd, isFixed ? Icons::GetBitmap(SVG_PIN, 16, _controls->GetSettings()->GetBaseBackColour()) : wxBitmapBundle());
 }
 
 void LocationsNotebook::Update(bool isFromObservable)

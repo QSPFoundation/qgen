@@ -60,12 +60,27 @@ else()
 			WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-download"
 	)
 	# Patch wxWidgets
-	execute_process(COMMAND git checkout --recurse-submodules -- .
-			WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+	execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${CMAKE_SOURCE_DIR}/build_wx/wxPatch.diff" "${CMAKE_BINARY_DIR}/wxPatch.diff"
+			RESULT_VARIABLE WX_PATCH_CHANGED
+			OUTPUT_QUIET ERROR_QUIET
 	)
-	execute_process(COMMAND git apply --check --apply --ignore-whitespace "${CMAKE_SOURCE_DIR}/build_wx/wxPatch.diff"
-			WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
-	)
+	if (WX_PATCH_CHANGED)
+		file(REMOVE "${CMAKE_BINARY_DIR}/wxPatch.diff")
+		execute_process(COMMAND git checkout --recurse-submodules -- .
+				WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+		)
+		execute_process(COMMAND git clean -fd
+				WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+		)
+		execute_process(COMMAND git submodule foreach --recursive git clean -fd
+				WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+		)
+		execute_process(COMMAND git apply --check --apply --ignore-whitespace "${CMAKE_SOURCE_DIR}/build_wx/wxPatch.diff"
+				WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+				COMMAND_ERROR_IS_FATAL ANY
+		)
+		file(COPY_FILE "${CMAKE_SOURCE_DIR}/build_wx/wxPatch.diff" "${CMAKE_BINARY_DIR}/wxPatch.diff")
+	endif()
 
 	# Disable wxWidgets features we don't need
 	set(wxUSE_ACTIVEX OFF)

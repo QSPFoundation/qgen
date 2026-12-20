@@ -91,10 +91,10 @@ void ActionsListBox::CreateHTMLParser() const
 void ActionsListBox::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    _font = settings->GetFont(SYNTAX_BASE);
+    _font = settings->GetFont(SYNTAX_TEXT);
     wxString fontName(_font.GetFaceName());
     SetStandardFonts(_font.GetPointSize(), fontName, fontName);
-    SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    SetForegroundColour(settings->GetColour(SYNTAX_TEXT));
     SetBackgroundColour(settings->GetTextBackColour());
     RefreshAll();
 }

@@ -39,7 +39,7 @@
         virtual void DrawButton(wxDC &dc, wxWindow *wnd, const wxAuiToolBarItem &item, const wxRect &rect);
     private:
         Settings *_settings;
-        wxColour _textColor;
+        wxColour _fontColor;
         wxColour _lineColor;
     };
 

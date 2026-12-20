@@ -38,7 +38,6 @@
     private:
         Settings *_settings;
         wxBitmapBundle _pinBitmap;
-        wxBitmapBundle _activePinBitmap;
     };
 
 #endif

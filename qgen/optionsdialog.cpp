@@ -33,10 +33,11 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_BUTTON(ID_COLORS_MARKS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_COMMENTS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_LINE_NUMBERS, OptionsDialog::OnColorSelect)
-    EVT_BUTTON(ID_COLORS_BASEFONT, OptionsDialog::OnColorSelect)
+    EVT_BUTTON(ID_COLORS_TEXT, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_TEXTBACK, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_ALTTEXTBACK, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_BASEBACK, OptionsDialog::OnColorSelect)
+    EVT_BUTTON(ID_COLORS_BASEFONT, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_LIGHT, OptionsDialog::OnDefaultColors)
     EVT_BUTTON(ID_COLORS_DARK, OptionsDialog::OnDefaultColors)
     EVT_BUTTON(ID_FONTS_STATEMENTS, OptionsDialog::OnFontSelect)
@@ -48,7 +49,7 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_BUTTON(ID_FONTS_LABELS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_COMMENTS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_LINE_NUMBERS, OptionsDialog::OnFontSelect)
-    EVT_BUTTON(ID_FONTS_BASE, OptionsDialog::OnFontSelect)
+    EVT_BUTTON(ID_FONTS_TEXT, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_PATH_PLAYER, OptionsDialog::OnPathSelect)
     EVT_BUTTON(ID_PATH_HELP, OptionsDialog::OnPathSelect)
     EVT_BUTTON(ID_PATH_TXT2GAM, OptionsDialog::OnPathSelect)
@@ -226,6 +227,14 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_colorBaseBack, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
     topSizerColors->Add(_btnBaseBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
+    _stBaseFontColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
+    _colorBaseFont = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
+    _btnBaseFontColor = new wxButton(_colors, ID_COLORS_BASEFONT, wxEmptyString);
+
+    topSizerColors->Add(_stBaseFontColor, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
+    topSizerColors->Add(_colorBaseFont, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
+    topSizerColors->Add(_btnBaseFontColor, 0, wxALIGN_CENTER_VERTICAL);
+
     _stTextBackColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
     _colorTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     _btnTextBackColor = new wxButton(_colors, ID_COLORS_TEXTBACK, wxEmptyString);
@@ -242,7 +251,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_colorAltTextBack, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
     topSizerColors->Add(_btnAltTextBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
-    AddSyntaxColorConfig(ID_COLORS_BASEFONT, SYNTAX_BASE, wxT("Base font color:"), topSizerColors);
+    AddSyntaxColorConfig(ID_COLORS_TEXT, SYNTAX_TEXT, wxT("Text color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_LINE_NUMBERS, SYNTAX_LINE_NUMBERS, wxT("Line numbers color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_STATEMENTS, SYNTAX_STATEMENTS, wxT("Statements color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_FUNCTIONS, SYNTAX_FUNCTIONS, wxT("Functions color:"), topSizerColors);
@@ -267,7 +276,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
 
     wxFlexGridSizer *topSizerFonts = new wxFlexGridSizer(3);
 
-    AddSyntaxFontConfig(ID_FONTS_BASE, SYNTAX_BASE, false, wxT("Main font:"), topSizerFonts);
+    AddSyntaxFontConfig(ID_FONTS_TEXT, SYNTAX_TEXT, false, wxT("Text font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_LINE_NUMBERS, SYNTAX_LINE_NUMBERS, true, wxT("Line numbers font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_STATEMENTS, SYNTAX_STATEMENTS, false, wxT("Statements font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_FUNCTIONS, SYNTAX_FUNCTIONS, false, wxT("Functions font:"), topSizerFonts);
@@ -531,12 +540,14 @@ void OptionsDialog::ReCreateGUI()
     _stDefaultColors->SetLabel(_("Default colors:"));
     _btnLightColors->SetLabel(_("Light"));
     _btnDarkColors->SetLabel(_("Dark"));
-    _stTextBackColor->SetLabel(_("Background color of location tabs:"));
+    _stTextBackColor->SetLabel(_("Text background color:"));
     _btnTextBackColor->SetLabel(_("Select color..."));
     _stAltTextBackColor->SetLabel(_("Background color of line numbers:"));
     _btnAltTextBackColor->SetLabel(_("Select color..."));
     _stBaseBackColor->SetLabel(_("Main background color:"));
     _btnBaseBackColor->SetLabel(_("Select color..."));
+    _stBaseFontColor->SetLabel(_("Main font color:"));
+    _btnBaseFontColor->SetLabel(_("Select color..."));
     UpdateSyntaxColorConfigUi();
     // Page Fonts
     _notebook->SetPageText(4, _("Fonts"));
@@ -620,6 +631,20 @@ void OptionsDialog::OnColorSelect(wxCommandEvent &event)
             }
             break;
         }
+    case ID_COLORS_BASEFONT:
+        {
+            wxColourData data;
+            data.SetColour(_colorBaseFont->GetBackgroundColour());
+            wxColourDialog dialog(this, &data);
+            if (dialog.ShowModal() == wxID_OK)
+            {
+                wxColour color = dialog.GetColourData().GetColour();
+                _colorBaseFont->SetBackgroundColour(color);
+                _colorBaseFont->Refresh();
+                _btnApply->Enable();
+            }
+            break;
+        }
     default:
         {
             wxColourData data;
@@ -644,13 +669,15 @@ void OptionsDialog::OnColorSelect(wxCommandEvent &event)
 void OptionsDialog::OnDefaultColors(wxCommandEvent &event)
 {
     ColourScheme colors = Settings::GetDefaultColours(event.GetId() == ID_COLORS_DARK);
-    UpdateFontBackgroundColor(colors.Background[BACKGROUND_TEXT], colors.Background[BACKGROUND_ALT_TEXT]);
-    _colorTextBack->SetBackgroundColour(colors.Background[BACKGROUND_TEXT]);
+    UpdateFontBackgroundColor(colors.General[GENERAL_TEXT_BACK], colors.General[GENERAL_ALT_TEXT_BACK]);
+    _colorTextBack->SetBackgroundColour(colors.General[GENERAL_TEXT_BACK]);
     _colorTextBack->Refresh();
-    _colorAltTextBack->SetBackgroundColour(colors.Background[BACKGROUND_ALT_TEXT]);
+    _colorAltTextBack->SetBackgroundColour(colors.General[GENERAL_ALT_TEXT_BACK]);
     _colorAltTextBack->Refresh();
-    _colorBaseBack->SetBackgroundColour(colors.Background[BACKGROUND_BASE]);
+    _colorBaseBack->SetBackgroundColour(colors.General[GENERAL_BASE_BACK]);
     _colorBaseBack->Refresh();
+    _colorBaseFont->SetBackgroundColour(colors.General[GENERAL_BASE_FONT]);
+    _colorBaseFont->Refresh();
     for (ColorConfigTable::iterator it = _colorConfigs.begin(); it != _colorConfigs.end(); ++it)
     {
         ColorConfig& config = it->second;
@@ -816,6 +843,7 @@ void OptionsDialog::ApplySettings()
     _settings->SetTextBackColour(_colorTextBack->GetBackgroundColour());
     _settings->SetAltTextBackColour(_colorAltTextBack->GetBackgroundColour());
     _settings->SetBaseBackColour(_colorBaseBack->GetBackgroundColour());
+    _settings->SetBaseFontColour(_colorBaseFont->GetBackgroundColour());
 
     SaveSyntaxColorSettings();
     SaveSyntaxFontSettings();
@@ -873,6 +901,7 @@ void OptionsDialog::InitOptionsDialog()
     _colorTextBack->SetBackgroundColour(_settings->GetTextBackColour());
     _colorAltTextBack->SetBackgroundColour(_settings->GetAltTextBackColour());
     _colorBaseBack->SetBackgroundColour(_settings->GetBaseBackColour());
+    _colorBaseFont->SetBackgroundColour(_settings->GetBaseFontColour());
 
     ApplySyntaxColorSettings();
     ApplySyntaxFontSettings();

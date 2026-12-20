@@ -181,9 +181,6 @@ msgstr "Среднее число базовых действий на 1 лок�
 msgid "Average location size: %i characters\n"
 msgstr "Средний размер локации: %i символ(а/ов)\n"
 
-msgid "Base font color:"
-msgstr "Цвет основного шрифта:"
-
 msgid "Line numbers color:"
 msgstr "Цвет номеров строк:"
 
@@ -503,10 +500,10 @@ msgid "Locations without base description: %i\n"
 msgstr "Из них локаций, не содержащих текст описания: %i\n"
 
 msgid "Main background color:"
-msgstr "Цвет основного фона:"
+msgstr "Основной цвет фона:"
 
-msgid "Main font:"
-msgstr "Основной шрифт:"
+msgid "Main font color:"
+msgstr "Основной цвет шрифта:"
 
 msgid "Line numbers font:"
 msgstr "Шрифт номеров строк:"
@@ -843,11 +840,14 @@ msgstr "Цвет системных переменных:"
 msgid "System variables font:"
 msgstr "Шрифт системных переменных:"
 
-msgid "Background color of location tabs:"
-msgstr "Цвет фона вкладок локаций:"
+msgid "Text background color:"
+msgstr "Цвет фона текста:"
 
 msgid "Background color of line numbers:"
 msgstr "Цвет фона номеров строк:"
+
+msgid "Text color:"
+msgstr "Цвет текста:"
 
 msgid "Text file in TXT2GAM format..."
 msgstr "Текстовый файл формата TXT2GAM..."
@@ -857,6 +857,9 @@ msgstr "Текстовый файл..."
 
 msgid "Text files (*.txt)|*.txt"
 msgstr "Текстовые файлы (*.txt)|*.txt"
+
+msgid "Text font:"
+msgstr "Шрифт текста:"
 
 msgid "Text:"
 msgstr "Текст:"

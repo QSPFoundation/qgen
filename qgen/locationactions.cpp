@@ -70,7 +70,7 @@ void LocationActions::Update(bool isFromObservable)
     Thaw();
 
     _splitterv_down->SetBackgroundColour(settings->GetBaseBackColour());
-    _stTextBaseActions->SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    _stTextBaseActions->SetForegroundColour(settings->GetBaseFontColour());
     _stTextBaseActions->SetLabel(_("Base actions:"));
     GetSizer()->Layout();
 }

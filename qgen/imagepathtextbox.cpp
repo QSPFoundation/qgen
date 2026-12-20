@@ -46,8 +46,8 @@ ImagePathTextBox::~ImagePathTextBox()
 void ImagePathTextBox::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    SetFont(settings->GetFont(SYNTAX_BASE));
-    SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    SetFont(settings->GetFont(SYNTAX_TEXT));
+    SetForegroundColour(settings->GetColour(SYNTAX_TEXT));
     SetBackgroundColour(settings->GetTextBackColour());
     Refresh();
 }

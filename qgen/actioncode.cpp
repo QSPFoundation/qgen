@@ -62,7 +62,7 @@ void ActionCode::Update(bool isFromObservable)
     Settings *settings = _controls->GetSettings();
     _button->SetLabel(_("Image..."));
     _button->SetBackgroundColour(settings->GetTextBackColour());
-    _button->SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    _button->SetForegroundColour(settings->GetColour(SYNTAX_TEXT));
     GetSizer()->Layout();
 }
 

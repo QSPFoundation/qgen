@@ -24,18 +24,19 @@
 
 WX_DEFINE_LIST(ObserversList);
 
-struct DefaultBackgroundColour
+struct DefaultGeneralColour
 {
-    BackgroundType Type;
+    GeneralColourType Type;
     wxColour Light;
     wxColour Dark;
 };
 
-static const DefaultBackgroundColour DefaultBackgroundColours[] =
+static const DefaultGeneralColour DefaultGeneralColours[] =
 {
-    { BACKGROUND_TEXT, wxColour(220, 220, 220), wxColour(30, 30, 30) },
-    { BACKGROUND_ALT_TEXT, wxColour(230, 230, 230), wxColour(37, 37, 38) },
-    { BACKGROUND_BASE, wxColour(220, 220, 220), wxColour(45, 45, 48) }
+    { GENERAL_BASE_BACK, wxColour(220, 220, 220), wxColour(45, 45, 48) },
+    { GENERAL_BASE_FONT, wxColour(0, 0, 0), wxColour(212, 212, 212) },
+    { GENERAL_TEXT_BACK, wxColour(220, 220, 220), wxColour(30, 30, 30) },
+    { GENERAL_ALT_TEXT_BACK, wxColour(230, 230, 230), wxColour(37, 37, 38) }
 };
 
 struct DefaultSyntaxColour
@@ -47,7 +48,7 @@ struct DefaultSyntaxColour
 
 static const DefaultSyntaxColour DefaultSyntaxColours[] =
 {
-    { SYNTAX_BASE, wxColour(0, 0, 0), wxColour(212, 212, 212) },
+    { SYNTAX_TEXT, wxColour(0, 0, 0), wxColour(212, 212, 212) },
     { SYNTAX_LINE_NUMBERS, wxColour(100, 100, 100), wxColour(133, 133, 133) },
     { SYNTAX_STATEMENTS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
     { SYNTAX_FUNCTIONS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
@@ -113,7 +114,7 @@ void Settings::InitSettings()
     _tabSize = 4;
     _idLang = wxLANGUAGE_DEFAULT;
 
-    _font[SYNTAX_BASE] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
+    _font[SYNTAX_TEXT] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
     _font[SYNTAX_LINE_NUMBERS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
     _font[SYNTAX_STATEMENTS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_FUNCTIONS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
@@ -125,9 +126,10 @@ void Settings::InitSettings()
     _font[SYNTAX_COMMENTS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
 
     ColourScheme colours = GetDefaultColours(wxSystemSettings::GetAppearance().AreAppsDark());
-    _textBackColour = colours.Background[BACKGROUND_TEXT];
-    _altTextBackColour = colours.Background[BACKGROUND_ALT_TEXT];
-    _baseBackColour = colours.Background[BACKGROUND_BASE];
+    _textBackColour = colours.General[GENERAL_TEXT_BACK];
+    _altTextBackColour = colours.General[GENERAL_ALT_TEXT_BACK];
+    _baseBackColour = colours.General[GENERAL_BASE_BACK];
+    _baseFontColour = colours.General[GENERAL_BASE_FONT];
     for (int i = 0; i < SYNTAX_DUMMY; ++i)
         _colour[i] = colours.Syntax[i];
 }
@@ -192,7 +194,8 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Fonts/Labels"), &_font[SYNTAX_LABELS]);
     cfg.Read(wxT("Fonts/Comments"), &_font[SYNTAX_COMMENTS]);
     cfg.Read(wxT("Fonts/LineNumbers"), &_font[SYNTAX_LINE_NUMBERS]);
-    cfg.Read(wxT("Fonts/Base"), &_font[SYNTAX_BASE]);
+    cfg.Read(wxT("Fonts/Base"), &_font[SYNTAX_TEXT]);
+    cfg.Read(wxT("Fonts/Text"), &_font[SYNTAX_TEXT]);
     cfg.Read(wxT("Colours/Statements"), &_colour[SYNTAX_STATEMENTS]);
     cfg.Read(wxT("Colours/Functions"), &_colour[SYNTAX_FUNCTIONS]);
     cfg.Read(wxT("Colours/SysVariables"), &_colour[SYNTAX_SYS_VARIABLES]);
@@ -202,7 +205,8 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Colours/Labels"), &_colour[SYNTAX_LABELS]);
     cfg.Read(wxT("Colours/Comments"), &_colour[SYNTAX_COMMENTS]);
     cfg.Read(wxT("Colours/LineNumbers"), &_colour[SYNTAX_LINE_NUMBERS]);
-    cfg.Read(wxT("Colours/Base"), &_colour[SYNTAX_BASE]);
+    cfg.Read(wxT("Colours/Base"), &_baseFontColour);
+    cfg.Read(wxT("Colours/Text"), &_colour[SYNTAX_TEXT], _baseFontColour);
     cfg.Read(wxT("Colours/TextBackground"), &_textBackColour);
     cfg.Read(wxT("Colours/AltTextBackground"), &_altTextBackColour);
     cfg.Read(wxT("Colours/BaseBackground"), &_baseBackColour);
@@ -275,7 +279,7 @@ void Settings::SaveSettings()
     cfg.Write(wxT("Fonts/Labels"), _font[SYNTAX_LABELS]);
     cfg.Write(wxT("Fonts/Comments"), _font[SYNTAX_COMMENTS]);
     cfg.Write(wxT("Fonts/LineNumbers"), _font[SYNTAX_LINE_NUMBERS]);
-    cfg.Write(wxT("Fonts/Base"), _font[SYNTAX_BASE]);
+    cfg.Write(wxT("Fonts/Text"), _font[SYNTAX_TEXT]);
     cfg.Write(wxT("Colours/Statements"), _colour[SYNTAX_STATEMENTS]);
     cfg.Write(wxT("Colours/Functions"), _colour[SYNTAX_FUNCTIONS]);
     cfg.Write(wxT("Colours/SysVariables"), _colour[SYNTAX_SYS_VARIABLES]);
@@ -285,7 +289,8 @@ void Settings::SaveSettings()
     cfg.Write(wxT("Colours/Labels"), _colour[SYNTAX_LABELS]);
     cfg.Write(wxT("Colours/Comments"), _colour[SYNTAX_COMMENTS]);
     cfg.Write(wxT("Colours/LineNumbers"), _colour[SYNTAX_LINE_NUMBERS]);
-    cfg.Write(wxT("Colours/Base"), _colour[SYNTAX_BASE]);
+    cfg.Write(wxT("Colours/Base"), _baseFontColour);
+    cfg.Write(wxT("Colours/Text"), _colour[SYNTAX_TEXT]);
     cfg.Write(wxT("Colours/TextBackground"), _textBackColour);
     cfg.Write(wxT("Colours/AltTextBackground"), _altTextBackColour);
     cfg.Write(wxT("Colours/BaseBackground"), _baseBackColour);
@@ -317,8 +322,8 @@ void Settings::NotifyAll()
 ColourScheme Settings::GetDefaultColours(bool isDark)
 {
     ColourScheme colours;
-    for (size_t i = 0; i < WXSIZEOF(DefaultBackgroundColours); ++i)
-        colours.Background[DefaultBackgroundColours[i].Type] = isDark ? DefaultBackgroundColours[i].Dark : DefaultBackgroundColours[i].Light;
+    for (size_t i = 0; i < WXSIZEOF(DefaultGeneralColours); ++i)
+        colours.General[DefaultGeneralColours[i].Type] = isDark ? DefaultGeneralColours[i].Dark : DefaultGeneralColours[i].Light;
     for (size_t i = 0; i < WXSIZEOF(DefaultSyntaxColours); ++i)
         colours.Syntax[DefaultSyntaxColours[i].Type] = isDark ? DefaultSyntaxColours[i].Dark : DefaultSyntaxColours[i].Light;
     return colours;

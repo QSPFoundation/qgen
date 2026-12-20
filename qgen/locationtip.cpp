@@ -79,13 +79,13 @@ void LocationTip::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor(settings->GetBaseBackColour());
-    wxColour textColor(settings->GetColour(SYNTAX_BASE));
+    wxColour fontColor(settings->GetBaseFontColour());
     SetBackgroundColour(backColor);
-    _title->SetForegroundColour(textColor);
-    _desc->SetForegroundColour(textColor);
-    _code->SetForegroundColour(textColor);
+    _title->SetForegroundColour(fontColor);
+    _desc->SetForegroundColour(fontColor);
+    _code->SetForegroundColour(fontColor);
     _emptyLabel->SetBackgroundColour(backColor);
-    _emptyLabel->SetForegroundColour(textColor);
+    _emptyLabel->SetForegroundColour(fontColor);
     Refresh();
 }
 
@@ -93,7 +93,7 @@ void LocationTip::OnPaint(wxPaintEvent &WXUNUSED(event))
 {
     Settings *settings = _controls->GetSettings();
     wxPaintDC dc(this);
-    dc.SetPen(Utils::BlendColors(settings->GetColour(SYNTAX_BASE), settings->GetBaseBackColour(), 0.4));
+    dc.SetPen(Utils::BlendColors(settings->GetBaseFontColour(), settings->GetBaseBackColour(), 0.4));
     dc.SetBrush(*wxTRANSPARENT_BRUSH);
     dc.DrawRectangle(wxRect(GetClientSize()));
 }

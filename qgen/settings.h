@@ -35,6 +35,7 @@
 
     enum SyntaxType
     {
+        SYNTAX_TEXT,
         SYNTAX_STATEMENTS,
         SYNTAX_FUNCTIONS,
         SYNTAX_SYS_VARIABLES,
@@ -44,21 +45,21 @@
         SYNTAX_LABELS,
         SYNTAX_COMMENTS,
         SYNTAX_LINE_NUMBERS,
-        SYNTAX_BASE,
         SYNTAX_DUMMY
     };
 
-    enum BackgroundType
+    enum GeneralColourType
     {
-        BACKGROUND_TEXT,
-        BACKGROUND_ALT_TEXT,
-        BACKGROUND_BASE,
-        BACKGROUND_DUMMY
+        GENERAL_TEXT_BACK,
+        GENERAL_BASE_BACK,
+        GENERAL_BASE_FONT,
+        GENERAL_ALT_TEXT_BACK,
+        GENERAL_DUMMY
     };
 
     struct ColourScheme
     {
-        wxColour Background[BACKGROUND_DUMMY];
+        wxColour General[GENERAL_DUMMY];
         wxColour Syntax[SYNTAX_DUMMY];
     };
 
@@ -100,6 +101,7 @@
         wxColour _textBackColour;
         wxColour _altTextBackColour;
         wxColour _baseBackColour;
+        wxColour _baseFontColour;
         wxString _currentConfigPath;
         wxString _currentPlayerPath;
         wxString _currentHelpPath;
@@ -183,6 +185,8 @@
         void SetAltTextBackColour(const wxColour &col) { _altTextBackColour = col; }
         wxColour GetBaseBackColour() const { return _baseBackColour; }
         void SetBaseBackColour(const wxColour &col) { _baseBackColour = col; }
+        wxColour GetBaseFontColour() const { return _baseFontColour; }
+        void SetBaseFontColour(const wxColour &col) { _baseFontColour = col; }
         void SetLeftFramePos(int left) { _leftFramePos = left; }
         int GetLeftFramePos() const { return _leftFramePos; }
         void SetTopFramePos(int top) { _topFramePos = top; }

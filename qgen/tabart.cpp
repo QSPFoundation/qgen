@@ -38,19 +38,17 @@ void TabArt::UpdateColoursFromSystem()
 {
     wxAuiFlatTabArt::UpdateColoursFromSystem();
     wxColour backColor(_settings->GetBaseBackColour());
-    wxColour textBackColor(_settings->GetTextBackColour());
-    wxColour textColor(_settings->GetColour(SYNTAX_BASE));
-    SetBackgroundColours(Utils::BlendColors(textColor, backColor, 0.1), backColor, textBackColor);
-    SetColour(textColor);
-    SetActiveColour(textColor);
+    wxColour fontColor(_settings->GetBaseFontColour());
+    SetBackgroundColours(Utils::BlendColors(fontColor, backColor, 0.05), Utils::BlendColors(fontColor, backColor, 0.1), backColor);
+    SetColour(fontColor);
+    SetActiveColour(fontColor);
     _pinBitmap = Icons::GetBitmap(SVG_PIN, 16, backColor);
-    _activePinBitmap = Icons::GetBitmap(SVG_PIN, 16, textBackColor);
 }
 
 int TabArt::DrawPageTab(wxDC &dc, wxWindow *wnd, wxAuiNotebookPage &page, const wxRect &rect)
 {
     if (page.bitmap.IsOk())
-        page.bitmap = page.active ? _activePinBitmap : _pinBitmap;
+        page.bitmap = _pinBitmap;
     return wxAuiFlatTabArt::DrawPageTab(dc, wnd, page, rect);
 }
 

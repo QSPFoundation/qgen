@@ -118,18 +118,18 @@ void SyntaxTextBox::Update(bool isFromObservable)
     Settings *settings = _controls->GetSettings();
     wxColour backColor = settings->GetTextBackColour();
     wxColour altBackColor = settings->GetAltTextBackColour();
-    wxColour baseFontColor = settings->GetColour(SYNTAX_BASE);
+    wxColour textColor = settings->GetColour(SYNTAX_TEXT);
 
     SetViewEOL(settings->GetShowHiddenChars());
     SetViewWhiteSpace(settings->GetShowHiddenChars());
-    SetCaretForeground(baseFontColor);
+    SetCaretForeground(textColor);
     SetSelBackground(true, wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
     SetSelForeground(true, wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHTTEXT));
     CallTipSetBackground(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOBK));
     CallTipSetForeground(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOTEXT));
-    StyleSetForeground(wxSTC_STYLE_DEFAULT, baseFontColor);
+    StyleSetForeground(wxSTC_STYLE_DEFAULT, textColor);
     StyleSetBackground(wxSTC_STYLE_DEFAULT, backColor);
-    StyleSetFont(wxSTC_STYLE_DEFAULT, settings->GetFont(SYNTAX_BASE));
+    StyleSetFont(wxSTC_STYLE_DEFAULT, settings->GetFont(SYNTAX_TEXT));
     SetTabWidth(settings->GetTabSize());
     StyleClearAll();
 

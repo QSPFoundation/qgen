@@ -37,8 +37,8 @@ void ToolBarArt::UpdateColoursFromSystem()
 {
     wxAuiGenericToolBarArt::UpdateColoursFromSystem();
     m_baseColour = _settings->GetBaseBackColour();
-    _textColor = _settings->GetColour(SYNTAX_BASE);
-    _lineColor = Utils::BlendColors(_textColor, m_baseColour, 0.4);
+    _fontColor = _settings->GetBaseFontColour();
+    _lineColor = Utils::BlendColors(_fontColor, m_baseColour, 0.4);
 }
 
 void ToolBarArt::DrawBackground(wxDC &dc, wxWindow *wnd, const wxRect &rect)
@@ -87,7 +87,7 @@ void ToolBarArt::DrawButton(wxDC &dc, wxWindow *wnd, const wxAuiToolBarItem &ite
     if (alpha > 0)
     {
         dc.SetPen(_lineColor);
-        dc.SetBrush(Utils::BlendColors(_textColor, m_baseColour, alpha));
+        dc.SetBrush(Utils::BlendColors(_fontColor, m_baseColour, alpha));
         dc.DrawRectangle(rect);
     }
     wxBitmap bmp(item.GetCurrentBitmapFor(wnd));

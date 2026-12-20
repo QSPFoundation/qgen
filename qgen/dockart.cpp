@@ -36,7 +36,7 @@ void DockArt::UpdateColoursFromSystem()
 {
     wxAuiDefaultDockArt::UpdateColoursFromSystem();
     wxColour backColor(_settings->GetBaseBackColour());
-    wxColour textColor(_settings->GetColour(SYNTAX_BASE));
+    wxColour fontColor(_settings->GetBaseFontColour());
     SetColour(wxAUI_DOCKART_BACKGROUND_COLOUR, backColor);
     SetColour(wxAUI_DOCKART_SASH_COLOUR, backColor);
     SetColour(wxAUI_DOCKART_BORDER_COLOUR, backColor);
@@ -45,6 +45,6 @@ void DockArt::UpdateColoursFromSystem()
     SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_GRADIENT_COLOUR, backColor);
     SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_COLOUR, backColor);
     SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_GRADIENT_COLOUR, backColor);
-    SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR, textColor);
-    SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR, textColor);
+    SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR, fontColor);
+    SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR, fontColor);
 }

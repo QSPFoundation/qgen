@@ -48,10 +48,11 @@
         ID_COLORS_MARKS,
         ID_COLORS_COMMENTS,
         ID_COLORS_LINE_NUMBERS,
-        ID_COLORS_BASEFONT,
+        ID_COLORS_TEXT,
         ID_COLORS_TEXTBACK,
         ID_COLORS_ALTTEXTBACK,
         ID_COLORS_BASEBACK,
+        ID_COLORS_BASEFONT,
         ID_COLORS_LIGHT,
         ID_COLORS_DARK,
         ID_FONTS_STATEMENTS,
@@ -63,7 +64,7 @@
         ID_FONTS_LABELS,
         ID_FONTS_COMMENTS,
         ID_FONTS_LINE_NUMBERS,
-        ID_FONTS_BASE,
+        ID_FONTS_TEXT,
         ID_PATH_PLAYER,
         ID_PATH_HELP,
         ID_PATH_TXT2GAM,
@@ -159,6 +160,10 @@
         wxStaticText *_stBaseBackColor;
         wxWindow * _colorBaseBack;
         wxButton * _btnBaseBackColor;
+
+        wxStaticText *_stBaseFontColor;
+        wxWindow * _colorBaseFont;
+        wxButton * _btnBaseFontColor;
 
         wxStaticText * _stDefaultColors;
         wxButton * _btnLightColors;

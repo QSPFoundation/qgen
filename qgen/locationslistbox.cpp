@@ -75,9 +75,9 @@ LocationsListBox::~LocationsListBox()
 void LocationsListBox::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    wxColour backColor(settings->GetBaseBackColour());
-    SetFont(settings->GetFont(SYNTAX_BASE));
-    SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    wxColour backColor(settings->GetTextBackColour());
+    SetFont(settings->GetFont(SYNTAX_TEXT));
+    SetForegroundColour(settings->GetColour(SYNTAX_TEXT));
     SetBackgroundColour(backColor);
     EnableSystemTheme(backColor.GetLuminance() >= 0.5);
     _statesImages.clear();
