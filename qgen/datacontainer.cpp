@@ -247,14 +247,14 @@ void DataContainer::MoveLocationTo(size_t locIndex, size_t moveTo)
     _isSaved = false;
 }
 
-void DataContainer::ArrangeLocations(const wxArrayInt &order)
+void DataContainer::ArrangeLocations(const wxArrayInt &locsOrder)
 {
     size_t i, count = _locationArray.GetCount();
     LocationDataPtrArray locs;
     locs.Add(NULL, count);
     for (i = count; i > 0; --i)
         locs[i - 1] = _locationArray.Detach(i - 1);
-    wxArrayInt arranged(order);
+    wxArrayInt arranged(locsOrder);
     for (i = 0; i < count; ++i)
         arranged.Add(i);
     for (i = 0; i < arranged.GetCount(); ++i)

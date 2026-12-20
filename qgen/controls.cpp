@@ -865,7 +865,7 @@ void Controls::SetLocationsFilter(const wxString &filter)
     if (!_locListBox->IsFiltered())
         _locListBox->RestoreExpandedFolders();
     if (!locName.IsEmpty())
-        _locListBox->Select(locName);
+        _locListBox->SelectLocation(locName);
     else if (!folderName.IsEmpty())
         _locListBox->SelectFolder(folderName);
 }
@@ -955,7 +955,7 @@ void Controls::ShowFoundString()
     size_t actIndex = _search->GetActIndex();
     long startPos = _search->GetFoundPos();
     long endPos = startPos + _search->GetFoundString().length();
-    bool isListed = _locListBox->Select(locName);
+    bool isListed = _locListBox->SelectLocation(locName);
     if (!isListed) _locListBox->UnselectAll();
     LocationPage *page = ShowLocation(locName);
     switch (_search->GetFoundAt())
@@ -1419,7 +1419,7 @@ void Controls::SetStatusText(const wxString &text)
 
 void Controls::SelectLocation(size_t locIndex)
 {
-    _locListBox->Select(_container->GetLocationName(locIndex));
+    _locListBox->SelectLocation(_container->GetLocationName(locIndex));
 }
 
 bool Controls::AddFolder()

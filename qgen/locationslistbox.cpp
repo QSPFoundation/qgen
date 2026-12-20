@@ -42,6 +42,11 @@ BEGIN_EVENT_TABLE(LocationsListBox, wxTreeCtrl)
     EVT_TIMER(ID_SHOW_TIMER, LocationsListBox::OnTimer)
 END_EVENT_TABLE()
 
+static bool IsMatch(const wxString &name, const wxString &upperFilter)
+{
+    return upperFilter.IsEmpty() || name.Upper().Find(upperFilter) != wxNOT_FOUND;
+}
+
 LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls, long style) :
     wxTreeCtrl(parent, id, wxDefaultPosition, wxDefaultSize, style), _showTimer(this, ID_SHOW_TIMER)
 {
@@ -207,7 +212,7 @@ wxTreeItemId LocationsListBox::GetFolderByName(const wxString &name)
     return idCur;
 }
 
-bool LocationsListBox::Select(const wxString &name)
+bool LocationsListBox::SelectLocation(const wxString &name)
 {
     wxTreeItemId itemId(GetLocByName(GetRootItem(), name));
     if (itemId.IsOk()) SelectItem(itemId);
@@ -298,22 +303,25 @@ void LocationsListBox::UpdateLocations()
     wxArrayInt locs;
     for (size_t i = 0; i < groups.GetCount(); ++i)
     {
+        const LocationsGroup &group = groups[i];
+        bool isFolder = (group.FolderIndex >= 0);
+        bool isFolderMatch = (isFolder && IsMatch(container->GetFolderName(group.FolderIndex), upperFilter));
         locs.Clear();
-        for (size_t j = 0; j < groups[i].Locations.GetCount(); ++j)
+        for (size_t j = 0; j < group.Locations.GetCount(); ++j)
         {
-            int locIndex = groups[i].Locations[j];
-            if (!IsFiltered() || container->GetLocationName(locIndex).Upper().Find(upperFilter) != wxNOT_FOUND)
+            int locIndex = group.Locations[j];
+            if (isFolderMatch || IsMatch(container->GetLocationName(locIndex), upperFilter))
                 locs.Add(locIndex);
         }
         wxTreeItemId parent(GetRootItem());
-        if (groups[i].FolderIndex >= 0)
+        if (isFolder)
         {
-            if (IsFiltered() && locs.IsEmpty()) continue;
-            parent = AddFolder(container->GetFolderName(groups[i].FolderIndex));
+            if (!isFolderMatch && locs.IsEmpty()) continue;
+            parent = AddFolder(container->GetFolderName(group.FolderIndex));
         }
         for (size_t j = 0; j < locs.GetCount(); ++j)
             AppendLocation(parent, locs[j]);
-        if (IsFiltered() && parent != GetRootItem())
+        if (isFolder && IsFiltered())
             Expand(parent);
     }
     if (!groups.IsEmpty()) _needForUpdate = true;
@@ -619,15 +627,15 @@ void LocationsListBox::UpdateDataContainer()
     LocationIndexTable locIndexes;
     for (size_t i = 0; i < locsCount; ++i)
         locIndexes[container->GetLocationName(i).Upper()] = i;
-    wxArrayInt order;
+    wxArrayInt locsOrder;
     long folderPos = -1, pos = -1;
-    UpdateDataContainer(GetRootItem(), -1, locIndexes, order, &folderPos, &pos);
-    container->ArrangeLocations(order);
+    UpdateDataContainer(GetRootItem(), -1, locIndexes, locsOrder, &folderPos, &pos);
+    container->ArrangeLocations(locsOrder);
     _needForUpdate = false;
 }
 
 void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long folder,
-    const LocationIndexTable &locIndexes, wxArrayInt &order, long *folderPos, long *pos)
+    const LocationIndexTable &locIndexes, wxArrayInt &locsOrder, long *folderPos, long *pos)
 {
     DataContainer *container = _controls->GetContainer();
     wxTreeItemIdValue cookie;
@@ -641,7 +649,7 @@ void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long fold
             long curInd = container->FindFolderIndex(GetItemText(idCur));
             container->SetFolderPos(curInd, *pos);
             container->MoveFolder(curInd, *folderPos);
-            UpdateDataContainer(idCur, *folderPos, locIndexes, order, folderPos, pos);
+            UpdateDataContainer(idCur, *folderPos, locIndexes, locsOrder, folderPos, pos);
         }
         else
         {
@@ -649,7 +657,7 @@ void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long fold
             if (it != locIndexes.end())
             {
                 container->SetLocFolder(it->second, folder);
-                order.Add(it->second);
+                locsOrder.Add(it->second);
             }
         }
         idCur = GetNextChild(parent, cookie);

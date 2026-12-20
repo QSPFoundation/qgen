@@ -86,7 +86,7 @@
         long GetItemType(const wxTreeItemId &id);
         long GetItemPos(const wxTreeItemId &parent, const wxTreeItemId &id);
         void UpdateDataContainer(const wxTreeItemId &parent, long folder,
-            const LocationIndexTable &locIndexes, wxArrayInt &order, long *folderPos, long *pos);
+            const LocationIndexTable &locIndexes, wxArrayInt &locsOrder, long *folderPos, long *pos);
         bool IsFolderItem(const wxTreeItemId &id);
         wxTreeItemId AppendLocation(const wxTreeItemId &parent, size_t locIndex);
     public:
@@ -101,7 +101,7 @@
         void Update(bool isFromObservable = false);
         void Insert(const wxString &name, const wxString &pos, const wxString &folder);
         void Delete(const wxString &name);
-        bool Select(const wxString &name);
+        bool SelectLocation(const wxString &name);
         void SelectFolder(const wxString &name);
         void SetLocName(const wxString &name, const wxString &newName);
         void SetFolderName(const wxString &name, const wxString &newName);

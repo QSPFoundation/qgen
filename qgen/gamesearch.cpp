@@ -22,8 +22,8 @@
 #include "gamesearch.h"
 #include "game.h"
 
-static const SearchPlace locationFields[] = { SEARCH_LOCNAME, SEARCH_LOCDESC, SEARCH_LOCCODE };
-static const SearchPlace actionFields[] = { SEARCH_ACTNAME, SEARCH_PATHPICT, SEARCH_ACTCODE };
+static const SearchPlace LocationFields[] = { SEARCH_LOCNAME, SEARCH_LOCDESC, SEARCH_LOCCODE };
+static const SearchPlace ActionFields[] = { SEARCH_ACTNAME, SEARCH_PATHPICT, SEARCH_ACTCODE };
 
 static int GetEndPos(const wxString &text)
 {
@@ -57,21 +57,21 @@ void GameSearch::Init()
 
 SearchPlace GameSearch::GetFieldPlace(size_t fieldIndex)
 {
-    if (fieldIndex < WXSIZEOF(locationFields))
-        return locationFields[fieldIndex];
-    return actionFields[(fieldIndex - WXSIZEOF(locationFields)) % WXSIZEOF(actionFields)];
+    if (fieldIndex < WXSIZEOF(LocationFields))
+        return LocationFields[fieldIndex];
+    return ActionFields[(fieldIndex - WXSIZEOF(LocationFields)) % WXSIZEOF(ActionFields)];
 }
 
 size_t GameSearch::GetFieldActIndex(size_t fieldIndex)
 {
-    if (fieldIndex < WXSIZEOF(locationFields))
+    if (fieldIndex < WXSIZEOF(LocationFields))
         return 0;
-    return (fieldIndex - WXSIZEOF(locationFields)) / WXSIZEOF(actionFields);
+    return (fieldIndex - WXSIZEOF(LocationFields)) / WXSIZEOF(ActionFields);
 }
 
 size_t GameSearch::GetFieldsCount() const
 {
-    return WXSIZEOF(locationFields) + WXSIZEOF(actionFields) * _container->GetActionsCount(_locIndex);
+    return WXSIZEOF(LocationFields) + WXSIZEOF(ActionFields) * _container->GetActionsCount(_locIndex);
 }
 
 wxString GameSearch::GetFieldText() const

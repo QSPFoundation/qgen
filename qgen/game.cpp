@@ -667,7 +667,7 @@ bool qspImportTxt2Gam(const wxString &fileName, Controls *controls)
 }
 
 void ParseConfigFile(DataContainer *container, wxXmlNode *node, int folder,
-    LocationIndexTable &locIndexes, wxArrayInt &order, long *pos)
+    LocationIndexTable &locIndexes, wxArrayInt &locsOrder, long *pos)
 {
     for (node = node->GetChildren(); node; node = node->GetNext())
     {
@@ -677,7 +677,7 @@ void ParseConfigFile(DataContainer *container, wxXmlNode *node, int folder,
             if (folderIndex >= 0)
             {
                 container->SetFolderPos(folderIndex, ++(*pos));
-                ParseConfigFile(container, node, folderIndex, locIndexes, order, pos);
+                ParseConfigFile(container, node, folderIndex, locIndexes, locsOrder, pos);
             }
         }
         else if (node->GetName() == wxT("Location"))
@@ -687,7 +687,7 @@ void ParseConfigFile(DataContainer *container, wxXmlNode *node, int folder,
             {
                 ++(*pos);
                 container->SetLocFolder(it->second, folder);
-                order.Add(it->second);
+                locsOrder.Add(it->second);
                 locIndexes.erase(it);
             }
         }
@@ -710,10 +710,10 @@ bool OpenConfigFile(DataContainer *container, const wxString &file)
             size_t locsCount = container->GetLocationsCount();
             for (size_t i = 0; i < locsCount; ++i)
                 locIndexes[container->GetLocationName(i).Upper()] = i;
-            wxArrayInt order;
+            wxArrayInt locsOrder;
             long pos = -1;
-            ParseConfigFile(container, structure, -1, locIndexes, order, &pos);
-            container->ArrangeLocations(order);
+            ParseConfigFile(container, structure, -1, locIndexes, locsOrder, &pos);
+            container->ArrangeLocations(locsOrder);
             return true;
         }
         structure = structure->GetNext();
