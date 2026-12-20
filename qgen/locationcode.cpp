@@ -83,6 +83,7 @@ void LocationCode::ExpandCollapseAll(bool isExpanded)
 
 void LocationCode::Update(bool isFromObservable /*= false*/)
 {
+    _stTextExec->SetForegroundColour(_controls->GetSettings()->GetColour(SYNTAX_BASE));
     _stTextExec->SetLabel(_("Execute on visit:"));
     GetSizer()->Layout();
 }

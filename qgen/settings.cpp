@@ -24,6 +24,41 @@
 
 WX_DEFINE_LIST(ObserversList);
 
+struct DefaultBackgroundColour
+{
+    BackgroundType Type;
+    wxColour Light;
+    wxColour Dark;
+};
+
+static const DefaultBackgroundColour DefaultBackgroundColours[] =
+{
+    { BACKGROUND_TEXT, wxColour(220, 220, 220), wxColour(30, 30, 30) },
+    { BACKGROUND_ALT_TEXT, wxColour(230, 230, 230), wxColour(37, 37, 38) },
+    { BACKGROUND_BASE, wxColour(220, 220, 220), wxColour(45, 45, 48) }
+};
+
+struct DefaultSyntaxColour
+{
+    SyntaxType Type;
+    wxColour Light;
+    wxColour Dark;
+};
+
+static const DefaultSyntaxColour DefaultSyntaxColours[] =
+{
+    { SYNTAX_BASE, wxColour(0, 0, 0), wxColour(212, 212, 212) },
+    { SYNTAX_LINE_NUMBERS, wxColour(100, 100, 100), wxColour(133, 133, 133) },
+    { SYNTAX_STATEMENTS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
+    { SYNTAX_FUNCTIONS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
+    { SYNTAX_SYS_VARIABLES, wxColour(0, 0, 255), wxColour(86, 156, 214) },
+    { SYNTAX_STRINGS, wxColour(0, 120, 25), wxColour(106, 190, 106) },
+    { SYNTAX_NUMBERS, wxColour(150, 0, 150), wxColour(197, 134, 192) },
+    { SYNTAX_OPERATIONS, wxColour(0, 0, 140), wxColour(156, 170, 255) },
+    { SYNTAX_LABELS, wxColour(255, 0, 0), wxColour(244, 112, 112) },
+    { SYNTAX_COMMENTS, wxColour(130, 130, 130), wxColour(128, 128, 128) }
+};
+
 Settings::Settings()
 {
     InitSettings();
@@ -89,19 +124,12 @@ void Settings::InitSettings()
     _font[SYNTAX_LABELS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_COMMENTS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
 
-    _textBackColour = wxColour(220, 220, 220);
-    _altTextBackColour = wxColour(230, 230, 230);
-    _baseBackColour = wxColour(220, 220, 220);
-    _colour[SYNTAX_BASE] = *wxBLACK;
-    _colour[SYNTAX_LINE_NUMBERS] = wxColour(100, 100, 100);
-    _colour[SYNTAX_STATEMENTS] = *wxBLUE;
-    _colour[SYNTAX_FUNCTIONS] = *wxBLUE;
-    _colour[SYNTAX_SYS_VARIABLES] = *wxBLUE;
-    _colour[SYNTAX_STRINGS] = wxColour(0, 120, 25);
-    _colour[SYNTAX_NUMBERS] = wxColour(150, 0, 150);
-    _colour[SYNTAX_OPERATIONS] = wxColour(0, 0, 140);
-    _colour[SYNTAX_LABELS] = *wxRED;
-    _colour[SYNTAX_COMMENTS] = wxColour(130, 130, 130);
+    ColourScheme colours = GetDefaultColours(wxSystemSettings::GetAppearance().AreAppsDark());
+    _textBackColour = colours.Background[BACKGROUND_TEXT];
+    _altTextBackColour = colours.Background[BACKGROUND_ALT_TEXT];
+    _baseBackColour = colours.Background[BACKGROUND_BASE];
+    for (int i = 0; i < SYNTAX_DUMMY; ++i)
+        _colour[i] = colours.Syntax[i];
 }
 
 void Settings::PostInitLocaleSettings()
@@ -284,4 +312,14 @@ void Settings::NotifyAll()
 {
     for (ObserversList::const_iterator i = _observers.begin(); i != _observers.end(); ++i)
         (*i)->Update(true);
+}
+
+ColourScheme Settings::GetDefaultColours(bool isDark)
+{
+    ColourScheme colours;
+    for (size_t i = 0; i < WXSIZEOF(DefaultBackgroundColours); ++i)
+        colours.Background[DefaultBackgroundColours[i].Type] = isDark ? DefaultBackgroundColours[i].Dark : DefaultBackgroundColours[i].Light;
+    for (size_t i = 0; i < WXSIZEOF(DefaultSyntaxColours); ++i)
+        colours.Syntax[DefaultSyntaxColours[i].Type] = isDark ? DefaultSyntaxColours[i].Dark : DefaultSyntaxColours[i].Light;
+    return colours;
 }

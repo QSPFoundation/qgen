@@ -21,22 +21,27 @@
 
 #include "toolbar.h"
 #include "mainframe.h"
+#include "toolbarart.h"
+#include "icons.h"
 
-#include "bitmaps/toolbar_game_play.xpm"
-#include "bitmaps/toolbar_game_info.xpm"
-#include "bitmaps/toolbar_file_saveas.xpm"
-#include "bitmaps/toolbar_file_save.xpm"
-#include "bitmaps/toolbar_location_copy.xpm"
-#include "bitmaps/toolbar_file_open.xpm"
-#include "bitmaps/toolbar_location_new.xpm"
-#include "bitmaps/toolbar_location_rename.xpm"
-#include "bitmaps/toolbar_location_delete.xpm"
-#include "bitmaps/toolbar_location_clear.xpm"
-#include "bitmaps/toolbar_location_paste.xpm"
-#include "bitmaps/toolbar_text_search.xpm"
-#include "bitmaps/toolbar_options.xpm"
-#include "bitmaps/toolbar_redo.xpm"
-#include "bitmaps/toolbar_undo.xpm"
+static const CommandIcon ToolIcons[] =
+{
+    { ID_LOC_CREATE, SVG_MAP_PIN_PLUS },
+    { ID_LOC_RENAME, SVG_MAP_PIN_PEN },
+    { ID_LOC_DEL, SVG_MAP_PIN_X },
+    { ID_GAME_OPEN, SVG_FOLDER_OPEN },
+    { ID_GAME_SAVE, SVG_SAVE },
+    { ID_GAME_SAVEAS, SVG_SAVE_PEN },
+    { ID_GAME_PLAY, SVG_PLAY },
+    { ID_UTIL_INF, SVG_INFO },
+    { ID_TEXT_UNDO, SVG_UNDO },
+    { ID_TEXT_REDO, SVG_REDO },
+    { ID_LOC_COPY, SVG_COPY },
+    { ID_LOC_PASTE, SVG_CLIPBOARD_PASTE },
+    { ID_LOC_CLEAR, SVG_ERASER },
+    { ID_UTIL_FIND, SVG_SEARCH },
+    { ID_UTIL_OPTIONS, SVG_SETTINGS }
+};
 
 IMPLEMENT_CLASS(ToolBar, wxAuiToolBar)
 
@@ -49,28 +54,28 @@ ToolBar::ToolBar(wxWindow *parent, wxWindowID id, IControls *controls) : wxAuiTo
 {
     _controls = controls;
     SetToolBitmapSize(wxSize(24, 24));
-    AddTool(ID_LOC_CREATE, wxEmptyString, wxBitmap(toolbar_location_new_xpm));
-    AddTool(ID_LOC_RENAME, wxEmptyString, wxBitmap(toolbar_location_rename_xpm));
-    AddTool(ID_LOC_DEL, wxEmptyString, wxBitmap(toolbar_location_delete_xpm));
+    AddTool(ID_LOC_CREATE, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_LOC_RENAME, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_LOC_DEL, wxEmptyString, wxBitmapBundle());
     AddSeparator();
-    AddTool(ID_GAME_OPEN, wxEmptyString, wxBitmap(toolbar_file_open_xpm));
-    AddTool(ID_GAME_SAVE, wxEmptyString, wxBitmap(toolbar_file_save_xpm));
-    AddTool(ID_GAME_SAVEAS, wxEmptyString, wxBitmap(toolbar_file_saveas_xpm));
+    AddTool(ID_GAME_OPEN, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_GAME_SAVE, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_GAME_SAVEAS, wxEmptyString, wxBitmapBundle());
     AddSeparator();
-    AddTool(ID_GAME_PLAY, wxEmptyString, wxBitmap(toolbar_game_play_xpm));
-    AddTool(ID_UTIL_INF, wxEmptyString, wxBitmap(toolbar_game_info_xpm));
+    AddTool(ID_GAME_PLAY, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_UTIL_INF, wxEmptyString, wxBitmapBundle());
     AddSeparator();
-    AddTool(ID_TEXT_UNDO, wxEmptyString, wxBitmap(toolbar_undo_xpm));
-    AddTool(ID_TEXT_REDO, wxEmptyString, wxBitmap(toolbar_redo_xpm));
+    AddTool(ID_TEXT_UNDO, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_TEXT_REDO, wxEmptyString, wxBitmapBundle());
     AddSeparator();
-    AddTool(ID_LOC_COPY, wxEmptyString, wxBitmap(toolbar_location_copy_xpm));
-    AddTool(ID_LOC_PASTE, wxEmptyString, wxBitmap(toolbar_location_paste_xpm));
-    AddTool(ID_LOC_CLEAR, wxEmptyString, wxBitmap(toolbar_location_clear_xpm));
+    AddTool(ID_LOC_COPY, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_LOC_PASTE, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_LOC_CLEAR, wxEmptyString, wxBitmapBundle());
     AddSeparator();
-    AddTool(ID_UTIL_FIND, wxEmptyString, wxBitmap(toolbar_text_search_xpm));
-    AddTool(ID_UTIL_OPTIONS, wxEmptyString, wxBitmap(toolbar_options_xpm));
-    Realize();
+    AddTool(ID_UTIL_FIND, wxEmptyString, wxBitmapBundle());
+    AddTool(ID_UTIL_OPTIONS, wxEmptyString, wxBitmapBundle());
     Update();
+    Realize();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -81,6 +86,14 @@ ToolBar::~ToolBar()
 
 void ToolBar::Update(bool isFromObservable /*= false*/)
 {
+    Settings *settings = _controls->GetSettings();
+    wxColour backColor(settings->GetBaseBackColour());
+    for (size_t i = 0; i < WXSIZEOF(ToolIcons); ++i)
+    {
+        wxAuiToolBarItem *tool = FindTool(ToolIcons[i].Id);
+        tool->SetBitmap(Icons::GetBitmap(ToolIcons[i].Svg, 24, backColor));
+        tool->SetDisabledBitmap(Icons::GetDisabledBitmap(ToolIcons[i].Svg, 24, backColor));
+    }
     SetToolShortHelp(ID_LOC_CREATE, _("Create location... (F7)"));
     SetToolShortHelp(ID_LOC_RENAME, _("Rename selected location... (F6)"));
     SetToolShortHelp(ID_LOC_DEL, _("Delete selected location (F8)"));
@@ -96,6 +109,8 @@ void ToolBar::Update(bool isFromObservable /*= false*/)
     SetToolShortHelp(ID_LOC_CLEAR, _("Clear selected location (Ctrl+Shift+D)"));
     SetToolShortHelp(ID_UTIL_FIND, _("Find / Replace... (Ctrl+F)"));
     SetToolShortHelp(ID_UTIL_OPTIONS, _("Settings... (Ctrl+P)"));
+    SetArtProvider(new ToolBarArt(settings));
+    Refresh();
 }
 
 void ToolBar::OnMotion(wxMouseEvent &evt)

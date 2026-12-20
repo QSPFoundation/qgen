@@ -21,17 +21,22 @@
 
 #include "actionspanel.h"
 #include "mainframe.h"
+#include "toolbarart.h"
+#include "icons.h"
 
-#include "bitmaps/toolbar_action_new.xpm"
-#include "bitmaps/toolbar_action_rename.xpm"
-#include "bitmaps/toolbar_action_delete.xpm"
+static const CommandIcon ToolIcons[] =
+{
+    { ID_ACTION_ADD, SVG_PLUS },
+    { ID_ACTION_REN, SVG_PENCIL },
+    { ID_ACTION_DEL, SVG_X }
+};
 
 IMPLEMENT_CLASS(ActionsPanel, wxPanel)
 
 BEGIN_EVENT_TABLE(ActionsPanel, wxPanel)
-    EVT_BUTTON(ID_ACTION_ADD, ActionsPanel::OnAddAction)
-    EVT_BUTTON(ID_ACTION_REN, ActionsPanel::OnRenAction)
-    EVT_BUTTON(ID_ACTION_DEL, ActionsPanel::OnDelAction)
+    EVT_TOOL(ID_ACTION_ADD, ActionsPanel::OnAddAction)
+    EVT_TOOL(ID_ACTION_REN, ActionsPanel::OnRenAction)
+    EVT_TOOL(ID_ACTION_DEL, ActionsPanel::OnDelAction)
 END_EVENT_TABLE()
 
 ActionsPanel::ActionsPanel(wxWindow *owner, ILocationPage *locPage, ActionCode *actCode, IControls *controls) : wxPanel(owner)
@@ -40,21 +45,39 @@ ActionsPanel::ActionsPanel(wxWindow *owner, ILocationPage *locPage, ActionCode *
 
     _actList = new ActionsListBox(this, wxID_ANY, locPage, actCode, controls);
 
-    _addActButton = new wxBitmapButton(this, ID_ACTION_ADD, wxBitmap(toolbar_action_new_xpm), wxDefaultPosition, wxSize(32, 32));
-    _renActButton = new wxBitmapButton(this, ID_ACTION_REN, wxBitmap(toolbar_action_rename_xpm), wxDefaultPosition, wxSize(32, 32));
-    _delActButton = new wxBitmapButton(this, ID_ACTION_DEL, wxBitmap(toolbar_action_delete_xpm), wxDefaultPosition, wxSize(32, 32));
-
-    wxSizer* sizerButtons = new wxBoxSizer(wxVERTICAL);
-    sizerButtons->Add(_addActButton, 0, wxALL, 2);
-    sizerButtons->Add(_renActButton, 0, wxALL, 2);
-    sizerButtons->Add(_delActButton, 0, wxALL, 2);
+    _toolBar = new wxAuiToolBar(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxAUI_TB_VERTICAL);
+    _toolBar->AddTool(ID_ACTION_ADD, wxEmptyString, wxBitmapBundle());
+    _toolBar->AddTool(ID_ACTION_REN, wxEmptyString, wxBitmapBundle());
+    _toolBar->AddTool(ID_ACTION_DEL, wxEmptyString, wxBitmapBundle());
+    Update();
+    _toolBar->Realize();
 
     wxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-    sizer->Add(sizerButtons);
+    sizer->Add(_toolBar);
     sizer->Add(_actList, 1, wxGROW);
 
     SetSizerAndFit(sizer);
     SetAutoLayout(true);
+    _controls->GetSettings()->AddObserver(this);
+}
+
+ActionsPanel::~ActionsPanel()
+{
+    _controls->GetSettings()->RemoveObserver(this);
+}
+
+void ActionsPanel::Update(bool isFromObservable)
+{
+    Settings *settings = _controls->GetSettings();
+    wxColour backColor(settings->GetBaseBackColour());
+    for (size_t i = 0; i < WXSIZEOF(ToolIcons); ++i)
+    {
+        wxAuiToolBarItem *tool = _toolBar->FindTool(ToolIcons[i].Id);
+        tool->SetBitmap(Icons::GetBitmap(ToolIcons[i].Svg, 24, backColor));
+        tool->SetDisabledBitmap(Icons::GetDisabledBitmap(ToolIcons[i].Svg, 24, backColor));
+    }
+    _toolBar->SetArtProvider(new ToolBarArt(settings));
+    _toolBar->Refresh();
 }
 
 void ActionsPanel::OnAddAction(wxCommandEvent &WXUNUSED(event))
@@ -75,6 +98,7 @@ void ActionsPanel::OnDelAction(wxCommandEvent &WXUNUSED(event))
 void ActionsPanel::EnableButtons()
 {
     bool isAnyAction = (_actList->GetCount() > 0);
-    _renActButton->Enable(isAnyAction);
-    _delActButton->Enable(isAnyAction);
+    _toolBar->EnableTool(ID_ACTION_REN, isAnyAction);
+    _toolBar->EnableTool(ID_ACTION_DEL, isAnyAction);
+    _toolBar->Refresh();
 }

@@ -20,26 +20,25 @@
 */
 
 #include "locationtip.h"
+#include "utils.h"
 
 IMPLEMENT_CLASS(LocationTip, wxPopupWindow);
+
+BEGIN_EVENT_TABLE(LocationTip, wxPopupWindow)
+    EVT_PAINT(LocationTip::OnPaint)
+END_EVENT_TABLE()
 
 LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
     wxPopupWindow(parent)
 {
     _mainFrame = parent;
     _controls = controls;
-    wxColour textColor(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOTEXT));
-    wxColour backColor(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOBK));
-
-    SetBackgroundColour(backColor);
 
     _title = new wxStaticText(this, wxID_ANY, wxEmptyString);
     _title->SetFont(_title->GetFont().MakeBold().MakeLarger());
-    _title->SetForegroundColour(textColor);
 
     _desc = new wxStaticText(this, wxID_ANY, _("Base description:"));
     _desc->SetFont(_desc->GetFont().MakeBold());
-    _desc->SetForegroundColour(textColor);
     _locDesc = new SyntaxTextBox(this, _controls, SYNTAX_STYLE_NOSCROLLBARS | SYNTAX_STYLE_SIMPLE |
                                                         SYNTAX_STYLE_NOMARGINS | SYNTAX_STYLE_NOHOTKEYS |
                                                         SYNTAX_STYLE_SIMPLEMENU | SYNTAX_STYLE_NOHELPTIPS |
@@ -47,7 +46,6 @@ LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
 
     _code = new wxStaticText(this, wxID_ANY, wxEmptyString);
     _code->SetFont(_code->GetFont().MakeBold());
-    _code->SetForegroundColour(textColor);
     _locCode = new SyntaxTextBox(this, _controls, SYNTAX_STYLE_NOSCROLLBARS | SYNTAX_STYLE_CODE |
                                                         SYNTAX_STYLE_NOHOTKEYS | SYNTAX_STYLE_SIMPLEMENU |
                                                         SYNTAX_STYLE_NOMARGINS | SYNTAX_STYLE_NOHELPTIPS |
@@ -55,8 +53,6 @@ LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
 
     _emptyLabel = new wxButton(this, wxID_ANY, _("(empty)"), wxDefaultPosition, wxDefaultSize, wxNO_BORDER);
     _emptyLabel->SetFont(_emptyLabel->GetFont().MakeLarger().MakeLarger());
-    _emptyLabel->SetBackgroundColour(backColor);
-    _emptyLabel->SetForegroundColour(textColor);
 
     wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
 
@@ -65,11 +61,41 @@ LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
     sizer->Add(_locDesc, 1, wxALL|wxGROW, 4);
     sizer->Add(_code, 0, wxLEFT|wxRIGHT|wxGROW, 4);
     sizer->Add(_locCode, 1, wxALL|wxGROW, 4);
-    sizer->Add(_emptyLabel, 1, wxGROW);
+    sizer->Add(_emptyLabel, 1, wxALL|wxGROW, 1);
 
     SetSizer(sizer);
     SetAutoLayout(true);
     SetSize(TIP_SIZE_X, TIP_SIZE_Y);
+    Update();
+    _controls->GetSettings()->AddObserver(this);
+}
+
+LocationTip::~LocationTip()
+{
+    _controls->GetSettings()->RemoveObserver(this);
+}
+
+void LocationTip::Update(bool isFromObservable)
+{
+    Settings *settings = _controls->GetSettings();
+    wxColour backColor(settings->GetBaseBackColour());
+    wxColour textColor(settings->GetColour(SYNTAX_BASE));
+    SetBackgroundColour(backColor);
+    _title->SetForegroundColour(textColor);
+    _desc->SetForegroundColour(textColor);
+    _code->SetForegroundColour(textColor);
+    _emptyLabel->SetBackgroundColour(backColor);
+    _emptyLabel->SetForegroundColour(textColor);
+    Refresh();
+}
+
+void LocationTip::OnPaint(wxPaintEvent &WXUNUSED(event))
+{
+    Settings *settings = _controls->GetSettings();
+    wxPaintDC dc(this);
+    dc.SetPen(Utils::BlendColors(settings->GetColour(SYNTAX_BASE), settings->GetBaseBackColour(), 0.4));
+    dc.SetBrush(*wxTRANSPARENT_BRUSH);
+    dc.DrawRectangle(wxRect(GetClientSize()));
 }
 
 void LocationTip::MoveTip(const wxPoint &pos)

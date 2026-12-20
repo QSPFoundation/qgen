@@ -146,6 +146,52 @@ set(QGEN_SOURCES
 	qgen/settings.cpp
 	qgen/actionspanel.cpp
 	qgen/utils.cpp
+	qgen/icons.cpp
+	qgen/dockart.cpp
+	qgen/toolbarart.cpp
+	qgen/tabart.cpp
+	qgen/renderer.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/icons_svg.cpp"
+)
+set(QGEN_ICONS
+	misc/common/icons/qgen.svg
+	qgen/icons/book-search.svg
+	qgen/icons/circle-help.svg
+	qgen/icons/clipboard-paste.svg
+	qgen/icons/copy.svg
+	qgen/icons/delete.svg
+	qgen/icons/eraser.svg
+	qgen/icons/file-plus.svg
+	qgen/icons/folder.svg
+	qgen/icons/folder-open.svg
+	qgen/icons/info.svg
+	qgen/icons/log-out.svg
+	qgen/icons/map-pin.svg
+	qgen/icons/map-pin-opened.svg
+	qgen/icons/map-pin-pen.svg
+	qgen/icons/map-pin-plus.svg
+	qgen/icons/map-pin-x.svg
+	qgen/icons/mouse-pointer-click.svg
+	qgen/icons/pencil.svg
+	qgen/icons/pin.svg
+	qgen/icons/play.svg
+	qgen/icons/plus.svg
+	qgen/icons/redo.svg
+	qgen/icons/save.svg
+	qgen/icons/save-pen.svg
+	qgen/icons/scissors.svg
+	qgen/icons/search.svg
+	qgen/icons/settings.svg
+	qgen/icons/undo.svg
+	qgen/icons/x.svg
+)
+add_custom_command(
+	OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/icons_svg.h" "${CMAKE_CURRENT_BINARY_DIR}/icons_svg.cpp"
+	COMMAND "${CMAKE_COMMAND}" "-DICONS=${QGEN_ICONS}" "-DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+			-P "${CMAKE_CURRENT_SOURCE_DIR}/qgen/icons/icons.cmake"
+	WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+	DEPENDS ${QGEN_ICONS} qgen/icons/icons.cmake
+	VERBATIM
 )
 if (WIN32)
 	list(APPEND QGEN_SOURCES qgen/rsc/winresource.rc)
@@ -238,6 +284,7 @@ elseif (UNIX)
 endif()
 
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/misc/common/langs" DESTINATION "${DATADIR}" COMPONENT Main)
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/qgen/icons/LICENSE" DESTINATION "${DATADIR}" RENAME lucide-license.txt COMPONENT Main)
 #install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/misc/common/keywords.xml" DESTINATION "${DATADIR}" COMPONENT Main)
 
 # Packaging

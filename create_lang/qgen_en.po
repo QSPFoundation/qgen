@@ -298,8 +298,14 @@ msgstr "Cut"
 msgid "D&elete all\tAlt+F10"
 msgstr "D&elete all\tAlt+F10"
 
+msgid "Dark"
+msgstr "Dark"
+
 msgid "Default"
 msgstr "Default"
+
+msgid "Default colors:"
+msgstr "Default colors:"
 
 msgid "Delete"
 msgstr "Delete"
@@ -456,6 +462,9 @@ msgstr "Labels color:"
 
 msgid "Labels font:"
 msgstr "Labels font:"
+
+msgid "Light"
+msgstr "Light"
 
 msgid ""
 "Location with the same name already exists!\n"

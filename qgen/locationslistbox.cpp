@@ -21,12 +21,16 @@
 
 #include "locationslistbox.h"
 #include "mainframe.h"
+#include "icons.h"
 
-#include "bitmaps/locslist_folder_closed.xpm"
-#include "bitmaps/locslist_folder_opened.xpm"
-#include "bitmaps/locslist_location_ball_closed.xpm"
-#include "bitmaps/locslist_location_ball_opened.xpm"
-#include "bitmaps/locslist_action_ball.xpm"
+static const char *const StateIcons[] =
+{
+    SVG_FOLDER,
+    SVG_FOLDER_OPEN,
+    SVG_MAP_PIN,
+    SVG_MAP_PIN_OPENED,
+    SVG_MOUSE_POINTER_CLICK
+};
 
 IMPLEMENT_CLASS(LocationsListBox, wxTreeCtrl)
 
@@ -54,13 +58,6 @@ LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame
     _mainFrame = mainFrame;
     _needForUpdate = false;
 
-    _statesImageList.Create(16, 16);
-    _statesImageList.Add(wxIcon(locslist_folder_closed_xpm));
-    _statesImageList.Add(wxIcon(locslist_folder_opened_xpm));
-    _statesImageList.Add(wxIcon(locslist_location_ball_closed_xpm));
-    _statesImageList.Add(wxIcon(locslist_location_ball_opened_xpm));
-    _statesImageList.Add(wxIcon(locslist_action_ball_xpm));
-
     AddRoot(wxT("Locs"));
     Update();
     _tip = new LocationTip(_mainFrame, _controls);
@@ -78,10 +75,15 @@ LocationsListBox::~LocationsListBox()
 void LocationsListBox::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
+    wxColour backColor(settings->GetBaseBackColour());
     SetFont(settings->GetFont(SYNTAX_BASE));
     SetForegroundColour(settings->GetColour(SYNTAX_BASE));
-    SetBackgroundColour(settings->GetBaseBackColour());
-    ApplyStatesImageList();
+    SetBackgroundColour(backColor);
+    EnableSystemTheme(backColor.GetLuminance() >= 0.5);
+    _statesImages.clear();
+    for (size_t i = 0; i < WXSIZEOF(StateIcons); ++i)
+        _statesImages.push_back(Icons::GetBitmap(StateIcons[i], 16, backColor));
+    ApplyStatesImages();
     if (isFromObservable)
     {
         _controls->SyncWithLocationsList();
@@ -441,14 +443,14 @@ void LocationsListBox::OnBeginDrag(wxTreeEvent &event)
     {
         _draggedId = draggedItemId;
         _draggedType = GetItemType(draggedItemId);
-        SetImageList(&_statesImageList);
+        SetImages(_statesImages);
         event.Allow();
     }
 }
 
 void LocationsListBox::OnEndDrag(wxTreeEvent &event)
 {
-    ApplyStatesImageList();
+    ApplyStatesImages();
     wxTreeItemId destItemId(event.GetItem());
     wxString sourceItemName(GetItemText(_draggedId));
     long sourceItemImage = GetItemImage(_draggedId);
@@ -540,12 +542,12 @@ void LocationsListBox::SetLocStatus(const wxString &name, bool isOpened)
     }
 }
 
-void LocationsListBox::ApplyStatesImageList()
+void LocationsListBox::ApplyStatesImages()
 {
     if (_controls->GetSettings()->GetShowLocsIcons())
-        SetImageList(&_statesImageList);
+        SetImages(_statesImages);
     else
-        SetImageList(NULL);
+        SetImages(Images());
 }
 
 wxTreeItemId LocationsListBox::AddFolder(const wxString &name)

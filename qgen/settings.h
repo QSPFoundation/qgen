@@ -48,6 +48,20 @@
         SYNTAX_DUMMY
     };
 
+    enum BackgroundType
+    {
+        BACKGROUND_TEXT,
+        BACKGROUND_ALT_TEXT,
+        BACKGROUND_BASE,
+        BACKGROUND_DUMMY
+    };
+
+    struct ColourScheme
+    {
+        wxColour Background[BACKGROUND_DUMMY];
+        wxColour Syntax[SYNTAX_DUMMY];
+    };
+
     WX_DECLARE_LIST(IObserver, ObserversList);
 
     class Settings
@@ -192,6 +206,8 @@
         SearchDataStore *GetSearchDataStore() { return &_searchDataStore; }
         void SetIdLang(int id) { _idLang = id; }
         int GetLangId() const { return _idLang; }
+
+        static ColourScheme GetDefaultColours(bool isDark);
     };
 
 #endif

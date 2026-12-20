@@ -37,6 +37,8 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_BUTTON(ID_COLORS_TEXTBACK, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_ALTTEXTBACK, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_BASEBACK, OptionsDialog::OnColorSelect)
+    EVT_BUTTON(ID_COLORS_LIGHT, OptionsDialog::OnDefaultColors)
+    EVT_BUTTON(ID_COLORS_DARK, OptionsDialog::OnDefaultColors)
     EVT_BUTTON(ID_FONTS_STATEMENTS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_FUNCTIONS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_SYSVARIABLES, OptionsDialog::OnFontSelect)
@@ -205,10 +207,19 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     _colors = new wxPanel(_notebook);
     _notebook->AddPage(_colors, wxEmptyString);
 
+    _stDefaultColors = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
+    _btnLightColors = new wxButton(_colors, ID_COLORS_LIGHT, wxEmptyString);
+    _btnDarkColors = new wxButton(_colors, ID_COLORS_DARK, wxEmptyString);
+
+    wxSizer *sizerDefaultColors = new wxBoxSizer(wxHORIZONTAL);
+    sizerDefaultColors->Add(_stDefaultColors, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    sizerDefaultColors->Add(_btnLightColors, 0, wxALIGN_CENTER_VERTICAL);
+    sizerDefaultColors->Add(_btnDarkColors, 0, wxLEFT|wxALIGN_CENTER_VERTICAL, 2);
+
     wxFlexGridSizer *topSizerColors = new wxFlexGridSizer(3);
 
     _stBaseBackColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
-    _colorBaseBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25));
+    _colorBaseBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     _btnBaseBackColor = new wxButton(_colors, ID_COLORS_BASEBACK, wxEmptyString);
 
     topSizerColors->Add(_stBaseBackColor, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
@@ -216,7 +227,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_btnBaseBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
     _stTextBackColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
-    _colorTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25));
+    _colorTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     _btnTextBackColor = new wxButton(_colors, ID_COLORS_TEXTBACK, wxEmptyString);
 
     topSizerColors->Add(_stTextBackColor, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
@@ -224,7 +235,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_btnTextBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
     _stAltTextBackColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
-    _colorAltTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25));
+    _colorAltTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     _btnAltTextBackColor = new wxButton(_colors, ID_COLORS_ALTTEXTBACK, wxEmptyString);
 
     topSizerColors->Add(_stAltTextBackColor, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
@@ -244,7 +255,11 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
 
     topSizerColors->AddGrowableCol(0, 1);
 
-    _colors->SetSizerAndFit(topSizerColors);
+    wxSizer *sizerColorsPage = new wxBoxSizer(wxVERTICAL);
+    sizerColorsPage->Add(sizerDefaultColors, 0, wxGROW);
+    sizerColorsPage->Add(topSizerColors, 1, wxGROW);
+
+    _colors->SetSizerAndFit(sizerColorsPage);
     _colors->SetAutoLayout(true);
 
     _fonts = new wxPanel(_notebook);
@@ -332,15 +347,16 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
 
     topSizer->Add(notebookSizer, 1, wxGROW);
     topSizer->Add(btnSizer, 0, wxGROW);
+    topSizer->SetMinSize(wxSize(500, 550));
 
-    SetSizerAndFit(topSizer);
+    SetSizer(topSizer);
     SetAutoLayout(true);
 
-    SetMinClientSize(wxSize(500, 550));
+    ReCreateGUI();
+    topSizer->SetSizeHints(this);
 
     InitOptionsDialog();
     _btnOK->SetDefault();
-    ReCreateGUI();
 }
 
 OptionsDialog::~OptionsDialog()
@@ -416,7 +432,7 @@ void OptionsDialog::AddSyntaxColorConfig(int componentId, SyntaxType syntaxType,
     config.Type = syntaxType;
     config.DescriptionKey = descriptionKey;
     config.Description = new wxStaticText(_colors, wxID_ANY, wxGetTranslation(descriptionKey));
-    config.ColorSample = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25));
+    config.ColorSample = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     config.SelectButton = new wxButton(_colors, componentId, wxEmptyString);
 
     topSizerColors->Add(config.Description, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
@@ -512,6 +528,9 @@ void OptionsDialog::ReCreateGUI()
     _stTextTabSize->SetLabel(_("Size of TAB:"));
     // Page Colors
     _notebook->SetPageText(3, _("Colors"));
+    _stDefaultColors->SetLabel(_("Default colors:"));
+    _btnLightColors->SetLabel(_("Light"));
+    _btnDarkColors->SetLabel(_("Dark"));
     _stTextBackColor->SetLabel(_("Background color of location tabs:"));
     _btnTextBackColor->SetLabel(_("Select color..."));
     _stAltTextBackColor->SetLabel(_("Background color of line numbers:"));
@@ -620,6 +639,26 @@ void OptionsDialog::OnColorSelect(wxCommandEvent &event)
             break;
         }
     }
+}
+
+void OptionsDialog::OnDefaultColors(wxCommandEvent &event)
+{
+    ColourScheme colors = Settings::GetDefaultColours(event.GetId() == ID_COLORS_DARK);
+    UpdateFontBackgroundColor(colors.Background[BACKGROUND_TEXT], colors.Background[BACKGROUND_ALT_TEXT]);
+    _colorTextBack->SetBackgroundColour(colors.Background[BACKGROUND_TEXT]);
+    _colorTextBack->Refresh();
+    _colorAltTextBack->SetBackgroundColour(colors.Background[BACKGROUND_ALT_TEXT]);
+    _colorAltTextBack->Refresh();
+    _colorBaseBack->SetBackgroundColour(colors.Background[BACKGROUND_BASE]);
+    _colorBaseBack->Refresh();
+    for (ColorConfigTable::iterator it = _colorConfigs.begin(); it != _colorConfigs.end(); ++it)
+    {
+        ColorConfig& config = it->second;
+        config.ColorSample->SetBackgroundColour(colors.Syntax[config.Type]);
+        config.ColorSample->Refresh();
+        UpdateFontColor(config.Type, colors.Syntax[config.Type]);
+    }
+    _btnApply->Enable();
 }
 
 void OptionsDialog::OnFontSelect(wxCommandEvent &event)

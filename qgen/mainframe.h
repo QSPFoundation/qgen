@@ -131,6 +131,7 @@
         void OnInit(InitEvent &event);
         void OnExit(wxCommandEvent &event);
         void OnQuit(wxCloseEvent &event);
+        void OnSysColourChanged(wxSysColourChangedEvent &event);
         void OnChmHelp(wxCommandEvent &event);
         void OnSearchHelp(wxCommandEvent &event);
         void OnCheckUpdates(wxCommandEvent &event);
@@ -189,6 +190,7 @@
         void CreateControls();
         void CreateStatusBar();
         void CreateMenuBar();
+        void UpdateMenuBitmaps();
         void CreateToolBar();
         void CreateLocListBox();
         void CreateNotebook();

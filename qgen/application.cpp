@@ -20,6 +20,7 @@
 */
 
 #include "application.h"
+#include "renderer.h"
 
 IMPLEMENT_APP(Application)
 
@@ -32,6 +33,7 @@ bool Application::OnInit()
     delete wxLog::SetActiveTarget(new wxLogStderr());
 
     wxInitAllImageHandlers();
+    wxRendererNative::Set(new Renderer(wxRendererNative::Get()));
     wxRegisterId(20000);
     _controls = new Controls();
     _controls->UpdateLocale(_controls->GetSettings()->GetLangId());

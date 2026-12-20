@@ -69,6 +69,8 @@ void LocationActions::Update(bool isFromObservable)
     _splitterv_down->SetSashPosition(_actsWidth);
     Thaw();
 
+    _splitterv_down->SetBackgroundColour(settings->GetBaseBackColour());
+    _stTextBaseActions->SetForegroundColour(settings->GetColour(SYNTAX_BASE));
     _stTextBaseActions->SetLabel(_("Base actions:"));
     GetSizer()->Layout();
 }

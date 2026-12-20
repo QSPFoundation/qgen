@@ -37,6 +37,22 @@ LocationsFilter::LocationsFilter(wxWindow *parent, wxWindowID id, IControls *con
 {
     _controls = controls;
     ShowCancelButton(true);
+
+    Update();
+    _controls->GetSettings()->AddObserver(this);
+}
+
+LocationsFilter::~LocationsFilter()
+{
+    _controls->GetSettings()->RemoveObserver(this);
+}
+
+void LocationsFilter::Update(bool isFromObservable)
+{
+    Settings *settings = _controls->GetSettings();
+    SetBackgroundColour(settings->GetTextBackColour());
+    SetForegroundColour(settings->GetColour(SYNTAX_BASE));
+    Refresh();
 }
 
 void LocationsFilter::ApplyFilter()

@@ -34,7 +34,7 @@ ActionCode::ActionCode(wxWindow *owner, ILocationPage *locPage, IControls *contr
 
     wxBoxSizer *topSizer = new wxBoxSizer(wxVERTICAL);
 
-    _button = new wxButton(this, ID_PICT_OPEN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+    _button = new wxButton(this, ID_PICT_OPEN, wxEmptyString);
     _picPathTxt = new ImagePathTextBox(this, wxID_ANY, locPage, _controls);
 
     wxBoxSizer *sizerPicPath = new wxBoxSizer(wxHORIZONTAL);
@@ -59,7 +59,10 @@ ActionCode::~ActionCode()
 
 void ActionCode::Update(bool isFromObservable)
 {
+    Settings *settings = _controls->GetSettings();
     _button->SetLabel(_("Image..."));
+    _button->SetBackgroundColour(settings->GetTextBackColour());
+    _button->SetForegroundColour(settings->GetColour(SYNTAX_BASE));
     GetSizer()->Layout();
 }
 

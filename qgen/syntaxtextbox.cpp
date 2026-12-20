@@ -125,6 +125,8 @@ void SyntaxTextBox::Update(bool isFromObservable)
     SetCaretForeground(baseFontColor);
     SetSelBackground(true, wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
     SetSelForeground(true, wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHTTEXT));
+    CallTipSetBackground(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOBK));
+    CallTipSetForeground(wxSystemSettings::GetColour(wxSYS_COLOUR_INFOTEXT));
     StyleSetForeground(wxSTC_STYLE_DEFAULT, baseFontColor);
     StyleSetBackground(wxSTC_STYLE_DEFAULT, backColor);
     StyleSetFont(wxSTC_STYLE_DEFAULT, settings->GetFont(SYNTAX_BASE));
@@ -169,6 +171,10 @@ void SyntaxTextBox::Update(bool isFromObservable)
             // Fold margin
             SetFoldMarginColour(true, altBackColor);
             SetFoldMarginHiColour(true, altBackColor);
+            MarkerSetForeground(wxSTC_MARKNUM_FOLDER, settings->GetColour(SYNTAX_LINE_NUMBERS));
+            MarkerSetBackground(wxSTC_MARKNUM_FOLDER, settings->GetColour(SYNTAX_LINE_NUMBERS));
+            MarkerSetForeground(wxSTC_MARKNUM_FOLDEROPEN, settings->GetColour(SYNTAX_LINE_NUMBERS));
+            MarkerSetBackground(wxSTC_MARKNUM_FOLDEROPEN, settings->GetColour(SYNTAX_LINE_NUMBERS));
 
             // Line numbers
             StyleSetFont(wxSTC_STYLE_LINENUMBER, settings->GetFont(SYNTAX_LINE_NUMBERS));

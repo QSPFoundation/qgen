@@ -31,7 +31,7 @@
         ID_FILTER_TIMER = 10250
     };
 
-    class LocationsFilter : public wxSearchCtrl
+    class LocationsFilter : public wxSearchCtrl, public IObserver
     {
         DECLARE_CLASS(LocationsFilter)
         DECLARE_EVENT_TABLE()
@@ -47,7 +47,9 @@
         void OnTimer(wxTimerEvent &event);
     public:
         LocationsFilter(wxWindow *parent, wxWindowID id, IControls *controls);
+        ~LocationsFilter();
 
+        void Update(bool isFromObservable = false);
         void Reset();
     };
 

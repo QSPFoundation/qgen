@@ -24,7 +24,6 @@
 
     #include <wx/wx.h>
     #include <wx/treectrl.h>
-    #include <wx/imaglist.h>
     #include "icontrols.h"
     #include "locationpage.h"
     #include "locationtip.h"
@@ -60,7 +59,7 @@
         DECLARE_EVENT_TABLE()
     private:
         IControls * _controls;
-        wxImageList _statesImageList;
+        Images _statesImages;
         wxTreeItemId _draggedId;
         LocationTip * _tip;
         long _draggedType;
@@ -115,7 +114,7 @@
         void SaveExpandedFolders();
         void RestoreExpandedFolders();
         void ExpandCollapseItems(bool isExpand);
-        void ApplyStatesImageList();
+        void ApplyStatesImages();
 
         void UpdateLocationActions(const wxString &name);
         void UpdateFolderLocations(const wxString &name);

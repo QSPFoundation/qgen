@@ -21,8 +21,9 @@
 
 #include "locationsnotebook.h"
 #include "mainframe.h"
-
-#include "bitmaps/locstabs_page_fixed.xpm"
+#include "dockart.h"
+#include "tabart.h"
+#include "icons.h"
 
 IMPLEMENT_CLASS(LocationsNotebook, wxAuiNotebook)
 
@@ -181,13 +182,14 @@ void LocationsNotebook::SwitchPageFixed(size_t pageInd)
     if (!page) return;
     bool isFixed = !page->IsFixed();
     page->SetFixed(isFixed);
-    SetPageBitmap(pageInd, isFixed ? wxBitmap(locstabs_page_fixed_xpm) : wxNullBitmap);
+    SetPageBitmap(pageInd, isFixed ? Icons::GetBitmap(SVG_PIN, 16, _controls->GetSettings()->GetTextBackColour()) : wxBitmapBundle());
 }
 
 void LocationsNotebook::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    m_mgr.GetArtProvider()->SetColour(wxAUI_DOCKART_BACKGROUND_COLOUR, settings->GetBaseBackColour());
+    SetArtProvider(new TabArt(settings));
+    m_mgr.SetArtProvider(new DockArt(settings));
     m_mgr.Update();
 }
 

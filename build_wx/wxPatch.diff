@@ -1,3 +1,17 @@
+diff --git a/include/wx/aui/tabart.h b/include/wx/aui/tabart.h
+index 87c189442c..a5b4ef7d7f 100644
+--- a/include/wx/aui/tabart.h
++++ b/include/wx/aui/tabart.h
+@@ -310,6 +310,9 @@ public:
+ 
+     void SetColour(const wxColour& colour) override;
+     void SetActiveColour(const wxColour& colour) override;
++    void SetBackgroundColours(const wxColour& window,
++                              const wxColour& normal,
++                              const wxColour& active);
+ 
+     void DrawBackground(
+                  wxDC& dc,
 diff --git a/include/wx/generic/animate.h b/include/wx/generic/animate.h
 index e673fa9928..f2338e1141 100644
 --- a/include/wx/generic/animate.h
@@ -65,6 +79,18 @@ index 969f32c304..c81987e328 100644
      // rendering style for the parser which allows us to customize our colours
      wxHtmlListBoxStyle *m_htmlRendStyle;
  
+diff --git a/src/aui/auibar.cpp b/src/aui/auibar.cpp
+index 0a47f834f8..a281e9a61e 100644
+--- a/src/aui/auibar.cpp
++++ b/src/aui/auibar.cpp
+@@ -1048,6 +1048,7 @@ void wxAuiToolBar::SetArtProvider(wxAuiToolBarArt* art)
+     {
+         SetArtFlags();
+         m_art->SetTextOrientation(m_toolTextOrientation);
++        UpdateBackgroundBitmap(GetClientSize());
+     }
+ }
+ 
 diff --git a/src/aui/framemanager.cpp b/src/aui/framemanager.cpp
 index 1cefbf6aff..b22e388261 100644
 --- a/src/aui/framemanager.cpp
@@ -91,6 +117,26 @@ index 1cefbf6aff..b22e388261 100644
      wxAuiDockUIPart* part = HitTest(event.GetX(), event.GetY());
      if (part)
      {
+diff --git a/src/aui/tabart.cpp b/src/aui/tabart.cpp
+index 4e358bbd20..97255ad44b 100644
+--- a/src/aui/tabart.cpp
++++ b/src/aui/tabart.cpp
+@@ -632,6 +632,15 @@ void wxAuiFlatTabArt::SetActiveColour(const wxColour& colour)
+     InitBitmaps();
+ }
+ 
++void wxAuiFlatTabArt::SetBackgroundColours(const wxColour& window,
++                                           const wxColour& normal,
++                                           const wxColour& active)
++{
++    m_data->m_bgWindow = window;
++    m_data->m_bgNormal = normal;
++    m_data->m_bgActive = active;
++}
++
+ wxColour
+ wxAuiFlatTabArt::GetButtonColour(wxAuiButtonId WXUNUSED(button),
+                                  wxAuiPaneButtonState state) const
 diff --git a/src/generic/animateg.cpp b/src/generic/animateg.cpp
 index 77480e0938..9c963e7519 100644
 --- a/src/generic/animateg.cpp
@@ -195,6 +241,51 @@ index 864154707d..cab8f6ec28 100644
      {
          m_targetWindow->ScrollWindow(dx, dy, GetScrollRect());
      }
+diff --git a/src/generic/srchctlg.cpp b/src/generic/srchctlg.cpp
+index a4c6f87d04..93dc4ed7c8 100644
+--- a/src/generic/srchctlg.cpp
++++ b/src/generic/srchctlg.cpp
+@@ -872,7 +872,7 @@ wxBitmap wxSearchCtrl::RenderBitmap(const wxSize& size, BitmapType bitmapType)
+     // All data starts with a new line, use +1 to skip it.
+     wxString svgData = wxString::FromAscii(data + 1);
+ 
+-    if (wxSystemSettings::GetAppearance().IsDark())
++    if (GetBackgroundColour().GetLuminance() < 0.5)
+         svgData.Replace("black", "white");
+ 
+     return wxBitmapBundle::FromSVG(svgData.ToAscii(), size).GetBitmap(size);
+diff --git a/src/generic/treectlg.cpp b/src/generic/treectlg.cpp
+index 1dead7123d..bbf33e4c26 100644
+--- a/src/generic/treectlg.cpp
++++ b/src/generic/treectlg.cpp
+@@ -4140,11 +4140,11 @@ void wxGenericTreeCtrl::DoThaw()
+ 
+ bool wxGenericTreeCtrl::SetBackgroundColour(const wxColour& colour)
+ {
++    m_hasExplicitBgCol = true;
++
+     if ( !wxWindow::SetBackgroundColour(colour) )
+         return false;
+ 
+-    m_hasExplicitBgCol = true;
+-
+     Refresh();
+ 
+     return true;
+@@ -4152,11 +4152,11 @@ bool wxGenericTreeCtrl::SetBackgroundColour(const wxColour& colour)
+ 
+ bool wxGenericTreeCtrl::SetForegroundColour(const wxColour& colour)
+ {
++    m_hasExplicitFgCol = true;
++
+     if ( !wxWindow::SetForegroundColour(colour) )
+         return false;
+ 
+-    m_hasExplicitFgCol = true;
+-
+     Refresh();
+ 
+     return true;
 diff --git a/src/gtk/window.cpp b/src/gtk/window.cpp
 index 017d7b322b..e2ca62bc4b 100644
 --- a/src/gtk/window.cpp

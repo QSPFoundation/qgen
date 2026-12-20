@@ -21,28 +21,32 @@
 
 #include "mainframe.h"
 #include "game.h"
+#include "dockart.h"
+#include "icons.h"
 
-#include "bitmaps/qgen.xpm"
-#include "bitmaps/about_logo.xpm"
-#include "bitmaps/menu_file_open.xpm"
-#include "bitmaps/menu_file_save.xpm"
-#include "bitmaps/menu_game_play.xpm"
-#include "bitmaps/menu_game_new.xpm"
-#include "bitmaps/menu_text_cut.xpm"
-#include "bitmaps/menu_text_copy.xpm"
-#include "bitmaps/menu_text_paste.xpm"
-#include "bitmaps/menu_text_delete.xpm"
-#include "bitmaps/menu_text_search.xpm"
-#include "bitmaps/menu_help.xpm"
-#include "bitmaps/menu_help_search.xpm"
-#include "bitmaps/menu_game_info.xpm"
-#include "bitmaps/menu_undo.xpm"
-#include "bitmaps/menu_redo.xpm"
-#include "bitmaps/menu_exit.xpm"
+static const CommandIcon MenuIcons[] =
+{
+    { ID_GAME_NEW, SVG_FILE_PLUS },
+    { ID_GAME_OPEN, SVG_FOLDER_OPEN },
+    { ID_GAME_SAVE, SVG_SAVE },
+    { ID_QGEN_EXIT, SVG_LOG_OUT },
+    { ID_GAME_PLAY, SVG_PLAY },
+    { ID_UTIL_FIND, SVG_SEARCH },
+    { ID_UTIL_INF, SVG_INFO },
+    { ID_TEXT_UNDO, SVG_UNDO },
+    { ID_TEXT_REDO, SVG_REDO },
+    { ID_TEXT_CUT, SVG_SCISSORS },
+    { ID_TEXT_COPY, SVG_COPY },
+    { ID_TEXT_PASTE, SVG_CLIPBOARD_PASTE },
+    { ID_TEXT_DEL, SVG_DELETE },
+    { ID_HELP, SVG_CIRCLE_HELP },
+    { ID_HELP_SEARCH, SVG_BOOK_SEARCH }
+};
 
 BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_INIT(MainFrame::OnInit)
     EVT_CLOSE(MainFrame::OnQuit)
+    EVT_SYS_COLOUR_CHANGED(MainFrame::OnSysColourChanged)
     EVT_AUI_PANE_CLOSE(MainFrame::OnPaneClose)
     EVT_MENU(ID_QGEN_EXIT, MainFrame::OnExit)
     EVT_MENU(ID_TOGGLE_TOOLBAR, MainFrame::OnToggleToolbar)
@@ -168,22 +172,11 @@ void MainFrame::CreateStatusBar()
 void MainFrame::CreateMenuBar()
 {
     wxMenu *file_menu = new wxMenu;
-    wxMenuItem *newGameItem = new wxMenuItem(file_menu, ID_GAME_NEW, wxT("-"));
-    newGameItem->SetBitmap(wxBitmap(menu_game_new_xpm));
-    file_menu->Append(newGameItem);
-
-    wxMenuItem *openFileItem = new wxMenuItem(file_menu, ID_GAME_OPEN, wxT("-"));
-    openFileItem->SetBitmap(wxBitmap(menu_file_open_xpm));
-    file_menu->Append(openFileItem);
-
+    file_menu->Append(ID_GAME_NEW, wxT("-"));
+    file_menu->Append(ID_GAME_OPEN, wxT("-"));
     file_menu->Append(ID_GAME_MERGE, wxT("-"));
-
-    wxMenuItem *saveFileItem = new wxMenuItem(file_menu, ID_GAME_SAVE, wxT("-"));
-    saveFileItem->SetBitmap(wxBitmap(menu_file_save_xpm));
-    file_menu->Append(saveFileItem);
-
+    file_menu->Append(ID_GAME_SAVE, wxT("-"));
     file_menu->Append(ID_GAME_SAVEAS, wxT("-"));
-
     file_menu->AppendSeparator();
 
     wxMenu *file_sub_exp_menu = new wxMenu;
@@ -195,25 +188,12 @@ void MainFrame::CreateMenuBar()
     file_menu->Append(ID_GAME_EXPORT, wxT("-"), file_sub_exp_menu);
     file_menu->Append(ID_GAME_IMPORT, wxT("-"), file_sub_imp_menu);
     file_menu->AppendSeparator();
-
-    wxMenuItem *exitItem = new wxMenuItem(file_menu, ID_QGEN_EXIT, wxT("-"));
-    exitItem->SetBitmap(wxBitmap(menu_exit_xpm));
-    file_menu->Append(exitItem);
+    file_menu->Append(ID_QGEN_EXIT, wxT("-"));
 
     wxMenu *util_menu = new wxMenu;
-
-    wxMenuItem *playGameItem = new wxMenuItem(util_menu, ID_GAME_PLAY, wxT("-"));
-    playGameItem->SetBitmap(wxBitmap(menu_game_play_xpm));
-    util_menu->Append(playGameItem);
-
-    wxMenuItem *searchTextItem = new wxMenuItem(util_menu, ID_UTIL_FIND, wxT("-"));
-    searchTextItem->SetBitmap(wxBitmap(menu_text_search_xpm));
-    util_menu->Append(searchTextItem);
-
-    wxMenuItem *gameInfoItem = new wxMenuItem(util_menu, ID_UTIL_INF, wxT("-"));
-    gameInfoItem->SetBitmap(wxBitmap(menu_game_info_xpm));
-    util_menu->Append(gameInfoItem);
-
+    util_menu->Append(ID_GAME_PLAY, wxT("-"));
+    util_menu->Append(ID_UTIL_FIND, wxT("-"));
+    util_menu->Append(ID_UTIL_INF, wxT("-"));
     util_menu->AppendSeparator();
     util_menu->Append(ID_UTIL_OPTIONS, wxT("-"));
 
@@ -250,33 +230,13 @@ void MainFrame::CreateMenuBar()
     loc_menu->Append(ID_LOC_JUMPLOC, wxT("-"));
 
     wxMenu *text_menu = new wxMenu;
-
-    wxMenuItem *undoTextItem = new wxMenuItem(text_menu, ID_TEXT_UNDO, wxT("-"));
-    undoTextItem->SetBitmap(wxBitmap(menu_undo_xpm));
-    text_menu->Append(undoTextItem);
-
-    wxMenuItem *redoTextItem = new wxMenuItem(text_menu, ID_TEXT_REDO, wxT("-"));
-    redoTextItem->SetBitmap(wxBitmap(menu_redo_xpm));
-    text_menu->Append(redoTextItem);
-
+    text_menu->Append(ID_TEXT_UNDO, wxT("-"));
+    text_menu->Append(ID_TEXT_REDO, wxT("-"));
     text_menu->AppendSeparator();
-
-    wxMenuItem *cutTextItem = new wxMenuItem(text_menu, ID_TEXT_CUT, wxT("-"));
-    cutTextItem->SetBitmap(wxBitmap(menu_text_cut_xpm));
-    text_menu->Append(cutTextItem);
-
-    wxMenuItem *copyTextItem = new wxMenuItem(text_menu, ID_TEXT_COPY, wxT("-"));
-    copyTextItem->SetBitmap(wxBitmap(menu_text_copy_xpm));
-    text_menu->Append(copyTextItem);
-
-    wxMenuItem *pasteTextItem = new wxMenuItem(text_menu, ID_TEXT_PASTE, wxT("-"));
-    pasteTextItem->SetBitmap(wxBitmap(menu_text_paste_xpm));
-    text_menu->Append(pasteTextItem);
-
-    wxMenuItem *deleteTextItem = new wxMenuItem(text_menu, ID_TEXT_DEL, wxT("-"));
-    deleteTextItem->SetBitmap(wxBitmap(menu_text_delete_xpm));
-    text_menu->Append(deleteTextItem);
-
+    text_menu->Append(ID_TEXT_CUT, wxT("-"));
+    text_menu->Append(ID_TEXT_COPY, wxT("-"));
+    text_menu->Append(ID_TEXT_PASTE, wxT("-"));
+    text_menu->Append(ID_TEXT_DEL, wxT("-"));
     text_menu->AppendSeparator();
     text_menu->Append(ID_TEXT_SELALL, wxT("-"));
 
@@ -298,17 +258,9 @@ void MainFrame::CreateMenuBar()
     view_menu->Append(ID_LOC_ACTVISIBLE, wxT("-"));
 
     wxMenu *help_menu = new wxMenu;
-
-    wxMenuItem *contentsHelpItem = new wxMenuItem(help_menu, ID_HELP, wxT("-"));
-    contentsHelpItem->SetBitmap(wxBitmap(menu_help_xpm));
-    help_menu->Append(contentsHelpItem);
-
-    wxMenuItem *indexSearchHelpItem = new wxMenuItem(help_menu, ID_HELP_SEARCH, wxT("-"));
-    indexSearchHelpItem->SetBitmap(wxBitmap(menu_help_search_xpm));
-    help_menu->Append(indexSearchHelpItem);
-
+    help_menu->Append(ID_HELP, wxT("-"));
+    help_menu->Append(ID_HELP_SEARCH, wxT("-"));
     help_menu->Append(ID_HELP_CHECKUPDATES, wxT("-"));
-
     help_menu->AppendSeparator();
     help_menu->Append(ID_ABOUT, wxT("-"));
 
@@ -320,6 +272,22 @@ void MainFrame::CreateMenuBar()
     _menu_bar->Append(view_menu, wxT("-"));
     _menu_bar->Append(help_menu, wxT("-"));
     SetMenuBar(_menu_bar);
+    UpdateMenuBitmaps();
+}
+
+void MainFrame::UpdateMenuBitmaps()
+{
+    wxColour backColor(wxSystemSettings::GetColour(wxSYS_COLOUR_MENU));
+    for (size_t i = 0; i < WXSIZEOF(MenuIcons); ++i)
+    {
+        wxMenu *menu;
+        size_t pos;
+        _menu_bar->FindItem(MenuIcons[i].Id, &menu);
+        wxMenuItem *item = menu->FindChildItem(MenuIcons[i].Id, &pos);
+        menu->Remove(item);
+        item->SetBitmap(Icons::GetBitmap(MenuIcons[i].Svg, 16, backColor));
+        menu->Insert(pos, item);
+    }
 }
 
 void MainFrame::CreateToolBar()
@@ -329,6 +297,7 @@ void MainFrame::CreateToolBar()
 
 void MainFrame::Update(bool isFromObservable /*= false*/)
 {
+    Settings *settings = _controls->GetSettings();
     wxMenuBar *menuBar = GetMenuBar();
     // Menu
     menuBar->SetMenuLabel(0, _("&Game"));
@@ -424,6 +393,11 @@ void MainFrame::Update(bool isFromObservable /*= false*/)
 
     _manager.GetPane(_locListPanel).Caption(_("Locations"));
     _locFilter->SetDescriptiveText(_("Filter"));
+
+    _locListPanel->SetBackgroundColour(settings->GetBaseBackColour());
+    _locListPanel->Refresh();
+
+    _manager.SetArtProvider(new DockArt(settings));
     _manager.Update();
 }
 
@@ -470,10 +444,16 @@ void MainFrame::OnQuit(wxCloseEvent &event)
     }
 }
 
+void MainFrame::OnSysColourChanged(wxSysColourChangedEvent &event)
+{
+    UpdateMenuBitmaps();
+    event.Skip();
+}
+
 void MainFrame::OnAbout(wxCommandEvent &WXUNUSED(event))
 {
     wxAboutDialogInfo info;
-    info.SetIcon(wxIcon(about_logo_xpm));
+    info.SetIcon(wxBitmapBundle::FromSVG(SVG_QGEN, wxSize(48, 48)).GetIconFor(this));
     info.SetName(QGEN_TITLE);
     info.SetCopyright(wxT("QSP Foundation, 2001-2025"));
     info.SetDescription(wxString::Format(_("Version: %s\nCompiled: %s\n\nUsed: %s"),

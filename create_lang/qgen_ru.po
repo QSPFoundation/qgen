@@ -298,8 +298,14 @@ msgstr "Вырезать"
 msgid "D&elete all\tAlt+F10"
 msgstr "У&далить все\tAlt+F10"
 
+msgid "Dark"
+msgstr "Темные"
+
 msgid "Default"
 msgstr "По умолчанию"
+
+msgid "Default colors:"
+msgstr "Цвета по умолчанию:"
 
 msgid "Delete"
 msgstr "Удалить"
@@ -456,6 +462,9 @@ msgstr "Цвет меток:"
 
 msgid "Labels font:"
 msgstr "Шрифт меток:"
+
+msgid "Light"
+msgstr "Светлые"
 
 msgid ""
 "Location with the same name already exists!\n"

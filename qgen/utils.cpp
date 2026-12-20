@@ -100,3 +100,10 @@ wxString Utils::GetWordFromPos(const wxString &text, long pos)
         return text.Mid(beginPos + 1, lastPos - beginPos - 1);
     return wxEmptyString;
 }
+
+wxColour Utils::BlendColors(const wxColour &fg, const wxColour &bg, double alpha)
+{
+    return wxColour(wxColour::AlphaBlend(fg.Red(), bg.Red(), alpha),
+                    wxColour::AlphaBlend(fg.Green(), bg.Green(), alpha),
+                    wxColour::AlphaBlend(fg.Blue(), bg.Blue(), alpha));
+}

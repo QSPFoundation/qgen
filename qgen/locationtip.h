@@ -34,9 +34,10 @@
     #define TIP_X_OFFSET 5
     #define TIP_Y_OFFSET 20
 
-    class LocationTip : public wxPopupWindow
+    class LocationTip : public wxPopupWindow, public IObserver
     {
         DECLARE_CLASS(LocationTip)
+        DECLARE_EVENT_TABLE()
     private:
         wxWindow * _mainFrame;
         IControls * _controls;
@@ -49,9 +50,13 @@
         SyntaxTextBox * _locCode;
         wxButton * _emptyLabel;
 
+        void OnPaint(wxPaintEvent &event);
         void LoadTip();
     public:
         LocationTip(wxWindow *parent, IControls *controls);
+        ~LocationTip();
+
+        void Update(bool isFromObservable = false);
 
         void MoveTip(const wxPoint &pos);
         void HideTip();

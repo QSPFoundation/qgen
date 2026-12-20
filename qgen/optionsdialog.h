@@ -52,6 +52,8 @@
         ID_COLORS_TEXTBACK,
         ID_COLORS_ALTTEXTBACK,
         ID_COLORS_BASEBACK,
+        ID_COLORS_LIGHT,
+        ID_COLORS_DARK,
         ID_FONTS_STATEMENTS,
         ID_FONTS_FUNCTIONS,
         ID_FONTS_SYSVARIABLES,
@@ -158,6 +160,10 @@
         wxWindow * _colorBaseBack;
         wxButton * _btnBaseBackColor;
 
+        wxStaticText * _stDefaultColors;
+        wxButton * _btnLightColors;
+        wxButton * _btnDarkColors;
+
         wxTextCtrl * _txtPathPlayer;
         wxTextCtrl * _txtPathHelp;
         wxTextCtrl * _txtPathTxt2Gam;
@@ -208,6 +214,7 @@
         void UpdateFontBackgroundColor(const wxColour& color, const wxColour& altColor);
 
         void OnColorSelect(wxCommandEvent &event);
+        void OnDefaultColors(wxCommandEvent &event);
         void OnFontSelect(wxCommandEvent &event);
         void OnPathSelect(wxCommandEvent &event);
         void OnApplySettings(wxCommandEvent &event);

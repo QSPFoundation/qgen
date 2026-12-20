@@ -63,8 +63,13 @@ LocationPage::~LocationPage()
 
 void LocationPage::Update(bool isFromObservable)
 {
+    wxColour backColor(_settings->GetBaseBackColour());
+    SetBackgroundColour(backColor);
+    _splitterh->SetBackgroundColour(backColor);
+    _splitterv_up->SetBackgroundColour(backColor);
     LocDescVisible(_settings->GetLocDescVisible());
     LocActsVisible(_settings->GetLocActsVisible());
+    Refresh();
 }
 
 void LocationPage::LocDescVisible(bool isVisible)
