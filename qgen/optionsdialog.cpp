@@ -243,6 +243,8 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_colorTextBack, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
     topSizerColors->Add(_btnTextBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
+    AddSyntaxColorConfig(ID_COLORS_TEXT, SYNTAX_TEXT, wxT("Text color:"), topSizerColors);
+
     _stAltTextBackColor = new wxStaticText(_colors, wxID_ANY, wxEmptyString);
     _colorAltTextBack = new wxWindow(_colors, wxID_ANY, wxDefaultPosition, wxSize(50, 25), wxBORDER_THEME);
     _btnAltTextBackColor = new wxButton(_colors, ID_COLORS_ALTTEXTBACK, wxEmptyString);
@@ -251,7 +253,6 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     topSizerColors->Add(_colorAltTextBack, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
     topSizerColors->Add(_btnAltTextBackColor, 0, wxALIGN_CENTER_VERTICAL);
 
-    AddSyntaxColorConfig(ID_COLORS_TEXT, SYNTAX_TEXT, wxT("Text color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_LINE_NUMBERS, SYNTAX_LINE_NUMBERS, wxT("Line numbers color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_STATEMENTS, SYNTAX_STATEMENTS, wxT("Statements color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_FUNCTIONS, SYNTAX_FUNCTIONS, wxT("Functions color:"), topSizerColors);

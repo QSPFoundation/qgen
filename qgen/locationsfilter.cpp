@@ -50,8 +50,9 @@ LocationsFilter::~LocationsFilter()
 void LocationsFilter::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    SetBackgroundColour(settings->GetTextBackColour());
+    SetFont(settings->GetFont(SYNTAX_TEXT));
     SetForegroundColour(settings->GetColour(SYNTAX_TEXT));
+    SetBackgroundColour(settings->GetTextBackColour());
     Refresh();
 }
 

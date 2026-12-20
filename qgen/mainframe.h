@@ -198,7 +198,7 @@
         void SaveLayout();
         bool CloseCurrentGame();
         bool SelectTxt2Gam();
-        void TogglePaneVisibility(const wxString &pane_name);
+        void TogglePaneVisibility(const wxString &paneName);
 
     public:
         MainFrame(IControls *controls);

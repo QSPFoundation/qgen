@@ -157,7 +157,7 @@ void MainFrame::CreateControls()
         Name(wxT("Toolbar")).Top().LeftDockable(false).RightDockable(false).Floatable(true));
 
     _manager.AddPane(_locListPanel, wxAuiPaneInfo().Left().
-        Layer(1).PinButton().MinimizeButton().MaximizeButton().Name(wxT("LocationList")));
+        Layer(1).PinButton().MaximizeButton().Name(wxT("LocationList")));
 
     LoadLayout();
     _manager.Update();
@@ -549,7 +549,7 @@ void MainFrame::LoadLayout()
 
     _manager.LoadPerspective(settings->GetPanelsConfig());
     wxAuiPaneInfo &locsListPane = _manager.GetPane(_locListPanel);
-    locsListPane.Caption(_("Locations"));
+    locsListPane.Caption(_("Locations")).MinimizeButton(false);
     _manager.RestoreMaximizedPane();
     _menu_bar->Check(ID_TOGGLE_TOOLBAR, _manager.GetPane(wxT("Toolbar")).IsShown());
     _menu_bar->Check(ID_TOGGLE_LISTBOX, locsListPane.IsShown());
@@ -577,15 +577,19 @@ void MainFrame::SaveLayout()
     settings->SetFrameHeight(r.GetHeight());
 }
 
-void MainFrame::TogglePaneVisibility(const wxString &pane_name)
+void MainFrame::TogglePaneVisibility(const wxString &paneName)
 {
-    wxAuiPaneInfoArray& all_panes = _manager.GetAllPanes();
     size_t i, count;
-    for (i = 0, count = all_panes.GetCount(); i < count; ++i)
+    wxAuiPaneInfoArray& allPanes = _manager.GetAllPanes();
+    for (i = 0, count = allPanes.GetCount(); i < count; ++i)
     {
-        if (all_panes.Item(i).name == pane_name)
+        wxAuiPaneInfo& pane = allPanes.Item(i);
+        if (pane.name == paneName)
         {
-            all_panes.Item(i).Show(!all_panes.Item(i).IsShown());
+            if (pane.IsShown())
+                _manager.ClosePane(pane);
+            else
+                pane.Show();
             _manager.Update();
             break;
         }

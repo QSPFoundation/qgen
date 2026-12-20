@@ -64,7 +64,12 @@ else()
 			RESULT_VARIABLE WX_PATCH_CHANGED
 			OUTPUT_QUIET ERROR_QUIET
 	)
-	if (WX_PATCH_CHANGED)
+	execute_process(COMMAND git apply --check --reverse --ignore-whitespace "${CMAKE_SOURCE_DIR}/build_wx/wxPatch.diff"
+			WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
+			RESULT_VARIABLE WX_PATCH_MISSING
+			OUTPUT_QUIET ERROR_QUIET
+	)
+	if (WX_PATCH_CHANGED OR WX_PATCH_MISSING)
 		file(REMOVE "${CMAKE_BINARY_DIR}/wxPatch.diff")
 		execute_process(COMMAND git checkout --recurse-submodules -- .
 				WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/wxWidgets-src"
