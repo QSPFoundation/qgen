@@ -743,9 +743,8 @@ bool Controls::SaveGameWithCheck()
 
 void Controls::SyncWithLocationsList()
 {
-    if (_locListBox->IsNeedForUpdate())
+    if (_locListBox->IsNeedForUpdate() && _locListBox->UpdateDataContainer())
     {
-        _locListBox->UpdateDataContainer();
         UpdateOpenedLocationsIndexes();
         InitSearchData();
     }
@@ -956,7 +955,6 @@ void Controls::ShowFoundString()
     long startPos = _search->GetFoundPos();
     long endPos = startPos + _search->GetFoundString().length();
     bool isListed = _locListBox->SelectLocation(locName);
-    if (!isListed) _locListBox->UnselectAll();
     LocationPage *page = ShowLocation(locName);
     switch (_search->GetFoundAt())
     {

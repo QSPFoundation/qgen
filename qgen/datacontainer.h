@@ -105,7 +105,7 @@
         bool IsEmpty() const;
         bool GetLocActions(size_t locIndex, wxArrayString& actions) const;
         void MoveLocationTo(size_t locIndex, size_t moveTo);
-        void ArrangeLocations(const wxArrayInt &locsOrder);
+        bool ArrangeLocations(const wxArrayInt &locsOrder);
         void MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo);
 
         size_t GetFoldersCount() const;

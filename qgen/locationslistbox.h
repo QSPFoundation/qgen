@@ -124,7 +124,7 @@
         wxTreeItemId AddFolder(const wxString &name);
         void DeleteFolder(const wxString &name);
 
-        void UpdateDataContainer();
+        bool UpdateDataContainer();
     };
 
 #endif

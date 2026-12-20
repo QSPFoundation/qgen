@@ -215,7 +215,10 @@ wxTreeItemId LocationsListBox::GetFolderByName(const wxString &name)
 bool LocationsListBox::SelectLocation(const wxString &name)
 {
     wxTreeItemId itemId(GetLocByName(GetRootItem(), name));
-    if (itemId.IsOk()) SelectItem(itemId);
+    if (itemId.IsOk())
+        SelectItem(itemId);
+    else
+        UnselectAll();
     return itemId.IsOk();
 }
 
@@ -620,7 +623,7 @@ void LocationsListBox::SetFolderName(const wxString &name, const wxString &newNa
     if (id.IsOk()) SetItemText(id, newName);
 }
 
-void LocationsListBox::UpdateDataContainer()
+bool LocationsListBox::UpdateDataContainer()
 {
     DataContainer *container = _controls->GetContainer();
     size_t locsCount = container->GetLocationsCount();
@@ -630,8 +633,8 @@ void LocationsListBox::UpdateDataContainer()
     wxArrayInt locsOrder;
     long folderPos = -1, pos = -1;
     UpdateDataContainer(GetRootItem(), -1, locIndexes, locsOrder, &folderPos, &pos);
-    container->ArrangeLocations(locsOrder);
     _needForUpdate = false;
+    return container->ArrangeLocations(locsOrder);
 }
 
 void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long folder,

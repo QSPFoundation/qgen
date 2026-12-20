@@ -247,8 +247,9 @@ void DataContainer::MoveLocationTo(size_t locIndex, size_t moveTo)
     _isSaved = false;
 }
 
-void DataContainer::ArrangeLocations(const wxArrayInt &locsOrder)
+bool DataContainer::ArrangeLocations(const wxArrayInt &locsOrder)
 {
+    bool isMoved = false;
     size_t i, count = _locationArray.GetCount();
     LocationDataPtrArray locs;
     locs.Add(NULL, count);
@@ -261,10 +262,12 @@ void DataContainer::ArrangeLocations(const wxArrayInt &locsOrder)
     {
         size_t index = arranged[i];
         if (index >= count || !locs[index]) continue;
-        if (index != _locationArray.GetCount()) _isSaved = false;
+        if (index != _locationArray.GetCount()) isMoved = true;
         _locationArray.Add(locs[index]);
         locs[index] = NULL;
     }
+    if (isMoved) _isSaved = false;
+    return isMoved;
 }
 
 void DataContainer::MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo)
