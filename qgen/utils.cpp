@@ -101,6 +101,21 @@ wxString Utils::GetWordFromPos(const wxString &text, long pos)
     return wxEmptyString;
 }
 
+bool Utils::IsHighSurrogate(wxChar ch)
+{
+    return ch >= 0xD800 && ch <= 0xDBFF;
+}
+
+bool Utils::IsLowSurrogate(wxChar ch)
+{
+    return ch >= 0xDC00 && ch <= 0xDFFF;
+}
+
+wxChar Utils::SurrogatePairToChar(wxChar high, wxChar low)
+{
+    return (wxChar)(0x10000 + ((high - 0xD800) << 10) + (low - 0xDC00));
+}
+
 wxColour Utils::BlendColors(const wxColour &fg, const wxColour &bg, double alpha)
 {
     return wxColour(wxColour::AlphaBlend(fg.Red(), bg.Red(), alpha),

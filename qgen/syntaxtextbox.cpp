@@ -341,20 +341,12 @@ void SyntaxTextBox::DisableSpecialKeys()
 
 long SyntaxTextBox::GetCharPosition(long startPos, long chars)
 {
-    while (chars--)
-        startPos = PositionAfter(startPos);
-    return startPos;
+    return wxUSE_UNICODE_UTF16 ? PositionRelativeCodeUnits(startPos, chars) : PositionRelative(startPos, chars);
 }
 
 long SyntaxTextBox::GetCharIndexFromPosition(long fromPos, long pos)
 {
-    long index = 0;
-    while (pos != fromPos)
-    {
-        pos = PositionBefore(pos);
-        ++index;
-    }
-    return index;
+    return wxUSE_UNICODE_UTF16 ? CountCodeUnits(fromPos, pos) : CountCharacters(fromPos, pos);
 }
 
 void SyntaxTextBox::SetSelection(long from, long to)

@@ -369,17 +369,8 @@ bool Controls::IsClipboardEmpty()
 bool Controls::IsCorrectDataFormat(const wxString &str)
 {
     int actsCount;
-    size_t count = 0;
-    wxArrayString lineArray;
-    wxStringInputStream inputStream(str);
-    wxTextInputStream textStream(inputStream);
-    while (!inputStream.Eof())
-    {
-        wxString line = textStream.ReadLine();
-        if (!inputStream.IsOk()) break;
-        lineArray.Add(line);
-        ++count;
-    }
+    wxArrayString lineArray = wxStringTokenize(str, wxT("\n"), wxTOKEN_RET_EMPTY);
+    size_t count = lineArray.GetCount();
 
     if (count < 6) return false;
     if (!lineArray[0].IsSameAs(QSP_GAMEID)) return false;
@@ -397,38 +388,35 @@ wxString Controls::GetBufferedLocName(const wxString &buffer)
         ShowMessage(QGEN_MSG_WRONGFORMAT);
         return wxEmptyString;
     }
-    wxStringInputStream inputStream(buffer);
-    wxTextInputStream textStream(inputStream);
+    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY);
 
     // skip game id
-    textStream.ReadLine();
+    lines.GetNextToken();
     // skip app name
-    textStream.ReadLine();
+    lines.GetNextToken();
     // get location name
-    return textStream.ReadLine();
+    return lines.GetNextToken();
 }
 
 wxString Controls::SerializeLocData(size_t locIndex)
 {
     size_t i, actsCount;
-    wxStringOutputStream outputStream;
-    wxTextOutputStream textStream(outputStream);
+    wxString data;
 
-    textStream << QSP_GAMEID << wxT('\n');
-    textStream << wxString::Format(wxT("%s %s"), QGEN_APPNAME, QGEN_VER) << wxT('\n');
-    textStream << _container->GetLocationName(locIndex) << wxT('\n');
-    textStream << EncodeString(_container->GetLocationDesc(locIndex)) << wxT('\n');
-    textStream << EncodeString(_container->GetLocationCode(locIndex)) << wxT('\n');
+    data << QSP_GAMEID << wxT('\n');
+    data << wxString::Format(wxT("%s %s"), QGEN_APPNAME, QGEN_VER) << wxT('\n');
+    data << _container->GetLocationName(locIndex) << wxT('\n');
+    data << EncodeString(_container->GetLocationDesc(locIndex)) << wxT('\n');
+    data << EncodeString(_container->GetLocationCode(locIndex)) << wxT('\n');
     actsCount = _container->GetActionsCount(locIndex);
-    textStream << EncodeString(wxString::Format(wxT("%ld"), actsCount)) << wxT('\n');
+    data << EncodeString(wxString::Format(wxT("%ld"), actsCount)) << wxT('\n');
     for (i = 0; i < actsCount; ++i)
     {
-        textStream << EncodeString(_container->GetActionPicturePath(locIndex, i)) << wxT('\n');
-        textStream << EncodeString(_container->GetActionName(locIndex, i)) << wxT('\n');
-        textStream << EncodeString(_container->GetActionCode(locIndex, i)) << wxT('\n');
+        data << EncodeString(_container->GetActionPicturePath(locIndex, i)) << wxT('\n');
+        data << EncodeString(_container->GetActionName(locIndex, i)) << wxT('\n');
+        data << EncodeString(_container->GetActionCode(locIndex, i)) << wxT('\n');
     }
-    textStream.Flush();
-    return outputStream.GetString();
+    return data;
 }
 
 bool Controls::DeserializeLocData(size_t locIndex, const wxString &buffer)
@@ -443,40 +431,39 @@ bool Controls::DeserializeLocData(size_t locIndex, const wxString &buffer)
     }
     _container->ClearLocation(locIndex);
 
-    wxStringInputStream inputStream(buffer);
-    wxTextInputStream textStream(inputStream);
+    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY);
 
     // skip game id
-    textStream.ReadLine();
+    lines.GetNextToken();
     // skip app name
-    textStream.ReadLine();
+    lines.GetNextToken();
     // skip location name
-    textStream.ReadLine();
+    lines.GetNextToken();
 
     // get location desc
-    str = DecodeString(textStream.ReadLine());
+    str = DecodeString(lines.GetNextToken());
     _container->SetLocationDesc(locIndex, str);
 
     // get location code
-    str = DecodeString(textStream.ReadLine());
+    str = DecodeString(lines.GetNextToken());
     _container->SetLocationCode(locIndex, str);
 
     // get actions count
-    str = DecodeString(textStream.ReadLine());
+    str = DecodeString(lines.GetNextToken());
     str.ToInt(&actsCount);
 
     for (i = 0; i < actsCount; ++i)
     {
         // get action image
-        actImage = DecodeString(textStream.ReadLine());
+        actImage = DecodeString(lines.GetNextToken());
 
         // get action name
-        str = DecodeString(textStream.ReadLine());
+        str = DecodeString(lines.GetNextToken());
         _container->AddAction(locIndex, str);
         _container->SetActionPicturePath(locIndex, i, actImage);
 
         // get action code
-        str = DecodeString(textStream.ReadLine());
+        str = DecodeString(lines.GetNextToken());
         _container->SetActionCode(locIndex, i, str);
     }
     return true;

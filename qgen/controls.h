@@ -26,8 +26,7 @@
     #include <wx/clipbrd.h>
     #include <wx/filename.h>
     #include <wx/regex.h>
-    #include <wx/sstream.h>
-    #include <wx/txtstrm.h>
+    #include <wx/tokenzr.h>
     #include <wx/webrequest.h>
     #include "mainframe.h"
     #include "datacontainer.h"

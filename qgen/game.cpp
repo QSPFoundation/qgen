@@ -118,105 +118,123 @@ char *qspUCS2StrStr(char *str, char *subStr)
     return 0;
 }
 
+static char qspToGameSB(QSP_CHAR ch, bool isCode)
+{
+    char gameCh = QSP_FROM_OS_CHAR(ch);
+    if (isCode)
+    {
+        if (gameCh == QSP_CODREMOV)
+            gameCh = -QSP_CODREMOV;
+        else
+            gameCh -= QSP_CODREMOV;
+    }
+    return gameCh;
+}
+
+static QSP_CHAR qspFromGameSB(char gameCh, bool isCoded)
+{
+    if (isCoded)
+    {
+        if (gameCh == -QSP_CODREMOV)
+            gameCh = QSP_CODREMOV;
+        else
+            gameCh += QSP_CODREMOV;
+    }
+    return QSP_TO_OS_CHAR(gameCh);
+}
+
+static unsigned short qspToGameUC(QSP_CHAR ch, bool isCode)
+{
+    unsigned short gameCh = QSP_BTOWC(ch);
+    if (isCode)
+    {
+        if (gameCh == QSP_CODREMOV)
+            gameCh = (unsigned short)-QSP_CODREMOV;
+        else
+            gameCh -= QSP_CODREMOV;
+    }
+    return gameCh;
+}
+
+static QSP_CHAR qspFromGameUC(unsigned short gameCh, bool isCoded)
+{
+    if (isCoded)
+    {
+        if (gameCh == (unsigned short)-QSP_CODREMOV)
+            gameCh = QSP_CODREMOV;
+        else
+            gameCh += QSP_CODREMOV;
+    }
+    return QSP_WCTOB(gameCh);
+}
+
 char *qspQSPToGameString(const QSP_CHAR *s, bool isUCS2, bool isCode)
 {
-    unsigned short uCh, *ptr;
-    long len = (long)QSP_STRLEN(s);
-    char ch, *ret = (char *)malloc((len + 1) * (isUCS2 ? 2 : 1));
+    long maxLen = (long)QSP_STRLEN(s) * (isUCS2 && sizeof(QSP_CHAR) > 2 ? 2 : 1);
+    char *ret = (char *)malloc((maxLen + 1) * (isUCS2 ? 2 : 1));
     if (isUCS2)
     {
-        ptr = (unsigned short *)ret;
-        ptr[len] = 0;
-        if (isCode)
+        unsigned short *ptr = (unsigned short *)ret;
+        while (*s)
         {
-            while (--len >= 0)
+            if (wxUniChar::IsSupplementary(*s))
             {
-                uCh = QSP_BTOWC(s[len]);
-                if (uCh == QSP_CODREMOV)
-                    uCh = (unsigned short)-QSP_CODREMOV;
-                else
-                    uCh -= QSP_CODREMOV;
-                ptr[len] = uCh;
+                *ptr++ = qspToGameUC(wxUniChar::HighSurrogate(*s), isCode);
+                *ptr++ = qspToGameUC(wxUniChar::LowSurrogate(*s), isCode);
             }
+            else
+                *ptr++ = qspToGameUC(*s, isCode);
+            ++s;
         }
-        else
-        {
-            while (--len >= 0)
-                ptr[len] = QSP_BTOWC(s[len]);
-        }
+        *ptr = 0;
     }
     else
     {
-        ret[len] = 0;
-        if (isCode)
+        char *dest = ret;
+        while (*s)
         {
-            while (--len >= 0)
-            {
-                ch = QSP_FROM_OS_CHAR(s[len]);
-                if (ch == QSP_CODREMOV)
-                    ch = -QSP_CODREMOV;
-                else
-                    ch -= QSP_CODREMOV;
-                ret[len] = ch;
-            }
+            *dest++ = qspToGameSB(*s, isCode);
+            ++s;
         }
-        else
-        {
-            while (--len >= 0)
-                ret[len] = QSP_FROM_OS_CHAR(s[len]);
-        }
+        *dest = 0;
     }
     return ret;
 }
 
 QSP_CHAR *qspGameToQSPString(char *s, bool isUCS2, bool isCoded)
 {
-    char ch;
-    unsigned short uCh, *ptr;
+    QSP_CHAR ch, lowCh, *dest;
     long len = (isUCS2 ? qspUCS2StrLen(s) : (long)strlen(s));
     QSP_CHAR *ret = (QSP_CHAR *)malloc((len + 1) * sizeof(QSP_CHAR));
-    ret[len] = 0;
+    dest = ret;
     if (isUCS2)
     {
-        ptr = (unsigned short *)s;
-        if (isCoded)
+        unsigned short *ptr = (unsigned short *)s;
+        while (*ptr)
         {
-            while (--len >= 0)
+            ch = qspFromGameUC(*ptr, isCoded);
+            ++ptr;
+            if (sizeof(QSP_CHAR) > 2 && Utils::IsHighSurrogate(ch) && *ptr)
             {
-                uCh = ptr[len];
-                if (uCh == (unsigned short)-QSP_CODREMOV)
-                    uCh = QSP_CODREMOV;
-                else
-                    uCh += QSP_CODREMOV;
-                ret[len] = QSP_WCTOB(uCh);
+                lowCh = qspFromGameUC(*ptr, isCoded);
+                if (Utils::IsLowSurrogate(lowCh))
+                {
+                    ch = Utils::SurrogatePairToChar(ch, lowCh);
+                    ++ptr;
+                }
             }
-        }
-        else
-        {
-            while (--len >= 0)
-                ret[len] = QSP_WCTOB(ptr[len]);
+            *dest++ = ch;
         }
     }
     else
     {
-        if (isCoded)
+        while (*s)
         {
-            while (--len >= 0)
-            {
-                ch = s[len];
-                if (ch == -QSP_CODREMOV)
-                    ch = QSP_CODREMOV;
-                else
-                    ch += QSP_CODREMOV;
-                ret[len] = QSP_TO_OS_CHAR(ch);
-            }
-        }
-        else
-        {
-            while (--len >= 0)
-                ret[len] = QSP_TO_OS_CHAR(s[len]);
+            *dest++ = qspFromGameSB(*s, isCoded);
+            ++s;
         }
     }
+    *dest = 0;
     return ret;
 }
 

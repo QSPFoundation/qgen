@@ -51,6 +51,9 @@
         static wxString GetResourcePath(const wxString &path = wxEmptyString, const wxString &file = wxEmptyString);
         static wxString GetConfigPath(const wxString &path = wxEmptyString, const wxString &file = wxEmptyString);
         static wxString GetWordFromPos(const wxString &text, long pos);
+        static bool IsHighSurrogate(wxChar ch);
+        static bool IsLowSurrogate(wxChar ch);
+        static wxChar SurrogatePairToChar(wxChar high, wxChar low);
         static wxColour BlendColors(const wxColour &fg, const wxColour &bg, double alpha);
     };
 

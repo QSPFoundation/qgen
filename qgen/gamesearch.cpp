@@ -30,6 +30,13 @@ static int GetEndPos(const wxString &text)
     return text.length() + 1;
 }
 
+static size_t GetNextPos(const wxString &text, size_t pos)
+{
+    if (pos + 1 < text.length() && Utils::IsHighSurrogate(text[pos]) && Utils::IsLowSurrogate(text[pos + 1]))
+        return pos + 2;
+    return pos + 1;
+}
+
 GameSearch::GameSearch(DataContainer *container)
 {
     _container = container;
@@ -206,7 +213,7 @@ bool GameSearch::FindInField()
     else
     {
         _foundPos = res.Position;
-        _forwardPos = res.Position + 1;
+        _forwardPos = GetNextPos(text, res.Position);
     }
     return true;
 }
@@ -233,7 +240,8 @@ SearchResult GameSearch::FindFrom(const wxString &text, const wxString &source, 
             if (!_isWholeString || IsWholeWord(text, startInd, subLen))
                 return SearchResult((int)startInd, textToSearch.Mid(subStart, subLen));
 
-            if (++startInd > text.length())
+            startInd = GetNextPos(text, startInd);
+            if (startInd > text.length())
                 break;
             textToSearch = text.Mid(startInd);
         }
@@ -247,7 +255,7 @@ SearchResult GameSearch::FindFrom(const wxString &text, const wxString &source, 
             if (!_isWholeString || IsWholeWord(text, startInd, subLen))
                 return SearchResult((int)startInd, text.Mid(startInd, subLen));
 
-            ++startInd;
+            startInd = GetNextPos(text, startInd);
         }
     }
     return SearchResult();
@@ -273,7 +281,7 @@ SearchResult GameSearch::FindLast(const wxString &text, int beforePos) const
         if (res.Position < 0 || res.Position >= beforePos)
             break;
         lastRes = res;
-        startInd = res.Position + 1;
+        startInd = GetNextPos(text, res.Position);
     }
     return lastRes;
 }
@@ -335,7 +343,7 @@ void GameSearch::SetReplaced(size_t length)
             _cycleEndPos += (int)length - (int)_foundString.length();
         _forwardPos = _foundPos + length;
         if (_foundString.IsEmpty())
-            ++_forwardPos;
+            _forwardPos = GetNextPos(GetFieldText(), _forwardPos);
     }
     _foundAt = SEARCH_NONE;
     _foundString.Clear();
