@@ -39,7 +39,6 @@
         DECLARE_CLASS(LocationTip)
         DECLARE_EVENT_TABLE()
     private:
-        wxWindow * _mainFrame;
         IControls * _controls;
         wxString _locName;
         wxString _actName;

@@ -355,6 +355,12 @@ msgstr "Файл был изменён"
 msgid "Filter"
 msgstr "Фильтр"
 
+msgid "Find &next\tF3"
+msgstr "Найти &далее\tF3"
+
+msgid "Find &previous\tShift+F3"
+msgstr "Найти &ранее\tShift+F3"
+
 msgid "Find / Replace"
 msgstr "Поиск / замена"
 
@@ -363,6 +369,12 @@ msgstr "Поиск / замена... (Ctrl+F)"
 
 msgid "Find / replace some text"
 msgstr "Поиск и замена текста"
+
+msgid "Find the next occurrence of the text"
+msgstr "Найти следующее вхождение текста"
+
+msgid "Find the previous occurrence of the text"
+msgstr "Найти предыдущее вхождение текста"
 
 msgid "Folder"
 msgstr "Папка"
@@ -402,6 +414,9 @@ msgstr "Помощь по ключевому &слову\tCtrl+F1"
 
 msgid "Help file (*.chm)|*.chm|All files (*.*)|*"
 msgstr "Файл справки (*.chm)|*.chm|Все файлы (*.*)|*"
+
+msgid "Highlight matching brackets"
+msgstr "Подсвечивать парные скобки"
 
 msgid "Hotkey"
 msgstr "Комбинация клавиш"
@@ -459,6 +474,9 @@ msgstr "Цвет меток:"
 
 msgid "Labels font:"
 msgstr "Шрифт меток:"
+
+msgid "Largest location \"%s\": %i characters\n"
+msgstr "Самая большая локация \"%s\": %i символ(а/ов)\n"
 
 msgid "Light"
 msgstr "Светлые"

@@ -355,6 +355,12 @@ msgstr "File was changed"
 msgid "Filter"
 msgstr "Filter"
 
+msgid "Find &next\tF3"
+msgstr "Find &next\tF3"
+
+msgid "Find &previous\tShift+F3"
+msgstr "Find &previous\tShift+F3"
+
 msgid "Find / Replace"
 msgstr "Find / Replace"
 
@@ -363,6 +369,12 @@ msgstr "Find / Replace... (Ctrl+F)"
 
 msgid "Find / replace some text"
 msgstr "Find / replace some text"
+
+msgid "Find the next occurrence of the text"
+msgstr "Find the next occurrence of the text"
+
+msgid "Find the previous occurrence of the text"
+msgstr "Find the previous occurrence of the text"
 
 msgid "Folder"
 msgstr "Folder"
@@ -402,6 +414,9 @@ msgstr "Help by &keyword\tCtrl+F1"
 
 msgid "Help file (*.chm)|*.chm|All files (*.*)|*"
 msgstr "Help file (*.chm)|*.chm|All files (*.*)|*"
+
+msgid "Highlight matching brackets"
+msgstr "Highlight matching brackets"
 
 msgid "Hotkey"
 msgstr "Hotkey"
@@ -459,6 +474,9 @@ msgstr "Labels color:"
 
 msgid "Labels font:"
 msgstr "Labels font:"
+
+msgid "Largest location \"%s\": %i characters\n"
+msgstr "Largest location \"%s\": %i characters\n"
 
 msgid "Light"
 msgstr "Light"

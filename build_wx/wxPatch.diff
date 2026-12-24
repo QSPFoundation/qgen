@@ -91,6 +91,18 @@ index 0a47f834f8..a281e9a61e 100644
      }
  }
  
+diff --git a/src/aui/auibook.cpp b/src/aui/auibook.cpp
+index 57b88daf37..d5e84a2a69 100644
+--- a/src/aui/auibook.cpp
++++ b/src/aui/auibook.cpp
+@@ -1923,6 +1923,7 @@ public:
+         // window closing, refreshes are pending
+         if (!wxPendingDelete.Member(m_tabs))
+             wxPendingDelete.Append(m_tabs);
++        m_tabs->Hide();
+     }
+ 
+     void SetTabCtrlHeight(int h)
 diff --git a/src/aui/framemanager.cpp b/src/aui/framemanager.cpp
 index 1cefbf6aff..b22e388261 100644
 --- a/src/aui/framemanager.cpp

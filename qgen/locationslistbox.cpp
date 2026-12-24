@@ -43,6 +43,7 @@ BEGIN_EVENT_TABLE(LocationsListBox, wxTreeCtrl)
     EVT_TREE_END_DRAG(wxID_ANY, LocationsListBox::OnEndDrag)
     EVT_MOTION(LocationsListBox::OnMouseMove)
     EVT_LEAVE_WINDOW(LocationsListBox::OnLeaveWindow)
+    EVT_KILL_FOCUS(LocationsListBox::OnKillFocus)
     EVT_TIMER(ID_SHOW_TIMER, LocationsListBox::OnTimer)
 END_EVENT_TABLE()
 
@@ -55,7 +56,7 @@ LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame
 
     AddRoot(wxT("Locs"));
     Update();
-    _tip = new LocationTip(_mainFrame, _controls);
+    _tip = new LocationTip(this, _controls);
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -729,12 +730,7 @@ void LocationsListBox::OnMouseMove(wxMouseEvent &event)
                 hideTip = false;
             }
         }
-        if (hideTip)
-        {
-            if (_showTimer.IsRunning())
-                _showTimer.Stop();
-            _tip->HideTip();
-        }
+        if (hideTip) HideTip();
     }
 }
 
@@ -748,14 +744,25 @@ void LocationsListBox::OnLeaveWindow(wxMouseEvent &event)
     if (!_controls->GetSettings()->GetShowShortLocsDescs())
         return;
 
-    if (_showTimer.IsRunning())
-        _showTimer.Stop();
-    _tip->HideTip();
+    HideTip();
+}
+
+void LocationsListBox::OnKillFocus(wxFocusEvent &event)
+{
+    event.Skip();
+    HideTip();
 }
 
 void LocationsListBox::OnTimer(wxTimerEvent &event)
 {
     _tip->MoveTip(ClientToScreen(_prevMousePos));
+}
+
+void LocationsListBox::HideTip()
+{
+    if (_showTimer.IsRunning())
+        _showTimer.Stop();
+    _tip->HideTip();
 }
 
 void LocationsListBox::OnKeyDown(wxKeyEvent &event)

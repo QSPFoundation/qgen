@@ -78,6 +78,7 @@
         void OnEndDrag(wxTreeEvent &event);
         void OnMouseMove(wxMouseEvent &event);
         void OnLeaveWindow(wxMouseEvent &event);
+        void OnKillFocus(wxFocusEvent &event);
         void OnTimer(wxTimerEvent &event);
         bool IsItemOk(wxTreeItemId id, int flags);
         wxTreeItemId GetLocByName(const wxTreeItemId &parent, const wxString &name);
@@ -116,6 +117,7 @@
         void RestoreExpandedFolders();
         void ExpandCollapseItems(bool isExpand);
         void ApplyStatesImages();
+        void HideTip();
 
         void UpdateLocationActions(const wxString &name);
         void UpdateFolderLocations(const wxString &name);

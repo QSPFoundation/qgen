@@ -90,6 +90,7 @@
         bool _toShowLinesNums;
         bool _toShowHiddenChars;
         bool _toShowCallTips;
+        bool _toHighlightBrackets;
         bool _toCreateFirstLoc;
         bool _toShowLocsIcons;
         bool _toCollapseCode;
@@ -151,6 +152,8 @@
         bool GetShowHiddenChars() const { return _toShowHiddenChars; }
         void SetShowCallTips(bool status) { _toShowCallTips = status; }
         bool GetShowCallTips() const { return _toShowCallTips; }
+        void SetHighlightBrackets(bool status) { _toHighlightBrackets = status; }
+        bool GetHighlightBrackets() const { return _toHighlightBrackets; }
         void SetLastGamePath(const wxString &path) { _lastGamePath = path; }
         wxString GetLastGamePath() const { return _lastGamePath; }
         void SetCreateFirstLoc(bool status) { _toCreateFirstLoc = status; }

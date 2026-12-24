@@ -31,6 +31,7 @@ BEGIN_EVENT_TABLE(SyntaxTextBox, wxStyledTextCtrl)
     EVT_RIGHT_DOWN(SyntaxTextBox::OnRightClick)
     EVT_STC_MARGINCLICK(wxID_ANY, SyntaxTextBox::OnMarginClicked)
     EVT_STC_CHARADDED(wxID_ANY, SyntaxTextBox::OnCharAdded)
+    EVT_STC_UPDATEUI(wxID_ANY, SyntaxTextBox::OnUpdateUI)
     EVT_STC_DWELLSTART(wxID_ANY, SyntaxTextBox::OnDwellStart)
     EVT_STC_DWELLEND(wxID_ANY, SyntaxTextBox::OnDwellEnd)
     EVT_MOTION(SyntaxTextBox::OnMouseMove)
@@ -72,6 +73,8 @@ SyntaxTextBox::SyntaxTextBox(wxWindow *owner, IControls *controls, int style) :
         AutoCompSetChooseSingle(true);
         AutoCompSetIgnoreCase(true);
         AutoCompSetDropRestOfWord(true);
+
+        BraceHighlightIndicator(true, wxSTC_INDICATOR_CONTAINER);
 
         if (!(_style & SYNTAX_STYLE_NOMARGINS))
         {
@@ -165,6 +168,9 @@ void SyntaxTextBox::Update(bool isFromObservable)
         StyleSetForeground(wxSTC_B_PREPROCESSOR, settings->GetColour(SYNTAX_COMMENTS));
         StyleSetFont(wxSTC_B_DATE, settings->GetFont(SYNTAX_COMMENTS));
         StyleSetForeground(wxSTC_B_DATE, settings->GetColour(SYNTAX_COMMENTS));
+        // Brackets
+        IndicatorSetStyle(wxSTC_INDICATOR_CONTAINER, settings->GetHighlightBrackets() ? wxSTC_INDIC_BOX : wxSTC_INDIC_HIDDEN);
+        IndicatorSetForeground(wxSTC_INDICATOR_CONTAINER, settings->GetColour(SYNTAX_OPERATIONS));
 
         if (!(_style & SYNTAX_STYLE_NOMARGINS))
         {
@@ -255,6 +261,20 @@ void SyntaxTextBox::OnCharAdded(wxStyledTextEvent &event)
     }
 }
 
+void SyntaxTextBox::OnUpdateUI(wxStyledTextEvent &WXUNUSED(event))
+{
+    if ((_style & SYNTAX_STYLE_CODE) && !(_style & SYNTAX_STYLE_READONLY))
+    {
+        int bracketPos = GetCurrentPos();
+        if (bracketPos > 0 && IsBracket(GetCharAt(bracketPos - 1))) --bracketPos;
+        int matchPos = IsBracket(GetCharAt(bracketPos)) ? BraceMatch(bracketPos) : wxSTC_INVALID_POSITION;
+        if (matchPos != wxSTC_INVALID_POSITION)
+            BraceHighlight(bracketPos, matchPos);
+        else
+            BraceHighlight(wxSTC_INVALID_POSITION, wxSTC_INVALID_POSITION);
+    }
+}
+
 void SyntaxTextBox::OnKeyDown(wxKeyEvent& event)
 {
     if (_style & SYNTAX_STYLE_CODE)
@@ -328,6 +348,11 @@ wxString SyntaxTextBox::GetArrayAsString(const wxArrayString &arr)
             res += wxT(" ") + arr[i];
     }
     return res;
+}
+
+bool SyntaxTextBox::IsBracket(int ch)
+{
+    return ch == '(' || ch == ')' || ch == '[' || ch == ']' || ch == '{' || ch == '}';
 }
 
 void SyntaxTextBox::DisableSpecialKeys()

@@ -28,6 +28,7 @@
     #include <wx/aboutdlg.h>
     #include <wx/help.h>
     #include <wx/aui/aui.h>
+    #include <wx/modalhook.h>
     #include <wx/webrequest.h>
     #include "initevent.h"
     #include "icontrols.h"
@@ -68,6 +69,8 @@
         ID_GAME_PLAY,
         ID_QGEN_EXIT,
         ID_UTIL_FIND,
+        ID_UTIL_FINDNEXT,
+        ID_UTIL_FINDPREV,
         ID_UTIL_INF,
         ID_UTIL_OPTIONS,
         ID_FOLDER_CREAT,
@@ -131,6 +134,8 @@
         void OnInit(InitEvent &event);
         void OnExit(wxCommandEvent &event);
         void OnQuit(wxCloseEvent &event);
+        void OnActivate(wxActivateEvent &event);
+        void OnDropFiles(wxDropFilesEvent &event);
         void OnSysColourChanged(wxSysColourChangedEvent &event);
         void OnChmHelp(wxCommandEvent &event);
         void OnSearchHelp(wxCommandEvent &event);
@@ -163,6 +168,7 @@
         void OnToggleLocations(wxCommandEvent &event);
         void OnToggleStatusbar(wxCommandEvent &event);
         void OnFindDialog(wxCommandEvent &event);
+        void OnFindNext(wxCommandEvent &event);
         void OnQuestInformation(wxCommandEvent &event);
         void OnOptionsDialog(wxCommandEvent &event);
         void OnOpenMenu(wxMenuEvent &event);
@@ -197,6 +203,7 @@
         void LoadLayout();
         void SaveLayout();
         bool CloseCurrentGame();
+        void OpenGame(const wxString &path);
         bool SelectTxt2Gam();
         void TogglePaneVisibility(const wxString &paneName);
 

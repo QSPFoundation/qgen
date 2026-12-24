@@ -1275,6 +1275,7 @@ wxString Controls::GetGameInfo() const
         maxLocSize = 0,
         avgLocSize = 0;
     float avgActionsPerLoc = 0.0f;
+    wxString maxLocName;
 
     totalLocsCount = _container->GetLocationsCount();
     if (totalLocsCount > 0)
@@ -1307,7 +1308,11 @@ wxString Controls::GetGameInfo() const
                         ++totalEmptyActsCode;
                 }
             }
-            if (locSize > maxLocSize) maxLocSize = locSize;
+            if (locSize > maxLocSize)
+            {
+                maxLocSize = locSize;
+                maxLocName = locName;
+            }
             totalLocsSize += locSize;
         }
         avgActionsPerLoc = (float)((double)totalActs / totalLocsCount);
@@ -1318,7 +1323,10 @@ wxString Controls::GetGameInfo() const
     message += wxString::Format(_("Locations without \"on visit\" code: %i\n"), totalEmptyCode);
     message += wxString::Format(_("Average number of actions per location: %.2f\n"), avgActionsPerLoc);
     message += wxString::Format(_("Actions without code: %i\n"), totalEmptyActsCode);
-    message += wxString::Format(_("Max location size: %i characters\n"), maxLocSize);
+    if (totalLocsCount > 0)
+        message += wxString::Format(_("Largest location \"%s\": %i characters\n"), maxLocName, maxLocSize);
+    else
+        message += wxString::Format(_("Max location size: %i characters\n"), maxLocSize);
     message += wxString::Format(_("Average location size: %i characters\n"), avgLocSize);
     message += wxString::Format(_("Total game size: %i characters"), totalLocsSize);
     return message;

@@ -31,7 +31,6 @@ END_EVENT_TABLE()
 LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
     wxPopupWindow(parent)
 {
-    _mainFrame = parent;
     _controls = controls;
 
     _title = new wxStaticText(this, wxID_ANY, wxEmptyString);

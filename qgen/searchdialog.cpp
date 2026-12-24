@@ -96,14 +96,7 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
 
 void SearchDialog::OnFindNext(wxCommandEvent &WXUNUSED(event))
 {
-    wxString searchString = _textFind->GetValue();
-    AddSearchText(searchString);
-
-    _controls->SearchString(searchString, false,
-        _chkMatchCase->GetValue(),
-        _chkWholeWord->GetValue(),
-        _chkRegEx->GetValue(),
-        _chkBackward->GetValue());
+    FindNext(_chkBackward->GetValue());
     _textFind->SetFocus();
     _btnNextSearch->SetDefault();
 }
@@ -239,7 +232,24 @@ bool SearchDialog::Show(bool show)
     return true;
 }
 
+wxString SearchDialog::GetTextToSearch() const
+{
+    return _textFind->GetValue();
+}
+
 void SearchDialog::SetTextToSearch(const wxString &text)
 {
     _textFind->SetValue(text);
+}
+
+void SearchDialog::FindNext(bool isBackward)
+{
+    wxString searchString = _textFind->GetValue();
+    AddSearchText(searchString);
+
+    _controls->SearchString(searchString, false,
+        _chkMatchCase->GetValue(),
+        _chkWholeWord->GetValue(),
+        _chkRegEx->GetValue(),
+        isBackward);
 }

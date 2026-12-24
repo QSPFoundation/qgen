@@ -46,6 +46,8 @@ static const CommandIcon MenuIcons[] =
 BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_INIT(MainFrame::OnInit)
     EVT_CLOSE(MainFrame::OnQuit)
+    EVT_ACTIVATE(MainFrame::OnActivate)
+    EVT_DROP_FILES(MainFrame::OnDropFiles)
     EVT_SYS_COLOUR_CHANGED(MainFrame::OnSysColourChanged)
     EVT_AUI_PANE_CLOSE(MainFrame::OnPaneClose)
     EVT_MENU(ID_QGEN_EXIT, MainFrame::OnExit)
@@ -88,6 +90,8 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_MENU(ID_GAME_MERGE, MainFrame::OnMergeQuest)
     EVT_MENU(ID_GAME_PLAY, MainFrame::OnPlayQuest)
     EVT_MENU(ID_UTIL_FIND, MainFrame::OnFindDialog)
+    EVT_MENU(ID_UTIL_FINDNEXT, MainFrame::OnFindNext)
+    EVT_MENU(ID_UTIL_FINDPREV, MainFrame::OnFindNext)
     EVT_MENU(ID_UTIL_INF, MainFrame::OnQuestInformation)
     EVT_MENU(ID_UTIL_OPTIONS, MainFrame::OnOptionsDialog)
     EVT_MENU(ID_TEXT_UNDO, MainFrame::OnUndoText)
@@ -137,6 +141,7 @@ bool MainFrame::Create(const wxSize &size, long style)
         SetIcon(wxICON(qgen));
 #endif
         SetMinSize(wxSize(550, 300));
+        DragAcceptFiles(true);
         CreateControls();
     }
     return res;
@@ -193,6 +198,8 @@ void MainFrame::CreateMenuBar()
     wxMenu *util_menu = new wxMenu;
     util_menu->Append(ID_GAME_PLAY, wxT("-"));
     util_menu->Append(ID_UTIL_FIND, wxT("-"));
+    util_menu->Append(ID_UTIL_FINDNEXT, wxT("-"));
+    util_menu->Append(ID_UTIL_FINDPREV, wxT("-"));
     util_menu->Append(ID_UTIL_INF, wxT("-"));
     util_menu->AppendSeparator();
     util_menu->Append(ID_UTIL_OPTIONS, wxT("-"));
@@ -329,6 +336,10 @@ void MainFrame::Update(bool isFromObservable /*= false*/)
     menuBar->SetHelpString(ID_GAME_PLAY, _("Run the current game"));
     menuBar->SetLabel(ID_UTIL_FIND, _("&Find / Replace\tCtrl+F"));
     menuBar->SetHelpString(ID_UTIL_FIND, _("Find / replace some text"));
+    menuBar->SetLabel(ID_UTIL_FINDNEXT, _("Find &next\tF3"));
+    menuBar->SetHelpString(ID_UTIL_FINDNEXT, _("Find the next occurrence of the text"));
+    menuBar->SetLabel(ID_UTIL_FINDPREV, _("Find &previous\tShift+F3"));
+    menuBar->SetHelpString(ID_UTIL_FINDPREV, _("Find the previous occurrence of the text"));
     menuBar->SetLabel(ID_UTIL_INF, _("&Game info\tCtrl+I"));
     menuBar->SetHelpString(ID_UTIL_INF, _("Show short statistics"));
     menuBar->SetLabel(ID_UTIL_OPTIONS, _("&Settings...\tCtrl+P"));
@@ -442,6 +453,18 @@ void MainFrame::OnQuit(wxCloseEvent &event)
         SaveLayout();
         event.Skip();
     }
+}
+
+void MainFrame::OnActivate(wxActivateEvent &event)
+{
+    event.Skip();
+    if (!event.GetActive()) _locListBox->HideTip();
+}
+
+void MainFrame::OnDropFiles(wxDropFilesEvent &event)
+{
+    if (event.GetNumberOfFiles() > 0)
+        CallAfter(&MainFrame::OpenGame, *event.GetFiles());
 }
 
 void MainFrame::OnSysColourChanged(wxSysColourChangedEvent &event)
@@ -635,7 +658,11 @@ void MainFrame::OnToggleStatusbar(wxCommandEvent &WXUNUSED(event))
 
 void MainFrame::OnFindDialog(wxCommandEvent &WXUNUSED(event))
 {
-    wxString word = _controls->GetSelectedWord();
+    wxString word;
+    if (_locListBox->IsShownOnScreen() && _locListBox->HasFocus())
+        word = _locListBox->GetStringSelection();
+    else
+        word = _controls->GetSelectedWord();
     if (!_findDlg)
     {
         _findDlg = new SearchDialog(this, _("Find / Replace"), _controls, wxRESIZE_BORDER);
@@ -649,6 +676,14 @@ void MainFrame::OnFindDialog(wxCommandEvent &WXUNUSED(event))
         _findDlg->SetFocus();
     else
         _findDlg->Show();
+}
+
+void MainFrame::OnFindNext(wxCommandEvent &event)
+{
+    if (_findDlg && !_findDlg->GetTextToSearch().IsEmpty())
+        _findDlg->FindNext(event.GetId() == ID_UTIL_FINDPREV);
+    else
+        OnFindDialog(event);
 }
 
 void MainFrame::OnCreateLocation(wxCommandEvent &WXUNUSED(event))
@@ -961,6 +996,17 @@ bool MainFrame::CloseCurrentGame()
         return false;
     }
     return true;
+}
+
+void MainFrame::OpenGame(const wxString &path)
+{
+    if (wxModalDialogHook::GetOpenCount() == 0 && CloseCurrentGame())
+    {
+        if (_controls->LoadGame(path))
+            UpdateTitle();
+        else
+            _controls->ShowMessage(QGEN_MSG_CANTLOADGAME);
+    }
 }
 
 void MainFrame::UpdateTitle()

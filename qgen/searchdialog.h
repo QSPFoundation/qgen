@@ -62,7 +62,9 @@
         SearchDialog(wxWindow *parent, const wxString& title, IControls *controls, int style = 0);
 
         bool Show(bool show = true);
+        wxString GetTextToSearch() const;
         void SetTextToSearch(const wxString &text);
+        void FindNext(bool isBackward);
     };
 
 #endif

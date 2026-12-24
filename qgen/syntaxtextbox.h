@@ -54,6 +54,7 @@
         int _style;
 
         static wxString GetArrayAsString(const wxArrayString &arr);
+        static bool IsBracket(int ch);
         void DisableSpecialKeys();
         long GetCharIndexFromPosition(long fromPos, long pos);
         bool StartAutoComplete();
@@ -66,6 +67,7 @@
         void OnRightClick(wxMouseEvent& event);
         void OnMarginClicked(wxStyledTextEvent &event);
         void OnCharAdded(wxStyledTextEvent &event);
+        void OnUpdateUI(wxStyledTextEvent &event);
         void OnDwellStart(wxStyledTextEvent& event);
         void OnDwellEnd(wxStyledTextEvent& event);
         void OnMouseMove(wxMouseEvent& event);

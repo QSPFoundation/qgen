@@ -134,6 +134,7 @@
         wxCheckBox * _chkWrapLines;
         wxCheckBox * _chkShowHiddenChars;
         wxCheckBox * _chkShowCallTips;
+        wxCheckBox * _chkHighlightBrackets;
         wxCheckBox * _chkOpenLastGame;
         wxCheckBox * _chkCheckUpdatesOnStartup;
         wxCheckBox * _chkShowLinesNums;
