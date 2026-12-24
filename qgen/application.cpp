@@ -29,6 +29,7 @@ bool Application::OnInit()
     if (!wxApp::OnInit())
         return false;
 
+    wxUILocale::UseDefault();
     wxLog::EnableLogging(true);
     delete wxLog::SetActiveTarget(new wxLogStderr());
 

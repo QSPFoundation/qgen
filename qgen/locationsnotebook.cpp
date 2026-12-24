@@ -133,13 +133,6 @@ LocationPage * LocationsNotebook::GetPageByLocName(const wxString &name)
     return (idx >= 0 ? (LocationPage *)GetPage(idx) : NULL);
 }
 
-void LocationsNotebook::LoadOpenPages()
-{
-    size_t i, count = GetPageCount();
-    for (i = 0; i < count; ++i)
-        ((LocationPage *)GetPage(i))->LoadPage();
-}
-
 void LocationsNotebook::SaveOpenPages()
 {
     size_t i, count = GetPageCount();

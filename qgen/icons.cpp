@@ -21,12 +21,6 @@
 
 #include "icons.h"
 
-struct Shade
-{
-    const char *Light;
-    const char *Dark;
-};
-
 static const Shade Shades[] =
 {
     { "#3f3f46", "#d4d4d8" },
@@ -38,7 +32,7 @@ static const Shade Shades[] =
 
 static const Shade DisabledShade = { "#a1a1aa", "#52525b" };
 
-static const char *SelectShade(const Shade &shade, const wxColour &backColor)
+const char *Icons::SelectShade(const Shade &shade, const wxColour &backColor)
 {
     return backColor.GetLuminance() < 0.5 ? shade.Dark : shade.Light;
 }

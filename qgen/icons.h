@@ -32,8 +32,16 @@
         const char *Svg;
     };
 
+    struct Shade
+    {
+        const char *Light;
+        const char *Dark;
+    };
+
     class Icons
     {
+    private:
+        static const char *SelectShade(const Shade &shade, const wxColour &backColor);
     public:
         static wxBitmapBundle GetBitmap(const char *svg, int size, const wxColour &backColor);
         static wxBitmapBundle GetDisabledBitmap(const char *svg, int size, const wxColour &backColor);

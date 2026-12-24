@@ -339,20 +339,16 @@ void SyntaxTextBox::DisableSpecialKeys()
     }
 }
 
-long SyntaxTextBox::GetCharPosition(long startPos, long chars)
-{
-    return wxUSE_UNICODE_UTF16 ? PositionRelativeCodeUnits(startPos, chars) : PositionRelative(startPos, chars);
-}
-
 long SyntaxTextBox::GetCharIndexFromPosition(long fromPos, long pos)
 {
-    return wxUSE_UNICODE_UTF16 ? CountCodeUnits(fromPos, pos) : CountCharacters(fromPos, pos);
+    return GetTextRange(fromPos, pos).length();
 }
 
 void SyntaxTextBox::SetSelection(long from, long to)
 {
-    long start = GetCharPosition(0, from);
-    long end = GetCharPosition(start, to - from);
+    wxString text(GetText());
+    long start = text.Left(from).utf8_str().length();
+    long end = text.Left(to).utf8_str().length();
     EnsureVisibleEnforcePolicy(LineFromPosition(start));
     GotoPos(end);
     GotoPos(start);
@@ -361,12 +357,8 @@ void SyntaxTextBox::SetSelection(long from, long to)
 
 void SyntaxTextBox::Replace(long from, long to, const wxString &str)
 {
-    long start = GetCharPosition(0, from);
-    long end = GetCharPosition(start, to - from);
-    EnsureVisibleEnforcePolicy(LineFromPosition(start));
-    GotoPos(end);
-    GotoPos(start);
-    wxStyledTextCtrl::Replace(start, end, str);
+    SetSelection(from, to);
+    wxStyledTextCtrl::Replace(GetSelectionStart(), GetSelectionEnd(), str);
 }
 
 long SyntaxTextBox::GetInsertionPoint() const

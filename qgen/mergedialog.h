@@ -28,8 +28,7 @@
     enum
     {
         ID_MERGE_REPLACE = 10600,
-        ID_MERGE_SKIP,
-        ID_MERGE_CANCEL
+        ID_MERGE_SKIP
     };
 
     enum

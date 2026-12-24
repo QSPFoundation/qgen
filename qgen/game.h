@@ -109,11 +109,12 @@
 
     class Controls;
 
-    bool qspOpenQuest(char *buf, size_t bufSize, wxWindow *parent, Controls *controls, wxString &password, bool merge);
+    char *qspReadQuest(const wxString &fileName);
+    bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &password, bool merge);
     long qspSaveQuest(const wxString &passwd, Controls *controls, char **buf);
     long qspExportTxt(Controls *controls, char **buf);
     long qspExportTxt2Gam(const wxString &fileName, Controls *controls);
-    bool qspImportTxt2Gam(const wxString &fileName, Controls *controls);
+    bool qspImportTxt2Gam(const wxString &fileName, const wxString &gamePath, Controls *controls);
 
     bool OpenConfigFile(DataContainer *container, const wxString &file);
     bool SaveConfigFile(DataContainer *container, const wxString &file);

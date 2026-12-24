@@ -276,10 +276,11 @@ long qspSplitGameStr(char *str, bool isUCS2, QSP_CHAR *delim, char ***res)
     return count;
 }
 
-bool qspCheckQuest(char **strs, long count, bool isUCS2)
+bool qspCheckQuest(char **strs, long count, bool isUCS2, bool merge)
 {
     long i, ind, locsCount, actsCount;
     bool isOldFormat;
+    LocationIndexTable locIndexes;
     QSP_CHAR *data = qspGameToQSPString(strs[0], isUCS2, false);
     isOldFormat = QSP_STRCMP(data, QSP_GAMEID) != 0;
     free(data);
@@ -292,7 +293,16 @@ bool qspCheckQuest(char **strs, long count, bool isUCS2)
     if (locsCount <= 0) return false;
     for (i = 0; i < locsCount; ++i)
     {
-        if ((ind += 3) > count) return false;
+        if (ind + 3 > count) return false;
+        if (!merge)
+        {
+            data = qspGameToQSPString(strs[ind], isUCS2, true);
+            wxString locName(wxString(data).Upper());
+            free(data);
+            if (locIndexes.count(locName)) return false;
+            locIndexes[locName] = i;
+        }
+        ind += 3;
         if (isOldFormat)
             actsCount = 20;
         else
@@ -308,17 +318,44 @@ bool qspCheckQuest(char **strs, long count, bool isUCS2)
     return true;
 }
 
-bool qspOpenQuest(char *buf, size_t bufSize, wxWindow *parent, Controls *controls, wxString &password, bool merge)
+char *qspReadQuest(const wxString &fileName)
+{
+    wxFile file;
+    if (!file.Open(fileName, wxFile::read)) return 0;
+    long fileSize = file.Length();
+    if (fileSize < 0) return 0;
+    // The last character of a UCS-2 game can be incomplete, so we need up to 3 bytes to terminate the data
+    char *buf = (char *)malloc(fileSize + 3);
+    if (file.Read(buf, fileSize) != fileSize)
+    {
+        free(buf);
+        return 0;
+    }
+    buf[fileSize] = buf[fileSize + 1] = buf[fileSize + 2] = 0;
+    return buf;
+}
+
+bool qspIsCorrectQuest(const wxString &fileName)
+{
+    char **strs, *buf = qspReadQuest(fileName);
+    if (!buf) return false;
+    bool isUCS2 = !buf[1];
+    long count = qspSplitGameStr(buf, isUCS2, QSP_STRSDELIM, &strs);
+    bool isCorrect = qspCheckQuest(strs, count, isUCS2, false);
+    qspFreeStrs(strs, count);
+    free(buf);
+    return isCorrect;
+}
+
+bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &password, bool merge)
 {
     bool isOldFormat, isUCS2;
     long i, j, ind, count, locsCount, actsCount;
     QSP_CHAR *data;
     wxString temp;
     char **strs;
-    if (bufSize < QSP_LEN(QSP_STRSDELIM)) return false;
-    buf[bufSize - 1] = buf[bufSize - 2] = 0;
     count = qspSplitGameStr(buf, isUCS2 = !buf[1], QSP_STRSDELIM, &strs);
-    if (!qspCheckQuest(strs, count, isUCS2))
+    if (!qspCheckQuest(strs, count, isUCS2, merge))
     {
         qspFreeStrs(strs, count);
         return false;
@@ -670,17 +707,16 @@ long qspExportTxt2Gam(const wxString &fileName, Controls *controls)
     return false;
 }
 
-bool qspImportTxt2Gam(const wxString &fileName, Controls *controls)
+bool qspImportTxt2Gam(const wxString &fileName, const wxString &gamePath, Controls *controls)
 {
     wxString txt2gamPath = controls->GetSettings()->GetCurrentTxt2GamPath();
-    wxString gamePath = controls->GetGamePath();
     wxString commandLine = wxString::Format(wxT("\"%s\" \"%s\" \"%s\" c u"),
             txt2gamPath.wx_str(),
             fileName.wx_str(),
             gamePath.wx_str());
 
     if (!wxExecute(commandLine, wxEXEC_SYNC))
-        return true;
+        return qspIsCorrectQuest(gamePath);
     return false;
 }
 

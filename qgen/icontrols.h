@@ -112,8 +112,8 @@ class LocationPage;
         virtual bool SearchString(const wxString &str, bool toFindAgain,
             bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false,
             bool isBackward = false) = 0;
-        virtual bool ReplaceSearchString(const wxString& replaceString,
-            bool isCaseSensitive = false, bool isRegExp = false) = 0;
+        virtual bool ReplaceSearchString(const wxString &str, const wxString &replaceString,
+            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false) = 0;
         virtual bool SearchNextLoc(bool isBackward) = 0;
         virtual void InitSearchData() = 0;
         virtual int AddLocation(const wxString &name = wxEmptyString) = 0;

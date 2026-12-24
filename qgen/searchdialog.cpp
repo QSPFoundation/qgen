@@ -125,11 +125,13 @@ void SearchDialog::OnFindAgain(wxCommandEvent &WXUNUSED(event))
 void SearchDialog::OnFindRepl(wxCommandEvent &WXUNUSED(event))
 {
     wxCommandEvent dummy;
+    wxString searchString = _textFind->GetValue();
     wxString replaceWithString = _textRepl->GetValue();
     AddReplaceText(replaceWithString);
 
-    if (_controls->ReplaceSearchString(replaceWithString,
+    if (_controls->ReplaceSearchString(searchString, replaceWithString,
         _chkMatchCase->GetValue(),
+        _chkWholeWord->GetValue(),
         _chkRegEx->GetValue()))
     {
         OnFindNext(dummy);
@@ -146,18 +148,16 @@ void SearchDialog::OnFindReplAll(wxCommandEvent &WXUNUSED(event))
     AddReplaceText(replaceWithString);
 
     bool toFindAgain = true;
-    while (true)
+    while (_controls->SearchString(searchString, toFindAgain,
+        _chkMatchCase->GetValue(),
+        _chkWholeWord->GetValue(),
+        _chkRegEx->GetValue(),
+        _chkBackward->GetValue()))
     {
-        if (!_controls->ReplaceSearchString(replaceWithString,
+        if (!_controls->ReplaceSearchString(searchString, replaceWithString,
             _chkMatchCase->GetValue(),
+            _chkWholeWord->GetValue(),
             _chkRegEx->GetValue()))
-            break;
-
-        if (!_controls->SearchString(searchString, toFindAgain,
-                _chkMatchCase->GetValue(),
-                _chkWholeWord->GetValue(),
-                _chkRegEx->GetValue(),
-                _chkBackward->GetValue()))
             break;
 
         toFindAgain = false;

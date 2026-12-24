@@ -60,7 +60,6 @@
         LocationPage *OpenLocationPage(const wxString& pageName, bool toSelect);
         bool ClosePage(size_t page);
         bool ClosePages(CloseTypePage closeType);
-        void LoadOpenPages();
         void SaveOpenPages();
         void Update(bool isFromObservable = false);
         void AdvanceSelection(bool forward = true);

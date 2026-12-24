@@ -26,6 +26,7 @@
     #include <wx/cmdline.h>
     #include <wx/fileconf.h>
     #include <wx/stdpaths.h>
+    #include <wx/uilocale.h>
     #include "controls.h"
     #include "initevent.h"
     #include "mainframe.h"

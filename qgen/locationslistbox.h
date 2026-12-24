@@ -88,6 +88,7 @@
             const LocationIndexTable &locIndexes, wxArrayInt &locsOrder, long *folderPos, long *pos);
         bool IsFolderItem(const wxTreeItemId &id);
         wxTreeItemId AppendLocation(const wxTreeItemId &parent, size_t locIndex);
+        static bool IsMatch(const wxString &name, const wxString &upperFilter);
     public:
         LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls,
                          long style = wxTR_HAS_BUTTONS|wxTR_LINES_AT_ROOT|

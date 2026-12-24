@@ -55,7 +55,6 @@
 
         static wxString GetArrayAsString(const wxArrayString &arr);
         void DisableSpecialKeys();
-        long GetCharPosition(long startPos, long chars);
         long GetCharIndexFromPosition(long fromPos, long pos);
         bool StartAutoComplete();
         void Expand(int &line, bool doExpand, bool force = false, int visLevels = 0, int level = -1);

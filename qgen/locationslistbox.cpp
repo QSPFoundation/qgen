@@ -46,11 +46,6 @@ BEGIN_EVENT_TABLE(LocationsListBox, wxTreeCtrl)
     EVT_TIMER(ID_SHOW_TIMER, LocationsListBox::OnTimer)
 END_EVENT_TABLE()
 
-static bool IsMatch(const wxString &name, const wxString &upperFilter)
-{
-    return upperFilter.IsEmpty() || name.Upper().Find(upperFilter) != wxNOT_FOUND;
-}
-
 LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls, long style) :
     wxTreeCtrl(parent, id, wxDefaultPosition, wxDefaultSize, style), _showTimer(this, ID_SHOW_TIMER)
 {
@@ -296,6 +291,11 @@ wxTreeItemId LocationsListBox::AppendLocation(const wxTreeItemId &parent, size_t
     for (size_t i = 0; i < actsCount; ++i)
         AppendItem(id, container->GetActionName(locIndex, i), toShowIcons ? ICON_ACTION : -1);
     return id;
+}
+
+bool LocationsListBox::IsMatch(const wxString &name, const wxString &upperFilter)
+{
+    return upperFilter.IsEmpty() || name.Upper().Find(upperFilter) != wxNOT_FOUND;
 }
 
 void LocationsListBox::UpdateLocations()

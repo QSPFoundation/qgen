@@ -65,6 +65,7 @@
 
         void ShowFoundString();
         static wxWindow *GetCurrentTopLevelWindow();
+        static bool ReplaceGameFile(const wxString &tempFile, const wxString &filename);
 
         void InitData();
 
@@ -162,8 +163,8 @@
         bool SearchString(const wxString &str, bool toFindAgain,
             bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false,
             bool isBackward = false);
-        bool ReplaceSearchString(const wxString& replaceString,
-            bool isCaseSensitive = false, bool isRegExp = false);
+        bool ReplaceSearchString(const wxString &str, const wxString &replaceString,
+            bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false);
         bool SearchNextLoc(bool isBackward);
         void InitSearchData();
         wxString GetGameInfo() const;

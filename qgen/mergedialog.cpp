@@ -26,7 +26,7 @@ IMPLEMENT_CLASS(MergeDialog, wxDialog)
 BEGIN_EVENT_TABLE(MergeDialog, wxDialog)
     EVT_BUTTON(ID_MERGE_REPLACE, MergeDialog::OnButton)
     EVT_BUTTON(ID_MERGE_SKIP, MergeDialog::OnButton)
-    EVT_BUTTON(ID_MERGE_CANCEL, MergeDialog::OnButton)
+    EVT_BUTTON(wxID_CANCEL, MergeDialog::OnButton)
 END_EVENT_TABLE()
 
 MergeDialog::MergeDialog(wxWindow *parent, const wxString& title, const wxString &message, int style) :
@@ -44,7 +44,7 @@ MergeDialog::MergeDialog(wxWindow *parent, const wxString& title, const wxString
 
     _replace = new wxButton(this, ID_MERGE_REPLACE, _("Replace"));
     _skip = new wxButton(this, ID_MERGE_SKIP, _("Skip"));
-    _cancel = new wxButton(this, ID_MERGE_CANCEL, _("Cancel"));
+    _cancel = new wxButton(this, wxID_CANCEL, _("Cancel"));
 
     _chkToAll = new wxCheckBox(this, wxID_ANY, _("for all"));
 
@@ -74,7 +74,7 @@ void MergeDialog::OnButton(wxCommandEvent &event)
     case ID_MERGE_SKIP:
         ret = MERGE_SKIP;
         break;
-    case ID_MERGE_CANCEL:
+    case wxID_CANCEL:
         ret = MERGE_CANCEL;
         break;
     }

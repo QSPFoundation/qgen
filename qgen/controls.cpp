@@ -369,7 +369,7 @@ bool Controls::IsClipboardEmpty()
 bool Controls::IsCorrectDataFormat(const wxString &str)
 {
     int actsCount;
-    wxArrayString lineArray = wxStringTokenize(str, wxT("\n"), wxTOKEN_RET_EMPTY);
+    wxArrayString lineArray = wxStringTokenize(str, wxT("\n"), wxTOKEN_RET_EMPTY_ALL);
     size_t count = lineArray.GetCount();
 
     if (count < 6) return false;
@@ -377,7 +377,7 @@ bool Controls::IsCorrectDataFormat(const wxString &str)
     wxString actsCountString = DecodeString(lineArray[5]);
     if (!actsCountString.ToInt(&actsCount)) return false;
     if (actsCount < 0) return false;
-    if (count < 5 + actsCount * 3) return false;
+    if (count < 6 + actsCount * 3) return false;
     return true;
 }
 
@@ -388,7 +388,7 @@ wxString Controls::GetBufferedLocName(const wxString &buffer)
         ShowMessage(QGEN_MSG_WRONGFORMAT);
         return wxEmptyString;
     }
-    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY);
+    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY_ALL);
 
     // skip game id
     lines.GetNextToken();
@@ -431,7 +431,7 @@ bool Controls::DeserializeLocData(size_t locIndex, const wxString &buffer)
     }
     _container->ClearLocation(locIndex);
 
-    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY);
+    wxStringTokenizer lines(buffer, wxT("\n"), wxTOKEN_RET_EMPTY_ALL);
 
     // skip game id
     lines.GetNextToken();
@@ -602,6 +602,7 @@ void Controls::ClearSelectedLocation()
         LocationPage *page = _locNotebook->GetPageByLocName(locName);
         if (page) page->Clear();
         _locListBox->UpdateLocationActions(locName);
+        InitSearchData();
     }
 }
 
@@ -737,13 +738,20 @@ void Controls::SyncWithLocationsList()
     }
 }
 
+bool Controls::ReplaceGameFile(const wxString &tempFile, const wxString &filename)
+{
+    if (wxFileExists(filename))
+        wxFileName(tempFile).CopyAttributesFrom(filename);
+    return wxRenameFile(tempFile, filename, true);
+}
+
 bool Controls::SaveGame(const wxString &filename, const wxString &password)
 {
     SyncWithLocationsList();
     _locNotebook->SaveOpenPages();
 
     // We save game to a temporary file & replace the target file if everything goes well
-    wxString tempFile(wxFileName::CreateTempFileName(QGEN_FILEPREFIX));
+    wxString tempFile(wxFileName::CreateTempFileName(filename));
 
     bool wasSaved = false;
     char *buf;
@@ -757,7 +765,7 @@ bool Controls::SaveGame(const wxString &filename, const wxString &password)
     }
     if (wasSaved)
     {
-        if (wxRenameFile(tempFile, filename, true))
+        if (ReplaceGameFile(tempFile, filename))
         {
             wxFileName configFile(filename);
             configFile.SetExt("qproj");
@@ -769,6 +777,7 @@ bool Controls::SaveGame(const wxString &filename, const wxString &password)
             return true;
         }
     }
+    wxRemoveFile(tempFile);
     return false;
 }
 
@@ -778,26 +787,20 @@ bool Controls::LoadGame(const wxString &filename)
     _locNotebook->ClosePages(CLOSE_ALL);
 
     bool wasOpened = false;
-    wxFile file;
-    if (file.Open(filename, wxFile::read))
+    char *buf = qspReadQuest(filename);
+    if (buf)
     {
-        long fileSize = file.Length();
-        long bufSize = fileSize + QSP_LEN(QSP_STRSDELIM);
-        char *buf = (char *)malloc(bufSize);
-        if (file.Read(buf, fileSize) == fileSize)
+        if (qspOpenQuest(buf, GetCurrentTopLevelWindow(), this, _currentGamePass, false))
         {
-            if (qspOpenQuest(buf, bufSize, GetCurrentTopLevelWindow(), this, _currentGamePass, false))
-            {
-                wxFileName configFile(filename);
-                configFile.SetExt("qproj");
-                OpenConfigFile(_container, configFile.GetFullPath());
-                InitSearchData();
-                _currentGamePath = filename;
-                UpdateLocationsList();
-                _container->Save();
-                _lastSaveTime = wxGetLocalTimeMillis();
-                wasOpened = true;
-            }
+            wxFileName configFile(filename);
+            configFile.SetExt("qproj");
+            OpenConfigFile(_container, configFile.GetFullPath());
+            InitSearchData();
+            _currentGamePath = filename;
+            UpdateLocationsList();
+            _container->Save();
+            _lastSaveTime = wxGetLocalTimeMillis();
+            wasOpened = true;
         }
         free(buf);
     }
@@ -806,22 +809,19 @@ bool Controls::LoadGame(const wxString &filename)
 
 bool Controls::JoinGame(const wxString &filename)
 {
+    SyncWithLocationsList();
+    _locNotebook->ClosePages(CLOSE_ALL);
+
     bool wasOpened = false;
-    wxFile file;
-    if (file.Open(filename, wxFile::read))
+    char *buf = qspReadQuest(filename);
+    if (buf)
     {
-        size_t fileSize = file.Length();
-        char *buf = (char *)malloc(fileSize);
-        if (file.Read(buf, fileSize) == fileSize)
+        wxString dummy;
+        if (qspOpenQuest(buf, GetCurrentTopLevelWindow(), this, dummy, true))
         {
-            wxString dummy;
-            if (qspOpenQuest(buf, fileSize, GetCurrentTopLevelWindow(), this, dummy, true))
-            {
-                InitSearchData();
-                UpdateLocationsList();
-                _locNotebook->LoadOpenPages();
-                wasOpened = true;
-            }
+            InitSearchData();
+            UpdateLocationsList();
+            wasOpened = true;
         }
         free(buf);
     }
@@ -876,6 +876,7 @@ bool Controls::IsAllLocsClosed() const
 
 bool Controls::SearchNextLoc(bool isBackward)
 {
+    _locNotebook->SaveOpenPages();
     if (_search->SkipLocation(isBackward))
         return true;
     ShowMessage(_search->HasFoundAny() ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
@@ -976,31 +977,19 @@ void Controls::ShowFoundString()
     }
 }
 
-bool Controls::ReplaceSearchString(const wxString& replaceString, bool isCaseSensitive, bool isRegExp)
+bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceString, bool isCaseSensitive, bool isWholeString, bool isRegExp)
 {
-    if (_search->GetFoundAt() == SEARCH_NONE) return true;
+    _locNotebook->SaveOpenPages();
+    if (!_search->CheckFoundString(str, isCaseSensitive, isWholeString, isRegExp)) return true;
+
     size_t locIndex = _search->GetLocIndex();
     size_t actIndex = _search->GetActIndex();
     int startPos = _search->GetFoundPos();
     wxString foundString(_search->GetFoundString());
     LocationPage *page = _locNotebook->GetPageByLocName(_container->GetLocationName(locIndex));
-    wxString temp, newSubString;
-
-    if (isRegExp)
-    {
-        wxRegEx regExp(_search->GetSearchString(), isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
-        if (!regExp.IsValid())
-        {
-            ShowMessage(QGEN_MSG_INVALIDREGEXP);
-            return false;
-        }
-
-        wxString newString = foundString;
-        regExp.ReplaceFirst(&newString, replaceString);
-        newSubString = newString;
-    }
-    else
-        newSubString = replaceString;
+    bool isActionShown = page && page->GetSelectedAction() == (long)actIndex;
+    wxString newSubString(_search->GetReplacement(replaceString));
+    wxString temp;
 
     switch (_search->GetFoundAt())
     {
@@ -1019,28 +1008,24 @@ bool Controls::ReplaceSearchString(const wxString& replaceString, bool isCaseSen
     case SEARCH_ACTNAME:
         temp = _container->GetActionName(locIndex, actIndex);
         temp.replace(startPos, foundString.length(), newSubString);
-        if (_container->RenameAction(locIndex, actIndex, temp))
+        if (temp.IsEmpty())
         {
-            if (page) page->RenameAction(actIndex, temp);
-            _locListBox->UpdateLocationActions(_container->GetLocationName(locIndex));
-        }
-        else
-        {
-            ShowMessage(QGEN_MSG_EXISTS);
+            ShowMessage(QGEN_MSG_EMPTYDATA);
             return false;
         }
+        if (!RenameAction(locIndex, actIndex, temp)) return false;
         break;
     case SEARCH_PATHPICT:
         temp = _container->GetActionPicturePath(locIndex, actIndex);
         temp.replace(startPos, foundString.length(), newSubString);
         _container->SetActionPicturePath(locIndex, actIndex, temp);
-        if (page) page->ReplacePicturePathString(startPos, startPos + foundString.length(), newSubString);
+        if (isActionShown) page->ReplacePicturePathString(startPos, startPos + foundString.length(), newSubString);
         break;
     case SEARCH_ACTCODE:
         temp = _container->GetActionCode(locIndex, actIndex);
         temp.replace(startPos, foundString.length(), newSubString);
         _container->SetActionCode(locIndex, actIndex, temp);
-        if (page) page->ReplaceActionCodeString(startPos, startPos + foundString.length(), newSubString);
+        if (isActionShown) page->ReplaceActionCodeString(startPos, startPos + foundString.length(), newSubString);
         break;
     }
     _search->SetReplaced(newSubString.length());
@@ -1368,8 +1353,12 @@ bool Controls::ExportTxt2Gam(const wxString &filename)
 
 bool Controls::ImportTxt2Gam(const wxString &filename)
 {
-    if (qspImportTxt2Gam(filename.wx_str(), this))
+    // We import text to a temporary file & replace the game file if everything goes well
+    wxString tempFile(wxFileName::CreateTempFileName(_currentGamePath));
+
+    if (qspImportTxt2Gam(filename, tempFile, this) && ReplaceGameFile(tempFile, _currentGamePath))
         return LoadGame(_currentGamePath);
+    wxRemoveFile(tempFile);
     return false;
 }
 

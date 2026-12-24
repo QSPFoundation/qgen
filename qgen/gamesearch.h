@@ -37,16 +37,19 @@
     {
         int Position;
         wxString FoundString;
+        int SearchPos;
 
         SearchResult()
         {
             Position = -1;
+            SearchPos = 0;
         }
 
-        SearchResult(int position, const wxString& foundString)
+        SearchResult(int position, const wxString& foundString, int searchPos)
         {
             Position = position;
             FoundString = foundString;
+            SearchPos = searchPos;
         }
     };
 
@@ -59,32 +62,44 @@
         bool _isWholeString;
         bool _isRegExp;
         wxRegEx _regExp;
+        wxRegEx _nextRegExp;
         wxString _textToFind;
         bool _isBackward;
         size_t _locIndex;
         size_t _fieldIndex;
         int _foundPos; // position of the found text
+        int _searchPos;
         int _forwardPos;
         wxString _foundString;
+        wxString _fieldText;
         SearchPlace _foundAt;
-        size_t _locsChecked;
         bool _foundAny; // true if we found anything during the search session
+        size_t _cycleLocIndex;
         size_t _cycleFieldIndex;
-        int _cycleEndPos;
+        int _cycleRestLength;
+        bool _isLastVisit;
+        bool _isEnded;
 
         static SearchPlace GetFieldPlace(size_t fieldIndex);
         static size_t GetFieldActIndex(size_t fieldIndex);
+        static int GetEndPos(const wxString &text);
+        static size_t GetNextPos(const wxString &text, size_t pos);
+        static size_t GetPrevPos(const wxString &text, size_t pos);
+        static int GetForwardPos(const wxString &text, const SearchResult &res);
+        static int GetMovedPos(const wxString &oldText, const wxString &newText, int pos);
+        static wxString GetNextRegExp(const wxString &expr);
         size_t GetFieldsCount() const;
         wxString GetFieldText() const;
-        bool IsLastVisit() const;
-        bool IsEnded() const;
         void StartCycle();
         void SetDirection(bool isBackward);
         void EnterField(size_t fieldIndex);
+        void UpdatePositions();
         bool EnterNextLocation();
         bool MoveToNextField();
         bool FindInField();
         bool IsWholeWord(const wxString &text, size_t start, size_t length) const;
+        const wxRegEx &GetRegExp(size_t startInd) const;
+        SearchResult MatchRegExp(const wxString &text, size_t startInd) const;
         SearchResult FindFrom(const wxString &text, const wxString &source, size_t startInd) const;
         SearchResult FindFirst(const wxString &text, int fromPos) const;
         SearchResult FindLast(const wxString &text, int beforePos) const;
@@ -95,9 +110,10 @@
         SearchStatus Find(const wxString &str, bool toFindAgain, bool isCaseSensitive,
             bool isWholeString, bool isRegExp, bool isBackward, size_t startLocIndex);
         bool SkipLocation(bool isBackward);
+        bool CheckFoundString(const wxString &str, bool isCaseSensitive, bool isWholeString, bool isRegExp);
+        wxString GetReplacement(const wxString &replaceString) const;
         void SetReplaced(size_t length);
 
-        const wxString &GetSearchString() const { return _searchString; }
         SearchPlace GetFoundAt() const { return _foundAt; }
         size_t GetLocIndex() const { return _locIndex; }
         size_t GetActIndex() const { return GetFieldActIndex(_fieldIndex); }

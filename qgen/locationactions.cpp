@@ -123,7 +123,8 @@ bool LocationActions::IsActionsListEmpty()
 void LocationActions::SelectActionInList(size_t actIndex)
 {
     _actPanel->GetActionsListBox()->SetFocus();
-    _actPanel->GetActionsListBox()->Select(actIndex);
+    if (GetSelectedAction() != (long)actIndex)
+        _actPanel->GetActionsListBox()->Select(actIndex);
 }
 
 void LocationActions::SelectPicturePathString(long startPos, long lastPos)
