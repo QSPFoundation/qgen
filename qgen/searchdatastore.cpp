@@ -64,26 +64,29 @@ void SearchDataStore::ClearStore()
     _replaceStrings.Clear();
 }
 
-void SearchDataStore::AddSearchString(const wxString &text)
+bool SearchDataStore::AddSearchString(const wxString &text)
 {
-    if (_searchStrings.Index(text) == wxNOT_FOUND)
-    {
-        size_t count = _searchStrings.GetCount();
-        if (count >= 15) _searchStrings.RemoveAt(count - 1);
-    }
-    else
-        _searchStrings.Remove(text);
-    _searchStrings.Insert(text, 0);
+    return AddString(_searchStrings, text);
 }
 
-void SearchDataStore::AddReplaceString(const wxString &text)
+bool SearchDataStore::AddReplaceString(const wxString &text)
 {
-    if (_replaceStrings.Index(text) == wxNOT_FOUND)
+    return AddString(_replaceStrings, text);
+}
+
+bool SearchDataStore::AddString(wxArrayString &strings, const wxString &text)
+{
+    if (text.IsEmpty()) return false;
+
+    int index = strings.Index(text);
+    if (index == 0) return false;
+    if (index == wxNOT_FOUND)
     {
-        size_t count = _replaceStrings.GetCount();
-        if (count >= 15) _replaceStrings.RemoveAt(count - 1);
+        size_t count = strings.GetCount();
+        if (count >= SEARCH_MAX_STRINGS) strings.RemoveAt(count - 1);
     }
     else
-        _replaceStrings.Remove(text);
-    _replaceStrings.Insert(text, 0);
+        strings.RemoveAt(index);
+    strings.Insert(text, 0);
+    return true;
 }

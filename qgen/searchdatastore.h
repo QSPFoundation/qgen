@@ -25,19 +25,23 @@
     #include <wx/wx.h>
     #include <wx/fileconf.h>
 
+    #define SEARCH_MAX_STRINGS 15
+
     class SearchDataStore
     {
     private:
         wxArrayString _searchStrings;
         wxArrayString _replaceStrings;
 
+        static bool AddString(wxArrayString &strings, const wxString &text);
+
     public:
         SearchDataStore();
 
         const wxArrayString &GetSearchStrings() const { return _searchStrings; }
         const wxArrayString &GetReplaceStrings() const { return _replaceStrings; }
-        void AddSearchString(const wxString &text);
-        void AddReplaceString(const wxString &text);
+        bool AddSearchString(const wxString &text);
+        bool AddReplaceString(const wxString &text);
         void ClearStore();
         void SaveSearchData(wxConfigBase &fileConfig);
         void LoadSearchData(wxConfigBase &fileConfig);

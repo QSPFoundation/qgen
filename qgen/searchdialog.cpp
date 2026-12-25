@@ -121,6 +121,7 @@ void SearchDialog::OnFindRepl(wxCommandEvent &WXUNUSED(event))
 {
     wxString searchString = _textFind->GetValue();
     wxString replaceWithString = _textRepl->GetValue();
+    AddSearchText(searchString);
     AddReplaceText(replaceWithString);
 
     if (_controls->ReplaceSearchString(searchString, replaceWithString,
@@ -189,36 +190,20 @@ void SearchDialog::OnSkipLoc(wxCommandEvent &WXUNUSED(event))
 
 void SearchDialog::AddSearchText(const wxString &text)
 {
-    _searchDataStore->AddSearchString(text);
-
-    int itemIndex = _textFind->FindString(text, true);
-    if (itemIndex == 0) return;
-    if (itemIndex == wxNOT_FOUND)
+    if (_searchDataStore->AddSearchString(text))
     {
-        int count = _textFind->GetCount();
-        if (count >= 15) _textFind->Delete(count - 1);
+        _textFind->Set(_searchDataStore->GetSearchStrings());
+        _textFind->SetValue(text);
     }
-    else
-        _textFind->Delete(itemIndex);
-    _textFind->Insert(text, 0);
-    _textFind->SetValue(text);
 }
 
 void SearchDialog::AddReplaceText(const wxString &text)
 {
-    _searchDataStore->AddReplaceString(text);
-
-    int itemIndex = _textRepl->FindString(text, true);
-    if (itemIndex == 0) return;
-    if (itemIndex == wxNOT_FOUND)
+    if (_searchDataStore->AddReplaceString(text))
     {
-        int count = _textRepl->GetCount();
-        if (count >= 15) _textRepl->Delete(count - 1);
+        _textRepl->Set(_searchDataStore->GetReplaceStrings());
+        _textRepl->SetValue(text);
     }
-    else
-        _textRepl->Delete(itemIndex);
-    _textRepl->Insert(text, 0);
-    _textRepl->SetValue(text);
 }
 
 bool SearchDialog::Show(bool show)
