@@ -944,6 +944,7 @@ void Controls::ShowFoundString()
     long endPos = startPos + _search->GetFoundString().length();
     bool isListed = _locListBox->SelectLocation(locName);
     LocationPage *page = ShowLocation(locName);
+    if (page) page->DeselectText();
     switch (_search->GetFoundAt())
     {
     case SEARCH_LOCNAME:
@@ -1401,7 +1402,9 @@ void Controls::SetStatusText(const wxString &text)
 
 void Controls::SelectLocation(size_t locIndex)
 {
-    _locListBox->SelectLocation(_container->GetLocationName(locIndex));
+    wxString locName(_container->GetLocationName(locIndex));
+    if (_locListBox->GetStringSelection() != locName)
+        _locListBox->SelectLocation(locName);
 }
 
 bool Controls::AddFolder()

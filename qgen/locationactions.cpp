@@ -137,6 +137,11 @@ void LocationActions::SelectActionCodeString(long startPos, long lastPos)
     _actCode->SelectCodeString(startPos, lastPos);
 }
 
+void LocationActions::DeselectText()
+{
+    _actCode->DeselectText();
+}
+
 void LocationActions::ReplacePicturePathString(long start, long end, const wxString& str)
 {
     _actCode->ReplacePicturePathString(start, end, str);

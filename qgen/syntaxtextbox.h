@@ -80,6 +80,7 @@
         void Update(bool isFromObservable = false);
         void SetValue(const wxString &str);
         void SetSelection(long from, long to);
+        void SelectNone();
         void Replace(long from, long to, const wxString &str);
         long GetInsertionPoint() const;
         wxString GetStringSelection() const;

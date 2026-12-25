@@ -380,6 +380,11 @@ void SyntaxTextBox::SetSelection(long from, long to)
     wxStyledTextCtrl::SetSelection(start, end);
 }
 
+void SyntaxTextBox::SelectNone()
+{
+    SetEmptySelection(GetCurrentPos());
+}
+
 void SyntaxTextBox::Replace(long from, long to, const wxString &str)
 {
     SetSelection(from, to);

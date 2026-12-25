@@ -129,6 +129,12 @@ void ActionCode::SelectCodeString(long startPos, long lastPos)
     _actCodeTxt->SetSelection(startPos, lastPos);
 }
 
+void ActionCode::DeselectText()
+{
+    _picPathTxt->SelectNone();
+    _actCodeTxt->SelectNone();
+}
+
 void ActionCode::ReplacePicturePathString(long start, long end, const wxString& str)
 {
     _picPathTxt->Replace(start, end, str);

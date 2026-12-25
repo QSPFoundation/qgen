@@ -96,8 +96,8 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
 
 void SearchDialog::OnFindNext(wxCommandEvent &WXUNUSED(event))
 {
-    FindNext(_chkBackward->GetValue());
-    _textFind->SetFocus();
+    if (!FindNext(_chkBackward->GetValue()))
+        _textFind->SetFocus();
     _btnNextSearch->SetDefault();
 }
 
@@ -106,18 +106,19 @@ void SearchDialog::OnFindAgain(wxCommandEvent &WXUNUSED(event))
     wxString searchString = _textFind->GetValue();
     AddSearchText(searchString);
 
-    _controls->SearchString(searchString, true,
+    if (!_controls->SearchString(searchString, true,
         _chkMatchCase->GetValue(),
         _chkWholeWord->GetValue(),
         _chkRegEx->GetValue(),
-        _chkBackward->GetValue());
-    _textFind->SetFocus();
+        _chkBackward->GetValue()))
+    {
+        _textFind->SetFocus();
+    }
     _btnNextSearch->SetDefault();
 }
 
 void SearchDialog::OnFindRepl(wxCommandEvent &WXUNUSED(event))
 {
-    wxCommandEvent dummy;
     wxString searchString = _textFind->GetValue();
     wxString replaceWithString = _textRepl->GetValue();
     AddReplaceText(replaceWithString);
@@ -127,9 +128,11 @@ void SearchDialog::OnFindRepl(wxCommandEvent &WXUNUSED(event))
         _chkWholeWord->GetValue(),
         _chkRegEx->GetValue()))
     {
-        OnFindNext(dummy);
+        if (!FindNext(_chkBackward->GetValue()))
+            _textRepl->SetFocus();
     }
-    _textRepl->SetFocus();
+    else
+        _textRepl->SetFocus();
     _btnNextSearch->SetDefault();
 }
 
@@ -176,13 +179,11 @@ void SearchDialog::OnSkipLoc(wxCommandEvent &WXUNUSED(event))
 
     if (_controls->SearchNextLoc(_chkBackward->GetValue()))
     {
-        _controls->SearchString(searchString, false,
-            _chkMatchCase->GetValue(),
-            _chkWholeWord->GetValue(),
-            _chkRegEx->GetValue(),
-            _chkBackward->GetValue());
+        if (!FindNext(_chkBackward->GetValue()))
+            _textFind->SetFocus();
     }
-    _textFind->SetFocus();
+    else
+        _textFind->SetFocus();
     _btnNextSearch->SetDefault();
 }
 
@@ -242,12 +243,17 @@ void SearchDialog::SetTextToSearch(const wxString &text)
     _textFind->SetValue(text);
 }
 
-void SearchDialog::FindNext(bool isBackward)
+void SearchDialog::SetFocusOnTextToSearch()
+{
+    _textFind->SetFocus();
+}
+
+bool SearchDialog::FindNext(bool isBackward)
 {
     wxString searchString = _textFind->GetValue();
     AddSearchText(searchString);
 
-    _controls->SearchString(searchString, false,
+    return _controls->SearchString(searchString, false,
         _chkMatchCase->GetValue(),
         _chkWholeWord->GetValue(),
         _chkRegEx->GetValue(),

@@ -541,7 +541,7 @@ void MainFrame::CreateLocListBox()
     _locListBox = new LocationsListBox(_locListPanel, this, wxID_ANY, _controls);
     wxSizer *sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(_locFilter, 0, wxGROW);
-    sizer->Add(_locListBox, 1, wxGROW);
+    sizer->Add(_locListBox, 1, wxTOP|wxGROW, 2);
     _locListPanel->SetSizer(sizer);
 }
 
@@ -673,7 +673,7 @@ void MainFrame::OnFindDialog(wxCommandEvent &WXUNUSED(event))
         _findDlg->SetTextToSearch(word);
 
     if (_findDlg->IsShown())
-        _findDlg->SetFocus();
+        _findDlg->SetFocusOnTextToSearch();
     else
         _findDlg->Show();
 }

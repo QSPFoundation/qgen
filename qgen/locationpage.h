@@ -79,6 +79,7 @@
         void SetFocusOnActionCode();
         void SelectPicturePathString(long startPos, long lastPos);
         void SelectActionCodeString(long startPos, long lastPos);
+        void DeselectText();
 
         void ReplaceLocDescString(long start, long end, const wxString& str);
         void ReplaceLocCodeString(long start, long end, const wxString& str);

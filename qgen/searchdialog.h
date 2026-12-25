@@ -64,7 +64,8 @@
         bool Show(bool show = true);
         wxString GetTextToSearch() const;
         void SetTextToSearch(const wxString &text);
-        void FindNext(bool isBackward);
+        void SetFocusOnTextToSearch();
+        bool FindNext(bool isBackward);
     };
 
 #endif

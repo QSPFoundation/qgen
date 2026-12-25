@@ -60,6 +60,7 @@
         void SelectActionInList(size_t actIndex);
         void SelectPicturePathString(long startPos, long lastPos);
         void SelectActionCodeString(long startPos, long lastPos);
+        void DeselectText();
         void ReplacePicturePathString(long start, long end, const wxString& str);
         void ReplaceActionCodeString(long start, long end, const wxString& str);
         void SetFocusOnActionCode();

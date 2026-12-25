@@ -175,6 +175,7 @@ bool LocationPage::IsActionsEmpty()
 
 void LocationPage::SelectLocDescString(long startPos, long lastPos)
 {
+    if (!IsDescShown()) LocDescVisible(true);
     _locDesc->SetFocus();
     _locDesc->SelectString(startPos, lastPos);
 }
@@ -187,6 +188,7 @@ void LocationPage::SelectLocCodeString(long startPos, long lastPos)
 
 void LocationPage::SelectAction(size_t actIndex)
 {
+    if (!IsActsShown()) LocActsVisible(true);
     _locActs->SelectActionInList(actIndex);
 }
 
@@ -198,6 +200,13 @@ void LocationPage::SelectPicturePathString(long startPos, long lastPos)
 void LocationPage::SelectActionCodeString(long startPos, long lastPos)
 {
     _locActs->SelectActionCodeString(startPos, lastPos);
+}
+
+void LocationPage::DeselectText()
+{
+    _locDesc->DeselectText();
+    _locCode->DeselectText();
+    _locActs->DeselectText();
 }
 
 void LocationPage::ReplaceLocDescString(long start, long end, const wxString& str)

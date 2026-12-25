@@ -46,6 +46,7 @@
         void LoadDesc();
         void Clear();
         void SelectString(long startPos, long lastPos);
+        void DeselectText();
         void ReplaceString(long start, long end, const wxString &str);
     };
 
