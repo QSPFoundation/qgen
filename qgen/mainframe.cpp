@@ -487,8 +487,8 @@ void MainFrame::OnAbout(wxCommandEvent &WXUNUSED(event))
     wxAboutDialogInfo info;
     info.SetIcon(wxBitmapBundle::FromSVG(SVG_QGEN, wxSize(48, 48)).GetIconFor(this));
     info.SetName(QGEN_TITLE);
-    info.SetCopyright(wxT("QSP Foundation, 2001-2025"));
-    info.SetDescription(wxString::Format(_("Version: %s\nCompiled: %s\n\nUsed: %s"),
+    info.SetCopyright(wxT("QSP Foundation, 2001-2026"));
+    info.SetDescription(wxString::Format(_("Version: %s\nBuilt: %s\n\nUsed: %s"),
         QGEN_VER, wxT(__DATE__) wxT(", ") wxT(__TIME__), wxGetLibraryVersionInfo().ToString()));
     info.SetWebSite(wxT("https://qsp.org"));
     info.AddDeveloper(wxT("BaxZzZz [baxzzzz@gmail.com]"));
@@ -628,13 +628,11 @@ void MainFrame::TogglePaneVisibility(const wxString &paneName)
 void MainFrame::OnToggleToolbar(wxCommandEvent &WXUNUSED(event))
 {
     TogglePaneVisibility(wxT("Toolbar"));
-    _manager.Update();
 }
 
 void MainFrame::OnToggleLocations(wxCommandEvent &WXUNUSED(event))
 {
     TogglePaneVisibility(wxT("LocationList"));
-    _manager.Update();
 }
 
 void MainFrame::OnToggleStatusbar(wxCommandEvent &WXUNUSED(event))
@@ -647,6 +645,12 @@ void MainFrame::OnToggleStatusbar(wxCommandEvent &WXUNUSED(event))
     }
     else
         CreateStatusBar();
+}
+
+bool MainFrame::TryBefore(wxEvent &event)
+{
+    if (event.GetEventType() == wxEVT_MENU && wxWindow::GetCapture()) return true;
+    return wxFrame::TryBefore(event);
 }
 
 void MainFrame::OnFindDialog(wxCommandEvent &WXUNUSED(event))

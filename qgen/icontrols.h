@@ -86,6 +86,7 @@ class LocationPage;
 
         virtual void UpdateLocationsList() = 0;
         virtual void SetLocationsFilter(const wxString &filter) = 0;
+        virtual void ApplyLocationsFilter() = 0;
         virtual bool IsCommandEnabled(int id) = 0;
         virtual void ShowOpenedLocationsIcons() = 0;
         virtual void UpdateLocationIcon(size_t locIndex, bool isOpened) = 0;

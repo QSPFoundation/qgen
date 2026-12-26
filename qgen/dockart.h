@@ -33,6 +33,7 @@
 
         virtual wxAuiDockArt *Clone();
         virtual void UpdateColoursFromSystem();
+        virtual void DrawBorder(wxDC &dc, wxWindow *window, const wxRect &rect, wxAuiPaneInfo &pane);
     private:
         Settings *_settings;
     };

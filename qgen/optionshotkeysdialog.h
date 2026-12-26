@@ -35,8 +35,7 @@
 
     enum
     {
-        ID_HOTKEY_TEXT = 10800,
-        ID_HOTKEY_HELP
+        ID_HOTKEY_HELP = 10800
     };
 
     class OptionsHotkeysDialog : public wxDialog

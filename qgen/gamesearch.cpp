@@ -248,7 +248,7 @@ bool GameSearch::FindInField()
     return true;
 }
 
-bool GameSearch::IsWholeWord(const wxString &text, size_t start, size_t length) const
+bool GameSearch::IsWholeWord(const wxString &text, size_t start, size_t length)
 {
     size_t end = start + length;
     return (start == 0 || QSP_STRCHR(QSP_DELIMS, text[start - 1])) &&

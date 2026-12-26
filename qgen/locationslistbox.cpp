@@ -36,6 +36,7 @@ IMPLEMENT_CLASS(LocationsListBox, wxTreeCtrl)
 
 BEGIN_EVENT_TABLE(LocationsListBox, wxTreeCtrl)
     EVT_KEY_DOWN(LocationsListBox::OnKeyDown)
+    EVT_LEFT_DOWN(LocationsListBox::OnLeftDown)
     EVT_RIGHT_DOWN(LocationsListBox::OnRightClick)
     EVT_LEFT_DCLICK(LocationsListBox::OnDoubleClick)
     EVT_TREE_END_LABEL_EDIT(wxID_ANY, LocationsListBox::OnEndLabelEdit)
@@ -96,8 +97,17 @@ bool LocationsListBox::IsItemOk(wxTreeItemId id, int flags)
          (flags & wxTREE_HITTEST_ONITEMRIGHT));
 }
 
+void LocationsListBox::OnLeftDown(wxMouseEvent &event)
+{
+    _controls->ApplyLocationsFilter();
+    event.Skip();
+}
+
 void LocationsListBox::OnRightClick(wxMouseEvent &event)
 {
+    if (HasCapture()) return;
+    _controls->ApplyLocationsFilter();
+
     wxMenu menu;
     int flags;
     wxTreeItemId id(HitTest(event.GetPosition(), flags));
@@ -130,6 +140,7 @@ void LocationsListBox::OnRightClick(wxMouseEvent &event)
 
 void LocationsListBox::OnDoubleClick(wxMouseEvent &event)
 {
+    _controls->ApplyLocationsFilter();
     int flags;
     wxTreeItemId id(HitTest(event.GetPosition(), flags));
     if (IsItemOk(id, flags))
@@ -215,7 +226,7 @@ bool LocationsListBox::SelectLocation(const wxString &name)
     if (itemId.IsOk())
         SelectItem(itemId);
     else
-        UnselectAll();
+        Unselect();
     return itemId.IsOk();
 }
 
@@ -253,24 +264,10 @@ wxString LocationsListBox::GetStringSelection()
 wxString LocationsListBox::GetSelectedFolder()
 {
     wxTreeItemId id(GetSelection());
-    if (id.IsOk())
+    while (id.IsOk())
     {
-        if (GetItemParent(id) == GetRootItem())
-        {
-            if (IsFolderItem(id))
-                return GetItemText(id);
-        }
-        else
-        {
-            wxTreeItemId parent(GetItemParent(id));
-            if (parent.IsOk())
-            {
-                if (IsFolderItem(parent))
-                    return GetItemText(parent);
-                else
-                    return GetItemText(GetItemParent(parent));
-            }
-        }
+        if (IsFolderItem(id)) return GetItemText(id);
+        id = GetItemParent(id);
     }
     return wxEmptyString;
 }
@@ -438,6 +435,7 @@ void LocationsListBox::OnEndLabelEdit(wxTreeEvent &event)
 void LocationsListBox::OnBeginDrag(wxTreeEvent &event)
 {
     if (IsFiltered()) return;
+    if (!wxGetMouseState().LeftIsDown()) return;
     wxTreeItemId draggedItemId(event.GetItem());
     if (draggedItemId != GetRootItem() && draggedItemId.IsOk())
     {
@@ -475,6 +473,7 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
                 }
             }
         }
+        _controls->SyncWithLocationsList();
         return;
     }
     long destItemPos;
@@ -531,6 +530,7 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
         }
         break;
     }
+    _controls->SyncWithLocationsList();
 }
 
 void LocationsListBox::SetLocStatus(const wxString &name, bool isOpened)
@@ -666,16 +666,6 @@ void LocationsListBox::UpdateDataContainer(const wxTreeItemId &parent, long fold
             }
         }
         idCur = GetNextChild(parent, cookie);
-    }
-}
-
-void LocationsListBox::DeleteFolder( const wxString &name)
-{
-    wxTreeItemId id(GetFolderByName(name));
-    if (id.IsOk())
-    {
-        wxTreeCtrl::Delete(id);
-        _needForUpdate = true;
     }
 }
 

@@ -58,12 +58,6 @@ void SearchDataStore::LoadSearchData(wxConfigBase &fileConfig)
     }
 }
 
-void SearchDataStore::ClearStore()
-{
-    _searchStrings.Clear();
-    _replaceStrings.Clear();
-}
-
 bool SearchDataStore::AddSearchString(const wxString &text)
 {
     return AddString(_searchStrings, text);

@@ -40,7 +40,6 @@
     private:
         IControls * _controls;
         DataContainer * _container;
-        int                selectedPage;
 
         void OnClosePage(wxAuiNotebookEvent &event);
         void OnPageChanged(wxAuiNotebookEvent &event);

@@ -135,6 +135,8 @@ wxString ActionsListBox::OnGetItem(size_t n) const
 
 void ActionsListBox::OnRightClick(wxMouseEvent& event)
 {
+    if (HasCapture()) return;
+
     wxMenu menu;
     long ind = VirtualHitTest(event.GetY());
     SetFocus();

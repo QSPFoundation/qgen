@@ -89,7 +89,6 @@
         ID_LOC_JUMPLOC,
         ID_LOC_EXPAND,
         ID_LOC_COLLAPSE,
-        ID_LOC_SELECT,
         ID_LOC_DESCVISIBLE,
         ID_LOC_ACTVISIBLE,
         ID_ACTION_ADD,
@@ -161,7 +160,6 @@
         void OnClearLocation(wxCommandEvent &event);
         void OnCopyLocation(wxCommandEvent &event);
         void OnPasteLocation(wxCommandEvent &event);
-        void OnPasteNewLocation(wxCommandEvent &event);
         void OnSortLocations(wxCommandEvent &event);
         void OnJumpLocation(wxCommandEvent &event);
         void OnExpandLocation(wxCommandEvent &event);
@@ -173,7 +171,6 @@
         void OnFindNext(wxCommandEvent &event);
         void OnQuestInformation(wxCommandEvent &event);
         void OnOptionsDialog(wxCommandEvent &event);
-        void OnOpenMenu(wxMenuEvent &event);
         void OnCreateAction(wxCommandEvent &event);
         void OnDeleteAction(wxCommandEvent &event);
         void OnDeleteAllActions(wxCommandEvent &event);
@@ -210,6 +207,7 @@
         void OpenGame(const wxString &path);
         bool SelectTxt2Gam();
         void TogglePaneVisibility(const wxString &paneName);
+        virtual bool TryBefore(wxEvent &event);
 
     public:
         MainFrame(IControls *controls);

@@ -39,7 +39,6 @@
         IControls * _controls;
         wxTimer _timer;
 
-        void ApplyFilter();
         void OnText(wxCommandEvent &event);
         void OnSearch(wxCommandEvent &event);
         void OnCancel(wxCommandEvent &event);
@@ -50,6 +49,7 @@
         ~LocationsFilter();
 
         void Update(bool isFromObservable = false);
+        void ApplyFilter();
         void Reset();
     };
 

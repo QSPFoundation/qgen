@@ -33,7 +33,7 @@ LocationCode::LocationCode(wxWindow *owner, ILocationPage *locPage, IControls *c
     _stTextExec = new wxStaticText(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE);
 
     wxSizer *sizer = new wxBoxSizer(wxVERTICAL);
-    sizer->Add(_stTextExec, 0, wxGROW);
+    sizer->Add(_stTextExec, 0, wxTOP|wxBOTTOM|wxGROW, 2);
     sizer->Add(_text, 1, wxGROW);
 
     SetSizerAndFit(sizer);

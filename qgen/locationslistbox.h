@@ -70,6 +70,7 @@
         wxString _filter;
         wxArrayString _expandedFolders;
 
+        void OnLeftDown(wxMouseEvent &event);
         void OnRightClick(wxMouseEvent &event);
         void OnKeyDown(wxKeyEvent &event);
         void OnDoubleClick(wxMouseEvent &event);
@@ -124,7 +125,6 @@
         void SetLocStatus(const wxString &name, bool isOpened);
 
         wxTreeItemId AddFolder(const wxString &name);
-        void DeleteFolder(const wxString &name);
 
         bool UpdateDataContainer();
     };

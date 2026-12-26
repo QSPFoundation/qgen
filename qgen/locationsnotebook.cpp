@@ -147,8 +147,9 @@ void LocationsNotebook::OnRightUpClick(wxAuiNotebookEvent &event)
         event.Skip();
         return;
     }
-    selectedPage = event.GetSelection();
+    int selectedPage = event.GetSelection();
     if (selectedPage < 0) return;
+    if (wxWindow::GetCapture()) return;
     wxMenu menu;
     menu.Append(ID_TAB_CLOSESELECTED, _("Close selected tab"));
     menu.Append(ID_TAB_CLOSEEXCEPTSELECTED, _("Close all except selected"));

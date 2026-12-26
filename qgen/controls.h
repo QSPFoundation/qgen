@@ -99,6 +99,7 @@
         void ClearSelectedLocation();
         void UpdateLocationsList();
         void SetLocationsFilter(const wxString &filter);
+        void ApplyLocationsFilter();
         void ResetLocationsFilter();
         void UpdateOpenedLocationsIndexes();
         void UpdateLocationIcon(size_t locIndex, bool isOpened);
@@ -136,7 +137,6 @@
         bool CanRedoText() const;
         bool CanCopyText();
         bool CanPasteText();
-        bool CanCutText();
         bool CanSelectText();
         void UndoText();
         void RedoText();
@@ -177,7 +177,6 @@
         LocationPage *ShowLocation(const wxString& locName);
         void MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo);
 
-        void SetLastSaveTime(wxLongLong lastSaveTime) { _lastSaveTime = lastSaveTime; }
         wxLongLong GetLastSaveTime() const { return _lastSaveTime; }
         bool ExecuteHotkey(int keyCode, int modifiers);
         void SetStatusText(const wxString &text);

@@ -76,7 +76,6 @@
     public:
         HotkeysStore();
         size_t AddHotkeyData(const HotkeyData &hotkeyData);
-        bool DeleteHotkeyData(const HotkeyData &hotkey);
         void ClearHotkeysData();
         size_t GetHotkeysCount() const;
         HotkeyData &GetHotkeyData(size_t index) const;

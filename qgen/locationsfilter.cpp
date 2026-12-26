@@ -87,6 +87,7 @@ void LocationsFilter::OnCancel(wxCommandEvent &WXUNUSED(event))
 
 void LocationsFilter::OnKeyDown(wxKeyEvent &event)
 {
+    if (wxGetMouseState().LeftIsDown()) return;
     if (event.GetKeyCode() == WXK_ESCAPE && !GetValue().IsEmpty())
     {
         Reset();

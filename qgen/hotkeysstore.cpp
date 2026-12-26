@@ -40,14 +40,6 @@ size_t HotkeysStore::AddHotkeyData(const HotkeyData &hotKeyData)
     return (size_t)index;
 }
 
-bool HotkeysStore::DeleteHotkeyData(const HotkeyData &hotKey)
-{
-    int index = FindHotkeyDataIndex(hotKey);
-    if (index < 0) return false;
-    _hotkeysData.RemoveAt(index);
-    return true;
-}
-
 void HotkeysStore::ClearHotkeysData()
 {
     _hotkeysData.Clear();

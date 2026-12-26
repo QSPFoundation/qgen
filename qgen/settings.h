@@ -123,7 +123,6 @@
         void PostInitLocaleSettings();
         void AddObserver(IObserver *obj);
         void RemoveObserver(IObserver *obj);
-        void RemoveAllObservers();
         void NotifyAll();
 
         void SetFirstLocName(const wxString &name) { _firstLocName = name; }
@@ -172,13 +171,13 @@
         int GetAutoSaveInterval() const { return _autoSaveInterval; }
         void SetHeightsPercent(int percent) { _heightsPercent = percent; }
         int GetHeightsPercent() const { return _heightsPercent; }
-        double GetHeightsCoeff() const { return (double) _heightsPercent / 100; }
+        double GetHeightsCoeff() const { return (double)_heightsPercent / 100; }
         void SetWidthsPercent1(int percent) { _widthsPercent1 = percent; }
         int GetWidthsPercent1() const { return _widthsPercent1; }
-        double GetWidthsCoeff1() const { return (double) _widthsPercent1 / 100; }
+        double GetWidthsCoeff1() const { return (double)_widthsPercent1 / 100; }
         void SetWidthsPercent2(int percent) { _widthsPercent2 = percent; }
         int GetWidthsPercent2() const { return _widthsPercent2; }
-        double GetWidthsCoeff2() const { return (double) _widthsPercent2 / 100; }
+        double GetWidthsCoeff2() const { return (double)_widthsPercent2 / 100; }
         void SetTabSize(int sz) { _tabSize = sz; }
         int GetTabSize() const { return _tabSize; }
         wxFont GetFont(SyntaxType type) const { return _font[type]; }

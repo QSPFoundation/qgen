@@ -376,9 +376,6 @@ msgstr "Найти следующее вхождение текста"
 msgid "Find the previous occurrence of the text"
 msgstr "Найти предыдущее вхождение текста"
 
-msgid "Folder"
-msgstr "Папка"
-
 msgid "Folder name can't contain more than %i characters!"
 msgstr "Название папки не может содержать более %i символов."
 
@@ -944,6 +941,9 @@ msgstr "Неизвестная ошибка!"
 
 msgid "Unpin"
 msgstr "Открепить"
+
+msgid "Version: %s\nBuilt: %s\n\nUsed: %s"
+msgstr "Версия: %s\nДата сборки: %s\n\nИспользуется: %s"
 
 msgid "Wrap lines by words"
 msgstr "Перенос строк по словам в коде локаций и действий"

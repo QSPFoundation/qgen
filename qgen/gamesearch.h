@@ -45,7 +45,7 @@
             SearchPos = 0;
         }
 
-        SearchResult(int position, const wxString& foundString, int searchPos)
+        SearchResult(int position, const wxString &foundString, int searchPos)
         {
             Position = position;
             FoundString = foundString;
@@ -88,6 +88,7 @@
         static int GetForwardPos(const wxString &text, const SearchResult &res);
         static int GetMovedPos(const wxString &oldText, const wxString &newText, int pos);
         static wxString GetNextRegExp(const wxString &expr);
+        static bool IsWholeWord(const wxString &text, size_t start, size_t length);
         size_t GetFieldsCount() const;
         wxString GetFieldText() const;
         void StartCycle();
@@ -97,7 +98,6 @@
         bool EnterNextLocation();
         bool MoveToNextField();
         bool FindInField();
-        bool IsWholeWord(const wxString &text, size_t start, size_t length) const;
         const wxRegEx &GetRegExp(size_t startInd) const;
         SearchResult MatchRegExp(const wxString &text, size_t startInd) const;
         SearchResult FindFrom(const wxString &text, const wxString &source, size_t startInd) const;

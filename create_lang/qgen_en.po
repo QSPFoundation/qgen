@@ -376,9 +376,6 @@ msgstr "Find the next occurrence of the text"
 msgid "Find the previous occurrence of the text"
 msgstr "Find the previous occurrence of the text"
 
-msgid "Folder"
-msgstr "Folder"
-
 msgid "Folder name can't contain more than %i characters!"
 msgstr "Folder name can't contain more than %i characters!"
 
@@ -944,6 +941,9 @@ msgstr "Unknown error!"
 
 msgid "Unpin"
 msgstr "Unpin"
+
+msgid "Version: %s\nBuilt: %s\n\nUsed: %s"
+msgstr "Version: %s\nBuilt: %s\n\nUsed: %s"
 
 msgid "Wrap lines by words"
 msgstr "Wrap lines by words"

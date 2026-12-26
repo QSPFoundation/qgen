@@ -71,12 +71,12 @@ int Controls::AddLocationByName(const wxString &name)
     ResetLocationsFilter();
     wxString locName(_locListBox->GetStringSelection());
     wxString folder(_locListBox->GetSelectedFolder());
-    int locInd = _container->AddLocation(name);
-    if (locInd >= 0)
+    if (_container->AddLocation(name) >= 0)
     {
         _locListBox->Insert(name, locName, folder);
+        SyncWithLocationsList();
         if (_settings->GetOpenNewLoc()) ShowLocation(name);
-        return locInd;
+        return _container->FindLocationIndex(name);
     }
     else
         ShowMessage(QGEN_MSG_EXISTS);
@@ -393,7 +393,7 @@ bool Controls::IsCorrectDataFormat(const wxString &str)
     if (!lineArray[0].IsSameAs(QSP_GAMEID)) return false;
     wxString actsCountString = DecodeString(lineArray[5]);
     if (!actsCountString.ToInt(&actsCount)) return false;
-    if (actsCount < 0) return false;
+    if (actsCount < 0 || actsCount > QGEN_MAXACTIONS) return false;
     if (count < 6 + actsCount * 3) return false;
     return true;
 }
@@ -440,7 +440,7 @@ bool Controls::DeserializeLocData(size_t locIndex, const wxString &buffer)
 {
     wxString str;
     wxString actImage;
-    int i, actsCount;
+    int i, actsCount, actIndex;
     if (!IsCorrectDataFormat(buffer))
     {
         ShowMessage(QGEN_MSG_WRONGFORMAT);
@@ -476,12 +476,15 @@ bool Controls::DeserializeLocData(size_t locIndex, const wxString &buffer)
 
         // get action name
         str = DecodeString(lines.GetNextToken());
-        _container->AddAction(locIndex, str);
-        _container->SetActionPicturePath(locIndex, i, actImage);
+        actIndex = _container->AddAction(locIndex, str);
 
         // get action code
         str = DecodeString(lines.GetNextToken());
-        _container->SetActionCode(locIndex, i, str);
+        if (actIndex >= 0)
+        {
+            _container->SetActionPicturePath(locIndex, actIndex, actImage);
+            _container->SetActionCode(locIndex, actIndex, str);
+        }
     }
     return true;
 }
@@ -659,13 +662,6 @@ bool Controls::CanPasteText()
     return false;
 }
 
-bool Controls::CanCutText()
-{
-    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
-    if (txt) return txt->CanCut();
-    return false;
-}
-
 bool Controls::CanSelectText()
 {
     wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
@@ -757,9 +753,12 @@ void Controls::SyncWithLocationsList()
 
 bool Controls::ReplaceGameFile(const wxString &tempFile, const wxString &filename)
 {
-    if (wxFileExists(filename))
+    if (wxFileExists(filename) || wxFile().Create(filename))
+    {
         wxFileName(tempFile).CopyAttributesFrom(filename);
-    return wxRenameFile(tempFile, filename, true);
+        return wxRenameFile(tempFile, filename, true);
+    }
+    return false;
 }
 
 bool Controls::SaveGame(const wxString &filename, const wxString &password)
@@ -873,9 +872,13 @@ void Controls::SetLocationsFilter(const wxString &filter)
         _locListBox->SelectFolder(folderName);
 }
 
+void Controls::ApplyLocationsFilter()
+{
+    _mainFrame->GetLocFilter()->ApplyFilter();
+}
+
 void Controls::ResetLocationsFilter()
 {
-    if (!_locListBox->IsFiltered()) return;
     _mainFrame->GetLocFilter()->Reset();
     SetLocationsFilter(wxEmptyString);
 }
@@ -1041,6 +1044,11 @@ bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceS
         if (temp.IsEmpty())
         {
             ShowMessage(QGEN_MSG_EMPTYDATA);
+            return false;
+        }
+        if (temp.length() > QGEN_MAXACTIONNAMELEN)
+        {
+            ShowMessage(QGEN_MSG_TOOLONGACTIONNAME);
             return false;
         }
         if (!RenameAction(locIndex, actIndex, temp)) return false;

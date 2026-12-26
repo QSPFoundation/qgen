@@ -41,8 +41,6 @@
         ActionCode * _actCode;
         wxSplitterWindow * _splitterv_down;
         wxStaticText * _stTextBaseActions;
-
-        void ShowActions();
     public:
         LocationActions(wxWindow *owner, ILocationPage *locPage, IControls *controls);
         ~LocationActions();

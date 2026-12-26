@@ -33,7 +33,7 @@ LocationDesc::LocationDesc(wxWindow *owner, ILocationPage *locPage, IControls *c
     _stTextDesc = new wxStaticText(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE);
 
     wxSizer *sizer = new wxBoxSizer(wxVERTICAL);
-    sizer->Add(_stTextDesc, 0, wxGROW);
+    sizer->Add(_stTextDesc, 0, wxTOP|wxBOTTOM|wxGROW, 2);
     sizer->Add(_text, 1, wxGROW);
 
     SetSizerAndFit(sizer);

@@ -62,6 +62,11 @@ void Renderer::DrawTreeItemButton(wxWindow *win, wxDC &dc, const wxRect &rect, i
         points[1] = wxPoint(size / 2, 0);
         points[2] = wxPoint(-size / 2, size);
     }
-    dc.SetPen(wxPen(win->GetForegroundColour(), win->FromDIP(2)));
+    wxColour color;
+    if (flags & wxCONTROL_SELECTED)
+        color = wxSystemSettings::GetColour(wxSYS_COLOUR_LISTBOXHIGHLIGHTTEXT);
+    else
+        color = win->GetForegroundColour();
+    dc.SetPen(wxPen(color, win->FromDIP(2)));
     dc.DrawLines(3, points, centre.x, centre.y);
 }

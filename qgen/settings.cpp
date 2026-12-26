@@ -126,7 +126,7 @@ void Settings::InitSettings()
     _font[SYNTAX_LABELS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_COMMENTS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
 
-    ColourScheme colours = GetDefaultColours(wxSystemSettings::GetAppearance().AreAppsDark());
+    ColourScheme colours = GetDefaultColours(wxSystemSettings::GetAppearance().IsDark());
     _textBackColour = colours.General[GENERAL_TEXT_BACK];
     _altTextBackColour = colours.General[GENERAL_ALT_TEXT_BACK];
     _baseBackColour = colours.General[GENERAL_BASE_BACK];
@@ -301,11 +301,6 @@ void Settings::AddObserver(IObserver *obj)
 void Settings::RemoveObserver(IObserver *obj)
 {
     _observers.remove(obj);
-}
-
-void Settings::RemoveAllObservers()
-{
-    _observers.clear();
 }
 
 void Settings::NotifyAll()

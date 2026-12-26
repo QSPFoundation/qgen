@@ -301,6 +301,8 @@ void SyntaxTextBox::OnKeyDown(wxKeyEvent& event)
 
 void SyntaxTextBox::OnRightClick(wxMouseEvent& event)
 {
+    if (HasCapture()) return;
+
     if (_style & SYNTAX_STYLE_SIMPLEMENU)
         event.Skip();
     else

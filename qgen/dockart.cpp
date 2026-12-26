@@ -48,3 +48,16 @@ void DockArt::UpdateColoursFromSystem()
     SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR, fontColor);
     SetColour(wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR, fontColor);
 }
+
+void DockArt::DrawBorder(wxDC &dc, wxWindow *window, const wxRect &rect, wxAuiPaneInfo &WXUNUSED(pane))
+{
+    wxRect border(rect);
+    int borderWidth = GetMetricForWindow(wxAUI_DOCKART_PANE_BORDER_SIZE, window);
+    dc.SetPen(m_borderPen);
+    dc.SetBrush(*wxTRANSPARENT_BRUSH);
+    for (int i = 0; i < borderWidth; ++i)
+    {
+        dc.DrawRectangle(border);
+        border.Deflate(1);
+    }
+}

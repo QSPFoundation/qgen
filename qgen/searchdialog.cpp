@@ -30,8 +30,6 @@ BEGIN_EVENT_TABLE(SearchDialog, wxDialog)
     EVT_BUTTON(ID_FIND_REPLALL, SearchDialog::OnFindReplAll)
     EVT_BUTTON(ID_FIND_SKIPLOC, SearchDialog::OnSkipLoc)
     EVT_TEXT(ID_TEXT_FIND, SearchDialog::OnUpdFindText)
-    EVT_TEXT_ENTER(ID_TEXT_FIND, SearchDialog::OnFindNext)
-    EVT_TEXT_ENTER(ID_TEXT_REPL, SearchDialog::OnFindRepl)
 END_EVENT_TABLE()
 
 SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *controls, int style) :
