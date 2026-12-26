@@ -532,6 +532,24 @@ msgstr "Match case"
 msgid "Max location size: %i characters\n"
 msgstr "Max location size: %i characters\n"
 
+msgid "Move &up"
+msgstr "Move &up"
+
+msgid "Move do&wn"
+msgstr "Move do&wn"
+
+msgid "Move down"
+msgstr "Move down"
+
+msgid "Move the selected action down"
+msgstr "Move the selected action down"
+
+msgid "Move the selected action up"
+msgstr "Move the selected action up"
+
+msgid "Move up"
+msgstr "Move up"
+
 msgid "New search"
 msgstr "New search"
 
@@ -642,8 +660,14 @@ msgstr "Remember game file on exit"
 msgid "Remove the \"%s\" folder?"
 msgstr "Remove the \"%s\" folder?"
 
+msgid "Remove the action \"%s\"?"
+msgstr "Remove the action \"%s\"?"
+
 msgid "Remove the location \"%s\"?"
 msgstr "Remove the location \"%s\"?"
+
+msgid "Remove action"
+msgstr "Remove action"
 
 msgid "Remove all actions"
 msgstr "Remove all actions"

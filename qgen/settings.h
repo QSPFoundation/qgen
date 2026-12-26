@@ -94,9 +94,9 @@
         bool _toCreateFirstLoc;
         bool _toShowLocsIcons;
         bool _toCollapseCode;
-        double _heightsCoeff;
-        double _widthsCoeff1;
-        double _widthsCoeff2;
+        int _heightsPercent;
+        int _widthsPercent1;
+        int _widthsPercent2;
         wxFont _font[SYNTAX_DUMMY];
         wxColour _colour[SYNTAX_DUMMY];
         wxColour _textBackColour;
@@ -170,12 +170,15 @@
         wxString GetCurrentTxt2GamPath() const { return _currentTxt2GamPath; }
         void SetAutoSaveInterval(int min) { _autoSaveInterval = min; }
         int GetAutoSaveInterval() const { return _autoSaveInterval; }
-        void SetHeightsCoeff(double h) { _heightsCoeff = h; }
-        double GetHeightsCoeff() const { return _heightsCoeff; }
-        void SetWidthsCoeff1(double w) { _widthsCoeff1 = w; }
-        double GetWidthsCoeff1() const { return _widthsCoeff1; }
-        void SetWidthsCoeff2(double w) { _widthsCoeff2 = w; }
-        double GetWidthsCoeff2() const { return _widthsCoeff2; }
+        void SetHeightsPercent(int percent) { _heightsPercent = percent; }
+        int GetHeightsPercent() const { return _heightsPercent; }
+        double GetHeightsCoeff() const { return (double) _heightsPercent / 100; }
+        void SetWidthsPercent1(int percent) { _widthsPercent1 = percent; }
+        int GetWidthsPercent1() const { return _widthsPercent1; }
+        double GetWidthsCoeff1() const { return (double) _widthsPercent1 / 100; }
+        void SetWidthsPercent2(int percent) { _widthsPercent2 = percent; }
+        int GetWidthsPercent2() const { return _widthsPercent2; }
+        double GetWidthsCoeff2() const { return (double) _widthsPercent2 / 100; }
         void SetTabSize(int sz) { _tabSize = sz; }
         int GetTabSize() const { return _tabSize; }
         wxFont GetFont(SyntaxType type) const { return _font[type]; }

@@ -19,34 +19,29 @@
 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
 */
 
-#ifndef _QGEN_ACTIONS_PANEL_H_
-    #define _QGEN_ACTIONS_PANEL_H_
+#ifndef _QGEN_ACTIONS_TOOLBAR_H_
+    #define _QGEN_ACTIONS_TOOLBAR_H_
 
     #include <wx/wx.h>
     #include <wx/aui/auibar.h>
     #include "icontrols.h"
-    #include "actioncode.h"
     #include "actionslistbox.h"
 
-    class ActionsPanel : public wxPanel, public IObserver
+    class ActionsToolBar : public wxAuiToolBar, public IObserver
     {
-        DECLARE_CLASS(ActionsPanel)
+        DECLARE_CLASS(ActionsToolBar)
         DECLARE_EVENT_TABLE()
     private:
         ActionsListBox * _actList;
-        wxAuiToolBar * _toolBar;
         IControls * _controls;
 
-        void OnAddAction(wxCommandEvent &event);
-        void OnRenAction(wxCommandEvent &event);
-        void OnDelAction(wxCommandEvent &event);
+        void OnMouseLeftDown(wxMouseEvent &event);
+        void OnUpdateTool(wxUpdateUIEvent &event);
     public:
-        ActionsPanel(wxWindow *owner, ILocationPage *locPage, ActionCode *_actCode, IControls *controls);
-        ~ActionsPanel();
+        ActionsToolBar(wxWindow *owner, ActionsListBox *actList, IControls *controls);
+        ~ActionsToolBar();
 
         void Update(bool isFromObservable = false);
-        void EnableButtons();
-        ActionsListBox *GetActionsListBox() { return _actList; };
     };
 
 #endif

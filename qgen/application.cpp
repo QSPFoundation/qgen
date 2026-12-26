@@ -36,6 +36,8 @@ bool Application::OnInit()
     wxInitAllImageHandlers();
     wxRendererNative::Set(new Renderer(wxRendererNative::Get()));
     wxRegisterId(20000);
+    wxUpdateUIEvent::SetMode(wxUPDATE_UI_PROCESS_SPECIFIED);
+    wxUpdateUIEvent::SetUpdateInterval(100);
     _controls = new Controls();
     _controls->UpdateLocale(_controls->GetSettings()->GetLangId());
     _controls->GetSettings()->PostInitLocaleSettings();

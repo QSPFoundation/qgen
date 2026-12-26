@@ -53,6 +53,7 @@
 
         void OnRightClick(wxMouseEvent &event);
         void OnKeyDown(wxKeyEvent &event);
+        void OnMouseLeftDown(wxMouseEvent &event);
         void OnMouseMove(wxMouseEvent &event);
         void OnMouseLeftUp(wxMouseEvent &event);
         void OnMouseCaptureLost(wxMouseCaptureLostEvent &event);

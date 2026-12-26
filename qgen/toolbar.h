@@ -38,6 +38,7 @@
 
         void OnMotion(wxMouseEvent &evt);
         void OnLeaveWindow(wxMouseEvent &evt);
+        void OnUpdatePasteTool(wxUpdateUIEvent &event);
         void Update(bool isFromObservable = false);
     };
 

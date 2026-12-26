@@ -51,7 +51,7 @@
         ID_LOCSLIST = 10000,
         ID_TOOLBAR,
         ID_TIMER_AUTO_SAVE,
-        ID_TIMER_UPD_TOOLBAR,
+        ID_TIMER_UPD_TITLE,
         ID_TOGGLE,
         ID_TOGGLE_TOOLBAR,
         ID_TOGGLE_STATUSBAR,
@@ -96,6 +96,8 @@
         ID_ACTION_REN,
         ID_ACTION_DEL,
         ID_ACTION_DELALL,
+        ID_ACTION_MOVEUP,
+        ID_ACTION_MOVEDOWN,
         ID_ACTION_SUBMENU,
         ID_HELP,
         ID_HELP_SEARCH,
@@ -120,7 +122,7 @@
     private:
         wxAuiManager _manager;
         wxTimer _timerAutoSave;
-        wxTimer _timerUpdToolBar;
+        wxTimer _timerUpdTitle;
         ToolBar * _toolBar;
         wxMenuBar * _menu_bar;
         wxPanel * _locListPanel;
@@ -176,6 +178,8 @@
         void OnDeleteAction(wxCommandEvent &event);
         void OnDeleteAllActions(wxCommandEvent &event);
         void OnRenameAction(wxCommandEvent &event);
+        void OnMoveActionUp(wxCommandEvent &event);
+        void OnMoveActionDown(wxCommandEvent &event);
         void OnUndoText(wxCommandEvent &event);
         void OnRedoText(wxCommandEvent &event);
         void OnCopyText(wxCommandEvent &event);
@@ -187,10 +191,10 @@
         void OnFixPage(wxCommandEvent &event);
         void OnLocDescVisible(wxCommandEvent &event);
         void OnLocActsVisible(wxCommandEvent &event);
-        void OnPaneClose(wxAuiManagerEvent &event);
         void OnUpdateMenuItems(wxMenuEvent &event);
+        void OnUpdateCommand(wxUpdateUIEvent &event);
         void OnTimerAutoSave(wxTimerEvent &event);
-        void OnTimerUpdateToolBar(wxTimerEvent &event);
+        void OnTimerUpdateTitle(wxTimerEvent &event);
         void OnKeyDown(wxKeyEvent &event);
 
         void CreateControls();

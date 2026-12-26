@@ -49,7 +49,6 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_ACTIVATE(MainFrame::OnActivate)
     EVT_DROP_FILES(MainFrame::OnDropFiles)
     EVT_SYS_COLOUR_CHANGED(MainFrame::OnSysColourChanged)
-    EVT_AUI_PANE_CLOSE(MainFrame::OnPaneClose)
     EVT_MENU(ID_QGEN_EXIT, MainFrame::OnExit)
     EVT_MENU(ID_TOGGLE_TOOLBAR, MainFrame::OnToggleToolbar)
     EVT_MENU(ID_TOGGLE_LISTBOX, MainFrame::OnToggleLocations)
@@ -83,6 +82,8 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_MENU(ID_ACTION_DEL, MainFrame::OnDeleteAction)
     EVT_MENU(ID_ACTION_DELALL, MainFrame::OnDeleteAllActions)
     EVT_MENU(ID_ACTION_REN, MainFrame::OnRenameAction)
+    EVT_MENU(ID_ACTION_MOVEUP, MainFrame::OnMoveActionUp)
+    EVT_MENU(ID_ACTION_MOVEDOWN, MainFrame::OnMoveActionDown)
     EVT_MENU(ID_GAME_NEW, MainFrame::OnNewGame)
     EVT_MENU(ID_GAME_OPEN, MainFrame::OnLoadFile)
     EVT_MENU(ID_GAME_SAVE, MainFrame::OnSaveQuest)
@@ -106,21 +107,22 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_MENU(ID_GAME_IMPORTTXT2GAM, MainFrame::OnImportTxt2Gam)
     EVT_MENU(ID_ABOUT, MainFrame::OnAbout)
     EVT_MENU_OPEN(MainFrame::OnUpdateMenuItems)
+    EVT_UPDATE_UI(wxID_ANY, MainFrame::OnUpdateCommand)
     EVT_TIMER(ID_TIMER_AUTO_SAVE, MainFrame::OnTimerAutoSave)
-    EVT_TIMER(ID_TIMER_UPD_TOOLBAR, MainFrame::OnTimerUpdateToolBar)
+    EVT_TIMER(ID_TIMER_UPD_TITLE, MainFrame::OnTimerUpdateTitle)
     EVT_KEY_DOWN(MainFrame::OnKeyDown)
 END_EVENT_TABLE()
 
 MainFrame::MainFrame(IControls *controls) :
     _timerAutoSave(this, ID_TIMER_AUTO_SAVE),
-    _timerUpdToolBar(this, ID_TIMER_UPD_TOOLBAR)
+    _timerUpdTitle(this, ID_TIMER_UPD_TITLE)
 {
     Bind(wxEVT_WEBREQUEST_STATE, &MainFrame::OnVersionRequestState, this);
 
     _controls = controls;
     Create(wxSize(640, 480), wxDEFAULT_FRAME_STYLE);
     _timerAutoSave.Start(1000);
-    _timerUpdToolBar.Start(500);
+    _timerUpdTitle.Start(500);
     _findDlg = NULL;
     Update();
     _controls->GetSettings()->AddObserver(this);
@@ -225,6 +227,9 @@ void MainFrame::CreateMenuBar()
     loc_action_sub_menu->Append(ID_ACTION_ADD, wxT("-"));
     loc_action_sub_menu->Append(ID_ACTION_REN, wxT("-"));
     loc_action_sub_menu->Append(ID_ACTION_DEL, wxT("-"));
+    loc_action_sub_menu->AppendSeparator();
+    loc_action_sub_menu->Append(ID_ACTION_MOVEUP, wxT("-"));
+    loc_action_sub_menu->Append(ID_ACTION_MOVEDOWN, wxT("-"));
     loc_action_sub_menu->AppendSeparator();
     loc_action_sub_menu->Append(ID_ACTION_DELALL, wxT("-"));
     loc_menu->Append(ID_ACTION_SUBMENU, wxT("-"), loc_action_sub_menu);
@@ -373,6 +378,10 @@ void MainFrame::Update(bool isFromObservable /*= false*/)
     menuBar->SetHelpString(ID_ACTION_REN, _("Rename the selected action"));
     menuBar->SetLabel(ID_ACTION_DEL, _("&Delete\tAlt+F8"));
     menuBar->SetHelpString(ID_ACTION_DEL, _("Delete the selected action"));
+    menuBar->SetLabel(ID_ACTION_MOVEUP, _("Move &up"));
+    menuBar->SetHelpString(ID_ACTION_MOVEUP, _("Move the selected action up"));
+    menuBar->SetLabel(ID_ACTION_MOVEDOWN, _("Move do&wn"));
+    menuBar->SetHelpString(ID_ACTION_MOVEDOWN, _("Move the selected action down"));
     menuBar->SetLabel(ID_ACTION_DELALL, _("D&elete all\tAlt+F10"));
     menuBar->SetLabel(ID_LOC_SORTASC, _("So&rt ascending\tCtrl+Shift+O"));
     menuBar->SetLabel(ID_LOC_SORTDESC, _("Sor&t descending\tCtrl+Shift+P"));
@@ -574,9 +583,6 @@ void MainFrame::LoadLayout()
     wxAuiPaneInfo &locsListPane = _manager.GetPane(_locListPanel);
     locsListPane.Caption(_("Locations")).MinimizeButton(false);
     _manager.RestoreMaximizedPane();
-    _menu_bar->Check(ID_TOGGLE_TOOLBAR, _manager.GetPane(wxT("Toolbar")).IsShown());
-    _menu_bar->Check(ID_TOGGLE_LISTBOX, locsListPane.IsShown());
-    _menu_bar->Check(ID_TOGGLE_STATUSBAR, settings->GetShowStatusBar());
 }
 
 void MainFrame::SaveLayout()
@@ -616,19 +622,6 @@ void MainFrame::TogglePaneVisibility(const wxString &paneName)
             _manager.Update();
             break;
         }
-    }
-}
-
-void MainFrame::OnPaneClose(wxAuiManagerEvent &event)
-{
-    switch (event.GetPane()->window->GetId())
-    {
-    case ID_LOCSLIST:
-        _menu_bar->Check(ID_TOGGLE_LISTBOX, false);
-        break;
-    case ID_TOOLBAR:
-        _menu_bar->Check(ID_TOGGLE_TOOLBAR, false);
-        break;
     }
 }
 
@@ -750,6 +743,16 @@ void MainFrame::OnDeleteAllActions(wxCommandEvent &WXUNUSED(event))
 void MainFrame::OnRenameAction(wxCommandEvent &WXUNUSED(event))
 {
     _controls->RenameSelectedAction();
+}
+
+void MainFrame::OnMoveActionUp(wxCommandEvent &WXUNUSED(event))
+{
+    _controls->MoveSelectedAction(-1);
+}
+
+void MainFrame::OnMoveActionDown(wxCommandEvent &WXUNUSED(event))
+{
+    _controls->MoveSelectedAction(1);
 }
 
 void MainFrame::OnUndoText(wxCommandEvent &WXUNUSED(event))
@@ -925,7 +928,27 @@ void MainFrame::OnOptionsDialog(wxCommandEvent &WXUNUSED(event))
 
 void MainFrame::OnUpdateMenuItems(wxMenuEvent &event)
 {
-    _controls->UpdateMenuItems(event.GetMenu());
+    // wx doesn't do this itself when UBUNTU_MENUPROXY is set
+    DoMenuUpdates(event.GetMenu());
+}
+
+void MainFrame::OnUpdateCommand(wxUpdateUIEvent &event)
+{
+    switch (event.GetId())
+    {
+    case ID_TOGGLE_TOOLBAR:
+        event.Check(_manager.GetPane(wxT("Toolbar")).IsShown());
+        break;
+    case ID_TOGGLE_LISTBOX:
+        event.Check(_manager.GetPane(wxT("LocationList")).IsShown());
+        break;
+    case ID_TOGGLE_STATUSBAR:
+        event.Check(GetStatusBar() != NULL);
+        break;
+    default:
+        event.Enable(_controls->IsCommandEnabled(event.GetId()));
+        break;
+    }
 }
 
 void MainFrame::OnTimerAutoSave(wxTimerEvent &WXUNUSED(event))
@@ -935,29 +958,8 @@ void MainFrame::OnTimerAutoSave(wxTimerEvent &WXUNUSED(event))
         _controls->SaveGameWithCheck();
 }
 
-void MainFrame::OnTimerUpdateToolBar(wxTimerEvent &WXUNUSED(event))
+void MainFrame::OnTimerUpdateTitle(wxTimerEvent &WXUNUSED(event))
 {
-    bool isLocSelected = _controls->GetSelectedLocationIndex() >= 0;
-    bool isSelLocNotEmpty = !_controls->IsSelectedLocationEmpty();
-    bool isCanPlay = !_controls->GetContainer()->IsEmpty();
-    bool isCanUndoText = _controls->CanUndoText();
-    bool isCanRedoText = _controls->CanRedoText();
-    bool isActsNotEmpty = !_controls->IsActionsOnSelectedLocEmpty();
-    bool isLocsNotAllClosed = !_controls->IsAllLocsClosed();
-    // ---------------------------------------------------
-    _toolBar->EnableTool(ID_LOC_DEL, isLocSelected);
-    _toolBar->EnableTool(ID_LOC_RENAME, isLocSelected);
-    _toolBar->EnableTool(ID_LOC_COPY, isSelLocNotEmpty);
-    _toolBar->EnableTool(ID_LOC_CLEAR, isSelLocNotEmpty);
-    _toolBar->EnableTool(ID_ACTION_ADD, isLocsNotAllClosed);
-    _toolBar->EnableTool(ID_ACTION_REN, isActsNotEmpty);
-    _toolBar->EnableTool(ID_ACTION_DEL, isActsNotEmpty);
-    _toolBar->EnableTool(ID_GAME_PLAY, isCanPlay);
-    _toolBar->EnableTool(ID_GAME_SAVE, isCanPlay);
-    _toolBar->EnableTool(ID_GAME_SAVEAS, isCanPlay);
-    _toolBar->EnableTool(ID_TEXT_UNDO, isCanUndoText);
-    _toolBar->EnableTool(ID_TEXT_REDO, isCanRedoText);
-    _toolBar->Refresh();
     UpdateTitle();
 }
 

@@ -216,11 +216,18 @@ bool Controls::DeleteSelectedAction()
     long actIndex = page->GetSelectedAction();
     if (actIndex < 0) return false;
 
-    _container->DeleteAction(locIndex, actIndex);
-    page->DeleteAction(actIndex);
-    _locListBox->UpdateLocationActions(_container->GetLocationName(locIndex));
-    InitSearchData();
-    return true;
+    wxMessageDialog dlgMsg(GetCurrentTopLevelWindow(),
+        wxString::Format(_("Remove the action \"%s\"?"), _container->GetActionName(locIndex, actIndex)),
+        _("Remove action"), wxYES_NO|wxCENTRE|wxICON_QUESTION);
+    if (dlgMsg.ShowModal() == wxID_YES)
+    {
+        _container->DeleteAction(locIndex, actIndex);
+        page->DeleteAction(actIndex);
+        _locListBox->UpdateLocationActions(_container->GetLocationName(locIndex));
+        InitSearchData();
+        return true;
+    }
+    return false;
 }
 
 bool Controls::DeleteAllActions()
@@ -275,6 +282,16 @@ bool Controls::RenameSelectedAction()
         else
             return false;
     }
+}
+
+bool Controls::MoveSelectedAction(long offset)
+{
+    if (!CanMoveSelectedAction(offset)) return false;
+
+    LocationPage *page = _locNotebook->GetSelectedPage();
+    long actIndex = page->GetSelectedAction();
+    MoveActionTo(page->GetLocationIndex(), actIndex, actIndex + offset);
+    return true;
 }
 
 void Controls::ShowMessage(long errorNum)
@@ -606,89 +623,89 @@ void Controls::ClearSelectedLocation()
     }
 }
 
-wxTextEntryBase *Controls::GetCurrentTextBox()
+wxTextEntryBase *Controls::GetCurrentTextBox(const wxWindow *parent)
 {
     wxWindow *win = wxWindow::FindFocus();
-    wxTextEntryBase *ret = wxDynamicCast(win, SyntaxTextBox);
-    if (ret) return ret;
-    return wxDynamicCast(win, wxTextCtrl);
+    if (parent->IsDescendant(win))
+        return dynamic_cast<wxTextEntryBase *>(win);
+    return NULL;
 }
 
 bool Controls::CanUndoText() const
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_locNotebook);
     if (txt) return txt->CanUndo();
     return false;
 }
 
 bool Controls::CanRedoText() const
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_locNotebook);
     if (txt) return txt->CanRedo();
     return false;
 }
 
 bool Controls::CanCopyText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) return txt->CanCopy();
     return false;
 }
 
 bool Controls::CanPasteText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) return txt->CanPaste();
     return false;
 }
 
 bool Controls::CanCutText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) return txt->CanCut();
     return false;
 }
 
 bool Controls::CanSelectText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) return !txt->IsEmpty();
     return false;
 }
 
 void Controls::UndoText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_locNotebook);
     if (txt) txt->Undo();
 }
 
 void Controls::RedoText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_locNotebook);
     if (txt) txt->Redo();
 }
 
 void Controls::CopySelectedTextToClipboard()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) txt->Copy();
 }
 
 void Controls::PasteTextFromClipboard()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) txt->Paste();
 }
 
 void Controls::CutSelectedTextToClipboard()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) txt->Cut();
 }
 
 void Controls::DeleteSelectedText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt)
     {
         SyntaxTextBox *syntaxBox = dynamic_cast<SyntaxTextBox *>(txt);
@@ -701,7 +718,7 @@ void Controls::DeleteSelectedText()
 
 void Controls::SelectAllText()
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_mainFrame);
     if (txt) txt->SelectAll();
 }
 
@@ -869,6 +886,18 @@ bool Controls::IsActionsOnSelectedLocEmpty() const
     return (!page || page->IsActionsEmpty());
 }
 
+bool Controls::CanMoveSelectedAction(long offset) const
+{
+    LocationPage *page = _locNotebook->GetSelectedPage();
+    if (!page) return false;
+
+    long actIndex = page->GetSelectedAction();
+    if (actIndex < 0) return false;
+
+    long moveTo = actIndex + offset;
+    return moveTo >= 0 && moveTo < (long)_container->GetActionsCount(page->GetLocationIndex());
+}
+
 bool Controls::IsAllLocsClosed() const
 {
     return (_locNotebook->GetPageCount() == 0);
@@ -897,7 +926,7 @@ void Controls::JumpToSelectedLoc()
 
 wxString Controls::GetSelectedWord() const
 {
-    wxTextEntryBase *txt = GetCurrentTextBox();
+    wxTextEntryBase *txt = GetCurrentTextBox(_locNotebook);
     if (txt)
     {
         wxString selStr = txt->GetStringSelection();
@@ -1097,120 +1126,68 @@ void Controls::ShowOpenedLocationsIcons()
         _locListBox->SetLocStatus(_locNotebook->GetPageText(index), true);
 }
 
-void Controls::UpdateMenuItems(wxMenu *menu)
+bool Controls::IsCommandEnabled(int id)
 {
-    if (!menu) return;
-
-    bool saveFound = menu->FindItem(ID_GAME_SAVE) != NULL;
-    bool saveAsFound = menu->FindItem(ID_GAME_SAVEAS) != NULL;
-    bool playQuestFound = menu->FindItem(ID_GAME_PLAY) != NULL;
-    bool exportTxtFound = menu->FindItem(ID_GAME_EXPORTTXT) != NULL;
-    bool exportTxt2GamFound = menu->FindItem(ID_GAME_EXPORTTXT2GAM) != NULL;
-    bool folderDelFound = menu->FindItem(ID_FOLDER_DEL) != NULL;
-    bool folderRenameFound = menu->FindItem(ID_FOLDER_RENAME) != NULL;
-    bool locDelFound = menu->FindItem(ID_LOC_DEL) != NULL;
-    bool locRenameFound = menu->FindItem(ID_LOC_RENAME) != NULL;
-    bool locClearFound = menu->FindItem(ID_LOC_CLEAR) != NULL;
-    bool locCopyFound = menu->FindItem(ID_LOC_COPY) != NULL;
-    bool locReplaceFound = menu->FindItem(ID_LOC_REPLACE) != NULL;
-    bool locPasteFound = menu->FindItem(ID_LOC_PASTE) != NULL;
-    bool locPasteNewFound = menu->FindItem(ID_LOC_PASTENEW) != NULL;
-    bool locSortAscFound = menu->FindItem(ID_LOC_SORTASC) != NULL;
-    bool locSortDescFound = menu->FindItem(ID_LOC_SORTDESC) != NULL;
-    bool locJumpLocFound = menu->FindItem(ID_LOC_JUMPLOC) != NULL;
-    bool locExpandFound = menu->FindItem(ID_LOC_EXPAND) != NULL;
-    bool locCollapseFound = menu->FindItem(ID_LOC_COLLAPSE) != NULL;
-    bool createActFound = menu->FindItem(ID_ACTION_ADD) != NULL;
-    bool delActFound = menu->FindItem(ID_ACTION_DEL) != NULL;
-    bool delAllActFound = menu->FindItem(ID_ACTION_DELALL) != NULL;
-    bool renameActFound = menu->FindItem(ID_ACTION_REN) != NULL;
-    bool undoTextFound = menu->FindItem(ID_TEXT_UNDO) != NULL;
-    bool redoTextFound = menu->FindItem(ID_TEXT_REDO) != NULL;
-    bool copyTextFound = menu->FindItem(ID_TEXT_COPY) != NULL;
-    bool pasteTextFound = menu->FindItem(ID_TEXT_PASTE) != NULL;
-    bool cutTextFound = menu->FindItem(ID_TEXT_CUT) != NULL;
-    bool delTextFound = menu->FindItem(ID_TEXT_DEL) != NULL;
-    bool selAllTextFound = menu->FindItem(ID_TEXT_SELALL) != NULL;
-    bool closeAllTabsFound = menu->FindItem(ID_TAB_CLOSEALL) != NULL;
-    bool closeExecptSelFound = menu->FindItem(ID_TAB_CLOSEEXCEPTSELECTED) != NULL;
-    bool closeSelFound = menu->FindItem(ID_TAB_CLOSESELECTED) != NULL;
-    bool fixTabFound = menu->FindItem(ID_TAB_FIX) != NULL;
-    bool showHideLocDesc = menu->FindItem(ID_LOC_DESCVISIBLE) != NULL;
-    bool showHideLocActs = menu->FindItem(ID_LOC_ACTVISIBLE) != NULL;
-    bool res = false;
-
-    if (saveFound || saveAsFound || playQuestFound || exportTxtFound || exportTxt2GamFound ||
-        locExpandFound || locCollapseFound)
-        res = !_container->IsEmpty();
-    if (saveFound) menu->Enable(ID_GAME_SAVE, res);
-    if (saveAsFound) menu->Enable(ID_GAME_SAVEAS, res);
-    if (playQuestFound) menu->Enable(ID_GAME_PLAY, res);
-    if (exportTxtFound) menu->Enable(ID_GAME_EXPORTTXT, res);
-    if (exportTxt2GamFound) menu->Enable(ID_GAME_EXPORTTXT2GAM, res);
-    if (locExpandFound) menu->Enable(ID_LOC_EXPAND, res);
-    if (locCollapseFound) menu->Enable(ID_LOC_COLLAPSE, res);
-    res = false;
-
-    if (locDelFound || locRenameFound)
-        res = GetSelectedLocationIndex() >= 0;
-    if (locDelFound) menu->Enable(ID_LOC_DEL, res);
-    if (locRenameFound) menu->Enable(ID_LOC_RENAME, res);
-    res = false;
-
-    if (folderDelFound || folderRenameFound)
-        res = GetSelectedFolderIndex() >= 0;
-    if (folderDelFound) menu->Enable(ID_FOLDER_DEL, res);
-    if (folderRenameFound) menu->Enable(ID_FOLDER_RENAME, res);
-    res = false;
-
-    if (delActFound || delAllActFound || renameActFound)
-        res = !IsActionsOnSelectedLocEmpty();
-    if (delActFound) menu->Enable(ID_ACTION_DEL, res);
-    if (delAllActFound) menu->Enable(ID_ACTION_DELALL, res);
-    if (renameActFound) menu->Enable(ID_ACTION_REN, res);
-    res = false;
-
-    if (locClearFound || locCopyFound)
-        res = !IsSelectedLocationEmpty();
-    if (locClearFound) menu->Enable(ID_LOC_CLEAR, res);
-    if (locCopyFound) menu->Enable(ID_LOC_COPY, res);
-    res = false;
-
-    if (locReplaceFound || locPasteFound || locPasteNewFound)
-        res = !IsClipboardEmpty();
-    if (locReplaceFound) menu->Enable(ID_LOC_REPLACE, res && GetSelectedLocationIndex() >= 0);
-    if (locPasteFound) menu->Enable(ID_LOC_PASTE, res);
-    if (locPasteNewFound) menu->Enable(ID_LOC_PASTENEW, res);
-    res = false;
-
-    if (locSortAscFound || locSortDescFound)
-        res = _locListBox->GetCount() > 1;
-    if (locSortAscFound) menu->Enable(ID_LOC_SORTASC, res);
-    if (locSortDescFound) menu->Enable(ID_LOC_SORTDESC, res);
-    res = false;
-
-    if (locJumpLocFound) menu->Enable(ID_LOC_JUMPLOC, GetCurrentTextBox() != NULL);
-    if (createActFound)    menu->Enable(ID_ACTION_ADD, !IsAllLocsClosed());
-    if (undoTextFound) menu->Enable(ID_TEXT_UNDO, CanUndoText());
-    if (redoTextFound) menu->Enable(ID_TEXT_REDO, CanRedoText());
-    if (pasteTextFound) menu->Enable(ID_TEXT_PASTE, CanPasteText());
-    if (selAllTextFound) menu->Enable(ID_TEXT_SELALL, CanSelectText());
-
-    if (copyTextFound || cutTextFound || delTextFound)
-        res = CanCopyText();
-    if (copyTextFound) menu->Enable(ID_TEXT_COPY, res);
-    if (cutTextFound) menu->Enable(ID_TEXT_CUT, res);
-    if (delTextFound) menu->Enable(ID_TEXT_DEL, res);
-    res = false;
-
-    if (closeAllTabsFound || closeExecptSelFound || closeSelFound || showHideLocDesc || showHideLocActs)
-        res = !IsAllLocsClosed();
-    if (closeAllTabsFound) menu->Enable(ID_TAB_CLOSEALL, res);
-    if (closeExecptSelFound) menu->Enable(ID_TAB_CLOSEEXCEPTSELECTED, res);
-    if (closeSelFound) menu->Enable(ID_TAB_CLOSESELECTED, res);
-    if (fixTabFound) menu->Enable(ID_TAB_FIX, res);
-    if (showHideLocDesc) menu->Enable(ID_LOC_DESCVISIBLE, res);
-    if (showHideLocActs) menu->Enable(ID_LOC_ACTVISIBLE, res);
+    switch (id)
+    {
+    case ID_GAME_SAVE:
+    case ID_GAME_SAVEAS:
+    case ID_GAME_PLAY:
+    case ID_GAME_EXPORTTXT:
+    case ID_GAME_EXPORTTXT2GAM:
+    case ID_LOC_EXPAND:
+    case ID_LOC_COLLAPSE:
+        return !_container->IsEmpty();
+    case ID_LOC_DEL:
+    case ID_LOC_RENAME:
+        return GetSelectedLocationIndex() >= 0;
+    case ID_FOLDER_DEL:
+    case ID_FOLDER_RENAME:
+        return GetSelectedFolderIndex() >= 0;
+    case ID_ACTION_DEL:
+    case ID_ACTION_DELALL:
+    case ID_ACTION_REN:
+        return !IsActionsOnSelectedLocEmpty();
+    case ID_LOC_CLEAR:
+    case ID_LOC_COPY:
+        return !IsSelectedLocationEmpty();
+    case ID_LOC_REPLACE:
+        return GetSelectedLocationIndex() >= 0 && !IsClipboardEmpty();
+    case ID_LOC_PASTE:
+    case ID_LOC_PASTENEW:
+        return !IsClipboardEmpty();
+    case ID_LOC_SORTASC:
+    case ID_LOC_SORTDESC:
+        return _locListBox->GetCount() > 1;
+    case ID_LOC_JUMPLOC:
+        return GetCurrentTextBox(_locNotebook) != NULL;
+    case ID_ACTION_MOVEUP:
+        return CanMoveSelectedAction(-1);
+    case ID_ACTION_MOVEDOWN:
+        return CanMoveSelectedAction(1);
+    case ID_TEXT_UNDO:
+        return CanUndoText();
+    case ID_TEXT_REDO:
+        return CanRedoText();
+    case ID_TEXT_PASTE:
+        return CanPasteText();
+    case ID_TEXT_SELALL:
+        return CanSelectText();
+    case ID_TEXT_COPY:
+    case ID_TEXT_CUT:
+    case ID_TEXT_DEL:
+        return CanCopyText();
+    case ID_ACTION_ADD:
+    case ID_TAB_CLOSEALL:
+    case ID_TAB_CLOSEEXCEPTSELECTED:
+    case ID_TAB_CLOSESELECTED:
+    case ID_TAB_FIX:
+    case ID_LOC_DESCVISIBLE:
+    case ID_LOC_ACTVISIBLE:
+        return !IsAllLocsClosed();
+    default:
+        return true;
+    }
 }
 
 bool Controls::RenameFolder(size_t folderIndex, const wxString &name)
@@ -1257,6 +1234,7 @@ bool Controls::RenameAction(size_t locIndex, size_t actIndex, const wxString &na
 
 void Controls::MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo)
 {
+    _locNotebook->SaveOpenPages();
     _container->MoveActionTo(locIndex, actIndex, moveTo);
     wxString locName(_container->GetLocationName(locIndex));
     LocationPage *page = _locNotebook->GetPageByLocName(locName);

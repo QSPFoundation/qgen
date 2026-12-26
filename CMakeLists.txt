@@ -164,7 +164,7 @@ set(QGEN_SOURCES
 	qgen/locationdesc.cpp
 	qgen/controls.cpp
 	qgen/settings.cpp
-	qgen/actionspanel.cpp
+	qgen/actionstoolbar.cpp
 	qgen/utils.cpp
 	qgen/icons.cpp
 	qgen/dockart.cpp
@@ -175,6 +175,8 @@ set(QGEN_SOURCES
 )
 set(QGEN_ICONS
 	misc/common/icons/qgen.svg
+	qgen/icons/arrow-down.svg
+	qgen/icons/arrow-up.svg
 	qgen/icons/book-search.svg
 	qgen/icons/circle-help.svg
 	qgen/icons/clipboard-paste.svg

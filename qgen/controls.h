@@ -102,13 +102,14 @@
         void ResetLocationsFilter();
         void UpdateOpenedLocationsIndexes();
         void UpdateLocationIcon(size_t locIndex, bool isOpened);
-        void UpdateMenuItems(wxMenu *menu);
+        bool IsCommandEnabled(int id);
         void ShowOpenedLocationsIcons();
         void SyncWithLocationsList();
 
         bool AddActionOnSelectedLoc();
         bool DeleteSelectedAction();
         bool RenameSelectedAction();
+        bool MoveSelectedAction(long offset);
         bool DeleteAllActions();
 
         void ShowMessage(long errorNum);
@@ -124,12 +125,13 @@
         bool IsSelectedLocationEmpty() const;
         bool IsAllLocsClosed() const;
         bool IsActionsOnSelectedLocEmpty() const;
+        bool CanMoveSelectedAction(long offset) const;
         bool IsClipboardEmpty();
         bool IsGameSaved();
         bool IsCorrectDataFormat(const wxString &str);
         bool IsInHotkeyExecution() const { return _execHotkeyEnters != 0; }
 
-        static wxTextEntryBase *GetCurrentTextBox();
+        static wxTextEntryBase *GetCurrentTextBox(const wxWindow *parent);
         bool CanUndoText() const;
         bool CanRedoText() const;
         bool CanCopyText();

@@ -26,7 +26,8 @@
     #include <wx/splitter.h>
     #include "ilocationpage.h"
     #include "icontrols.h"
-    #include "actionspanel.h"
+    #include "actionslistbox.h"
+    #include "actionstoolbar.h"
     #include "actioncode.h"
 
     class LocationActions : public wxPanel, public IObserver
@@ -35,11 +36,11 @@
     private:
         ILocationPage * _locPage;
         IControls * _controls;
-        ActionsPanel * _actPanel;
+        ActionsListBox * _actList;
+        ActionsToolBar * _actToolBar;
         ActionCode * _actCode;
         wxSplitterWindow * _splitterv_down;
         wxStaticText * _stTextBaseActions;
-        int _actsWidth;
 
         void ShowActions();
     public:

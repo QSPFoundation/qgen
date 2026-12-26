@@ -27,19 +27,23 @@ LocationActions::LocationActions(wxWindow *owner, ILocationPage *locPage, IContr
 {
     _locPage = locPage;
     _controls = controls;
-    _actsWidth = -1;
 
     _splitterv_down = new wxSplitterWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_THIN_SASH);
     _actCode = new ActionCode(_splitterv_down, _locPage, _controls);
-    _actPanel = new ActionsPanel(_splitterv_down, _locPage, _actCode, _controls);
+    _actList = new ActionsListBox(_splitterv_down, wxID_ANY, _locPage, _actCode, _controls);
     _splitterv_down->SetMinimumPaneSize(1);
-    _splitterv_down->SplitVertically(_actPanel, _actCode);
+    _splitterv_down->SplitVertically(_actList, _actCode);
 
+    _actToolBar = new ActionsToolBar(this, _actList, _controls);
     _stTextBaseActions = new wxStaticText(this, wxID_ANY, wxEmptyString,
         wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE);
 
+    wxSizer *sizerHead = new wxBoxSizer(wxHORIZONTAL);
+    sizerHead->Add(_actToolBar);
+    sizerHead->Add(_stTextBaseActions, 1, wxALIGN_CENTRE_VERTICAL);
+
     wxSizer *sizerDown = new wxBoxSizer(wxVERTICAL);
-    sizerDown->Add(_stTextBaseActions, 0, wxGROW);
+    sizerDown->Add(sizerHead, 0, wxGROW);
     sizerDown->Add(_splitterv_down, 1, wxGROW);
 
     SetSizerAndFit(sizerDown);
@@ -47,9 +51,12 @@ LocationActions::LocationActions(wxWindow *owner, ILocationPage *locPage, IContr
     FitInside();
 
     Update();
-    _actsWidth = -1;
+    Settings *settings = _controls->GetSettings();
+    int actsWidth = _locPage->GetPageWidth() * settings->GetWidthsCoeff2() - _splitterv_down->GetSashSize();
+    _splitterv_down->SetSashGravity(settings->GetWidthsCoeff2());
+    _splitterv_down->SetSashPosition(actsWidth);
 
-    _controls->GetSettings()->AddObserver(this);
+    settings->AddObserver(this);
 }
 
 LocationActions::~LocationActions()
@@ -60,15 +67,6 @@ LocationActions::~LocationActions()
 void LocationActions::Update(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
-    int pageWidth = _locPage->GetPageWidth();
-    _splitterv_down->SetSashGravity(settings->GetWidthsCoeff2());
-    if (_actsWidth < 0 || _actsWidth > pageWidth)
-        _actsWidth = pageWidth * settings->GetWidthsCoeff2() - _splitterv_down->GetSashSize();
-    Freeze();
-    _splitterv_down->SplitVertically(_actPanel, _actCode);
-    _splitterv_down->SetSashPosition(_actsWidth);
-    Thaw();
-
     _splitterv_down->SetBackgroundColour(settings->GetBaseBackColour());
     _stTextBaseActions->SetForegroundColour(settings->GetBaseFontColour());
     _stTextBaseActions->SetLabel(_("Base actions:"));
@@ -77,54 +75,49 @@ void LocationActions::Update(bool isFromObservable)
 
 void LocationActions::SaveAction()
 {
-    _actPanel->GetActionsListBox()->SaveActionData();
+    _actList->SaveActionData();
 }
 
 void LocationActions::LoadAllActions()
 {
-    _actPanel->GetActionsListBox()->LoadAllActions();
-    _actPanel->EnableButtons();
+    _actList->LoadAllActions();
 }
 
 void LocationActions::Clear()
 {
-    _actPanel->GetActionsListBox()->DeleteAllActions();
-    _actPanel->EnableButtons();
+    _actList->DeleteAllActions();
 }
 
 size_t LocationActions::AddActionToList(const wxString& name)
 {
-    size_t index = _actPanel->GetActionsListBox()->AddAction(name);
-    _actPanel->EnableButtons();
-    return index;
+    return _actList->AddAction(name);
 }
 
 void LocationActions::DeleteActionFromList(size_t actIndex)
 {
-    _actPanel->GetActionsListBox()->DeleteAction(actIndex);
-    _actPanel->EnableButtons();
+    _actList->DeleteAction(actIndex);
 }
 
 long LocationActions::GetSelectedAction()
 {
-    return _actPanel->GetActionsListBox()->GetSelection();
+    return _actList->GetSelection();
 }
 
 void LocationActions::RenameActionInList(size_t index, const wxString& name)
 {
-    _actPanel->GetActionsListBox()->SetString(index, name);
+    _actList->SetString(index, name);
 }
 
 bool LocationActions::IsActionsListEmpty()
 {
-    return !_actPanel->GetActionsListBox()->GetCount();
+    return !_actList->GetCount();
 }
 
 void LocationActions::SelectActionInList(size_t actIndex)
 {
-    _actPanel->GetActionsListBox()->SetFocus();
+    _actList->SetFocus();
     if (GetSelectedAction() != (long)actIndex)
-        _actPanel->GetActionsListBox()->Select(actIndex);
+        _actList->Select(actIndex);
 }
 
 void LocationActions::SelectPicturePathString(long startPos, long lastPos)
@@ -154,12 +147,12 @@ void LocationActions::ReplaceActionCodeString(long start, long end, const wxStri
 
 void LocationActions::MoveActionTo(size_t actIndex, size_t moveTo)
 {
-    _actPanel->GetActionsListBox()->MoveItemTo(actIndex, moveTo);
+    _actList->MoveItemTo(actIndex, moveTo);
 }
 
 void LocationActions::RefreshActions()
 {
-    _actPanel->GetActionsListBox()->RefreshActions();
+    _actList->RefreshActions();
 }
 
 void LocationActions::SetFocusOnActionCode()

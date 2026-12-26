@@ -29,6 +29,7 @@ LocationPage::LocationPage(wxAuiNotebook *owner, IControls *controls) : wxPanel(
     _settings = _controls->GetSettings();
     _descWidth = _actsHeight = -1;
     _isFixed = false;
+    SetSize(owner->GetClientSize());
 
     _splitterh = new wxSplitterWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_THIN_SASH);
 
@@ -46,11 +47,14 @@ LocationPage::LocationPage(wxAuiNotebook *owner, IControls *controls) : wxPanel(
     wxSizer *sizerMain = new wxBoxSizer(wxVERTICAL);
     sizerMain->Add(_splitterh, 1, wxGROW);
 
-    SetSizerAndFit(sizerMain);
+    SetSizer(sizerMain);
     SetAutoLayout(true);
-    FitInside();
+    Layout();
 
     Update();
+    LocDescVisible(_settings->GetLocDescVisible());
+    LocActsVisible(_settings->GetLocActsVisible());
+
     _descWidth = _actsHeight = -1;
 
     _settings->AddObserver(this);
@@ -67,8 +71,6 @@ void LocationPage::Update(bool isFromObservable)
     SetBackgroundColour(backColor);
     _splitterh->SetBackgroundColour(backColor);
     _splitterv_up->SetBackgroundColour(backColor);
-    LocDescVisible(_settings->GetLocDescVisible());
-    LocActsVisible(_settings->GetLocActsVisible());
     Refresh();
 }
 

@@ -109,9 +109,9 @@ void Settings::InitSettings()
     _firstLocName = wxEmptyString;
     _toShowLocsIcons = true;
     _toCollapseCode = false;
-    _heightsCoeff = 0.6;
-    _widthsCoeff1 = 0.3;
-    _widthsCoeff2 = 0.25;
+    _heightsPercent = 60;
+    _widthsPercent1 = 30;
+    _widthsPercent2 = 25;
     _tabSize = 4;
     _idLang = wxLANGUAGE_DEFAULT;
 
@@ -144,7 +144,6 @@ void Settings::PostInitLocaleSettings()
 void Settings::LoadSettings()
 {
     wxString langName;
-    int coeff;
     if (!wxFileExists(_currentConfigPath)) return;
 
     wxFileConfig cfg(wxEmptyString, wxEmptyString, _currentConfigPath);
@@ -158,12 +157,9 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Pos/Height"), &_frameHeight);
     cfg.Read(wxT("Pos/Maximize"), &_isFrameMaximized);
     cfg.Read(wxT("Pos/ShowStatusBar"), &_toShowStatusBar);
-    if (cfg.Read(wxT("Pos/HeightsCoef"), &coeff))
-        _heightsCoeff = (double) coeff / 100;
-    if (cfg.Read(wxT("Pos/WidthsCoef1"), &coeff))
-        _widthsCoeff1 = (double) coeff / 100;
-    if (cfg.Read(wxT("Pos/WidthsCoef2"), &coeff))
-        _widthsCoeff2 = (double) coeff / 100;
+    cfg.Read(wxT("Pos/HeightsCoef"), &_heightsPercent);
+    cfg.Read(wxT("Pos/WidthsCoef1"), &_widthsPercent1);
+    cfg.Read(wxT("Pos/WidthsCoef2"), &_widthsPercent2);
     cfg.Read(wxT("Pos/Panels"), &_panelsConfig);
     cfg.Read(wxT("OptionsDialog/Width"), &_optionsDialogWidth);
     cfg.Read(wxT("OptionsDialog/Height"), &_optionsDialogHeight);
@@ -229,7 +225,6 @@ void Settings::LoadSettings()
 
 void Settings::SaveSettings()
 {
-    int coeff;
     wxString langName = wxLocale::GetLanguageCanonicalName(_idLang);
 
     wxFileConfig cfg(wxEmptyString, wxEmptyString, _currentConfigPath);
@@ -244,12 +239,9 @@ void Settings::SaveSettings()
     cfg.Write(wxT("Pos/Height"), _frameHeight);
     cfg.Write(wxT("Pos/Maximize"), _isFrameMaximized);
     cfg.Write(wxT("Pos/ShowStatusBar"), _toShowStatusBar);
-    coeff = (int) (_heightsCoeff * 100);
-    cfg.Write(wxT("Pos/HeightsCoef"), coeff);
-    coeff = (int) (_widthsCoeff1 * 100);
-    cfg.Write(wxT("Pos/WidthsCoef1"), coeff);
-    coeff = (int) (_widthsCoeff2 * 100);
-    cfg.Write(wxT("Pos/WidthsCoef2"), coeff);
+    cfg.Write(wxT("Pos/HeightsCoef"), _heightsPercent);
+    cfg.Write(wxT("Pos/WidthsCoef1"), _widthsPercent1);
+    cfg.Write(wxT("Pos/WidthsCoef2"), _widthsPercent2);
     cfg.Write(wxT("Pos/Panels"), _panelsConfig);
     cfg.Write(wxT("OptionsDialog/Width"), _optionsDialogWidth);
     cfg.Write(wxT("OptionsDialog/Height"), _optionsDialogHeight);

@@ -532,6 +532,24 @@ msgstr "Точное совпадение"
 msgid "Max location size: %i characters\n"
 msgstr "Максимальный размер локации: %i символ(а/ов)\n"
 
+msgid "Move &up"
+msgstr "Переместить &вверх"
+
+msgid "Move do&wn"
+msgstr "Переместить в&низ"
+
+msgid "Move down"
+msgstr "Переместить вниз"
+
+msgid "Move the selected action down"
+msgstr "Переместить действие вниз"
+
+msgid "Move the selected action up"
+msgstr "Переместить действие вверх"
+
+msgid "Move up"
+msgstr "Переместить вверх"
+
 msgid "New search"
 msgstr "Начать заново"
 
@@ -642,8 +660,14 @@ msgstr "Запоминать игру при выходе"
 msgid "Remove the \"%s\" folder?"
 msgstr "Желаете удалить папку %s?"
 
+msgid "Remove the action \"%s\"?"
+msgstr "Желаете удалить действие %s?"
+
 msgid "Remove the location \"%s\"?"
 msgstr "Желаете удалить локацию %s?"
+
+msgid "Remove action"
+msgstr "Удалить действие"
 
 msgid "Remove all actions"
 msgstr "Удалить все действия"

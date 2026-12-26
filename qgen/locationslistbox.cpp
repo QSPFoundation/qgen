@@ -125,7 +125,6 @@ void LocationsListBox::OnRightClick(wxMouseEvent &event)
     menu.AppendSeparator();
     menu.Append(ID_LOC_EXPAND, _("Expand all"));
     menu.Append(ID_LOC_COLLAPSE, _("Collapse all"));
-    _controls->UpdateMenuItems(&menu);
     PopupMenu(&menu);
 }
 

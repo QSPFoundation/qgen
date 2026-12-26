@@ -48,11 +48,13 @@ IMPLEMENT_CLASS(ToolBar, wxAuiToolBar)
 BEGIN_EVENT_TABLE(ToolBar, wxAuiToolBar)
     EVT_MOTION(ToolBar::OnMotion)
     EVT_LEAVE_WINDOW(ToolBar::OnLeaveWindow)
+    EVT_UPDATE_UI(ID_LOC_PASTE, ToolBar::OnUpdatePasteTool)
 END_EVENT_TABLE()
 
 ToolBar::ToolBar(wxWindow *parent, wxWindowID id, IControls *controls) : wxAuiToolBar(parent, id)
 {
     _controls = controls;
+    SetExtraStyle(GetExtraStyle() | wxWS_EX_PROCESS_UI_UPDATES);
     SetToolBitmapSize(wxSize(24, 24));
     AddTool(ID_LOC_CREATE, wxEmptyString, wxBitmapBundle());
     AddTool(ID_LOC_RENAME, wxEmptyString, wxBitmapBundle());
@@ -126,4 +128,10 @@ void ToolBar::OnLeaveWindow(wxMouseEvent &evt)
 {
     wxAuiToolBar::OnLeaveWindow(evt);
     _controls->SetStatusText(wxEmptyString);
+}
+
+void ToolBar::OnUpdatePasteTool(wxUpdateUIEvent &event)
+{
+    // Reading the clipboard in idle time is too slow
+    event.Enable(true);
 }

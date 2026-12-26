@@ -27,6 +27,7 @@ IMPLEMENT_CLASS(ActionsListBox, wxHtmlListBox)
 BEGIN_EVENT_TABLE(ActionsListBox, wxHtmlListBox)
     EVT_KEY_DOWN(ActionsListBox::OnKeyDown)
     EVT_RIGHT_DOWN(ActionsListBox::OnRightClick)
+    EVT_LEFT_DOWN(ActionsListBox::OnMouseLeftDown)
     EVT_MOTION(ActionsListBox::OnMouseMove)
     EVT_MOUSE_CAPTURE_LOST(ActionsListBox::OnMouseCaptureLost)
     EVT_LEFT_UP(ActionsListBox::OnMouseLeftUp)
@@ -136,17 +137,17 @@ void ActionsListBox::OnRightClick(wxMouseEvent& event)
 {
     wxMenu menu;
     long ind = VirtualHitTest(event.GetY());
+    SetFocus();
     if (ind >= 0 && ind != _prevActionIndex)
-    {
-        SetFocus();
         Select(ind);
-    }
     menu.Append(ID_ACTION_ADD, _("Create..."));
     menu.Append(ID_ACTION_REN, _("Rename..."));
     menu.Append(ID_ACTION_DEL, _("Delete"));
     menu.AppendSeparator();
+    menu.Append(ID_ACTION_MOVEUP, _("Move up"));
+    menu.Append(ID_ACTION_MOVEDOWN, _("Move down"));
+    menu.AppendSeparator();
     menu.Append(ID_ACTION_DELALL, _("Delete all"));
-    _controls->UpdateMenuItems(&menu);
     PopupMenu(&menu);
 }
 
@@ -401,15 +402,19 @@ void ActionsListBox::RefreshActions()
     RefreshAll();
 }
 
-void ActionsListBox::OnMouseMove(wxMouseEvent &event)
+void ActionsListBox::OnMouseLeftDown(wxMouseEvent &event)
 {
-    int item = VirtualHitTest(event.GetY());
-    if (!_isDragging && event.ButtonIsDown(wxMOUSE_BTN_LEFT) && item >= 0)
+    _draggedAction = VirtualHitTest(event.GetY());
+    if (_draggedAction >= 0) CaptureMouse();
+    event.Skip();
+}
+
+void ActionsListBox::OnMouseMove(wxMouseEvent &WXUNUSED(event))
+{
+    if (!_isDragging && HasCapture())
     {
-        _draggedAction = item;
         _isDragging = true;
         SetCursor(wxCursor(wxCURSOR_HAND));
-        CaptureMouse();
     }
 }
 
@@ -421,11 +426,14 @@ void ActionsListBox::OnMouseCaptureLost(wxMouseCaptureLostEvent &WXUNUSED(event)
 
 void ActionsListBox::OnMouseLeftUp(wxMouseEvent &event)
 {
-    if (_isDragging)
+    if (HasCapture())
     {
-        int item = VirtualHitTest(event.GetY());
-        if (item >= 0 && item != _draggedAction)
-            _controls->MoveActionTo(_locPage->GetLocationIndex(), _draggedAction, item);
+        if (GetClientRect().Contains(event.GetPosition()))
+        {
+            int item = VirtualHitTest(event.GetY());
+            if (item >= 0 && item != _draggedAction)
+                _controls->MoveActionTo(_locPage->GetLocationIndex(), _draggedAction, item);
+        }
         ReleaseMouse();
         SetCursor(wxNullCursor);
         _isDragging = false;

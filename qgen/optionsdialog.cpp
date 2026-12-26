@@ -838,9 +838,9 @@ void OptionsDialog::ApplySettings()
     _settings->SetShowHiddenChars(_chkShowHiddenChars->GetValue());
     _settings->SetShowCallTips(_chkShowCallTips->GetValue());
     _settings->SetHighlightBrackets(_chkHighlightBrackets->GetValue());
-    _settings->SetHeightsCoeff((double)_spnHeights->GetValue() / 100);
-    _settings->SetWidthsCoeff1((double)_spnWidth1->GetValue() / 100);
-    _settings->SetWidthsCoeff2((double)_spnWidth2->GetValue() / 100);
+    _settings->SetHeightsPercent(_spnHeights->GetValue());
+    _settings->SetWidthsPercent1(_spnWidth1->GetValue());
+    _settings->SetWidthsPercent2(_spnWidth2->GetValue());
     _settings->SetTabSize(_spnTabSize->GetValue());
     _settings->SetCurrentHelpPath(_txtPathHelp->GetValue());
     _settings->SetCurrentPlayerPath(_txtPathPlayer->GetValue());
@@ -896,9 +896,9 @@ void OptionsDialog::InitOptionsDialog()
     _chkShowCallTips->SetValue(_settings->GetShowCallTips());
     _chkHighlightBrackets->SetValue(_settings->GetHighlightBrackets());
 
-    _spnHeights->SetValue(_settings->GetHeightsCoeff() * 100);
-    _spnWidth1->SetValue(_settings->GetWidthsCoeff1() * 100);
-    _spnWidth2->SetValue(_settings->GetWidthsCoeff2() * 100);
+    _spnHeights->SetValue(_settings->GetHeightsPercent());
+    _spnWidth1->SetValue(_settings->GetWidthsPercent1());
+    _spnWidth2->SetValue(_settings->GetWidthsPercent2());
     _spnTabSize->SetValue(_settings->GetTabSize());
 
     _txtPathHelp->SetValue(_settings->GetCurrentHelpPath());

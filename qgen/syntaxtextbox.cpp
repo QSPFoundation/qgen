@@ -320,7 +320,6 @@ void SyntaxTextBox::OnRightClick(wxMouseEvent& event)
             menu.AppendSeparator();
             menu.Append(ID_LOC_JUMPLOC, _("Go to selected location"));
         }
-        _controls->UpdateMenuItems(&menu);
         PopupMenu(&menu);
     }
 }
