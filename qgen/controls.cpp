@@ -1054,10 +1054,7 @@ void Controls::ReplaceAllSearchStrings(const wxString &str, const wxString &repl
     while (FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward))
     {
         if (!ReplaceSearchString(str, replaceString, isCaseSensitive, isWholeString, isRegExp))
-        {
             ShowFoundString();
-            break;
-        }
         toFindAgain = false;
     }
 }

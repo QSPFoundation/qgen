@@ -93,6 +93,7 @@ void Settings::InitSettings()
 
     _toAutoSave = false;
     _autoSaveInterval = 5;
+    _toAutoSaveOnFocusLoss = false;
     _toShowShortLocsDescs = false;
     _isLocDescVisible = true;
     _isLocActsVisible = true;
@@ -166,6 +167,7 @@ void Settings::LoadSettings()
     cfg.Read(wxT("OptionsDialog/Height"), &_optionsDialogHeight);
     cfg.Read(wxT("General/AutoSave"), &_toAutoSave);
     cfg.Read(wxT("General/AutoSaveTimeInterval"), &_autoSaveInterval);
+    cfg.Read(wxT("General/AutoSaveOnFocusLoss"), &_toAutoSaveOnFocusLoss);
     cfg.Read(wxT("General/ShowShortLocsDescs"), &_toShowShortLocsDescs);
     cfg.Read(wxT("General/LocDescVisible"), &_isLocDescVisible);
     cfg.Read(wxT("General/LocActsVisible"), &_isLocActsVisible);
@@ -249,6 +251,7 @@ void Settings::SaveSettings()
     cfg.Write(wxT("OptionsDialog/Height"), _optionsDialogHeight);
     cfg.Write(wxT("General/AutoSave"), _toAutoSave);
     cfg.Write(wxT("General/AutoSaveTimeInterval"), _autoSaveInterval);
+    cfg.Write(wxT("General/AutoSaveOnFocusLoss"), _toAutoSaveOnFocusLoss);
     cfg.Write(wxT("General/ShowShortLocsDescs"), _toShowShortLocsDescs);
     cfg.Write(wxT("General/LocDescVisible"), _isLocDescVisible);
     cfg.Write(wxT("General/LocActsVisible"), _isLocActsVisible);

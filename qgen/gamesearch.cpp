@@ -110,12 +110,6 @@ int GameSearch::GetMovedPos(const wxString &oldText, const wxString &newText, in
     return wxMin(pos, newEnd);
 }
 
-wxString GameSearch::GetNextRegExp(const wxString &expr)
-{
-    /* The regexp has to check the previous character, but it can't be in the match */
-    return wxT("(?<=.)(?:") + expr + wxT(")");
-}
-
 wxString GameSearch::GetRegExpReplacement(const wxString &replaceString)
 {
     /* wxRegEx inserts the whole match for an unescaped & */
@@ -270,6 +264,20 @@ bool GameSearch::IsWholeWord(const wxString &text, size_t start, size_t length)
         (end >= text.length() || QSP_STRCHR(QSP_DELIMS, text[end]));
 }
 
+bool GameSearch::CompileRegExp(const wxString &expr, bool isCaseSensitive)
+{
+    int flags = (isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
+    /* (*UCP) makes \w, \d, \s and \b follow Unicode */
+    wxString firstExpr(wxT("(*UCP)") + expr);
+    /* The regexp has to check the previous character, but it can't be in the match */
+    wxString nextExpr(wxT("(*UCP)(?<=.)(?:") + expr + wxT(")"));
+    if (!wxRegEx(firstExpr, flags).IsValid() || !wxRegEx(nextExpr, flags).IsValid())
+        return false;
+    _regExp.Compile(firstExpr, flags);
+    _nextRegExp.Compile(nextExpr, flags);
+    return true;
+}
+
 const wxRegEx &GameSearch::GetRegExp(size_t startInd) const
 {
     return (startInd > 0 ? _nextRegExp : _regExp);
@@ -348,12 +356,8 @@ SearchStatus GameSearch::Find(const wxString &str, bool toFindAgain, bool isCase
 {
     if (isRegExp)
     {
-        int flags = (isCaseSensitive ? wxRE_DEFAULT : wxRE_DEFAULT | wxRE_ICASE);
-        wxString nextStr(GetNextRegExp(str));
-        if (!wxRegEx(str, flags).IsValid() || !wxRegEx(nextStr, flags).IsValid())
+        if (!CompileRegExp(str, isCaseSensitive))
             return SEARCH_BADREGEXP;
-        _regExp.Compile(str, flags);
-        _nextRegExp.Compile(nextStr, flags);
     }
     else
         _textToFind = (isCaseSensitive ? str : str.Upper());

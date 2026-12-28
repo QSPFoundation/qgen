@@ -107,7 +107,7 @@ void SearchDialog::OnSettingsUpdated(bool isFromObservable)
     _chkMatchCase->SetLabel(_("Match case"));
     _chkWholeWord->SetLabel(_("Search only word"));
     _chkRegEx->SetLabel(_("Regular expression"));
-    _chkBackward->SetLabel(_("Search backwards"));
+    _chkBackward->SetLabel(_("Search backward"));
     _btnSearchAgain->SetLabel(_("New search"));
     _btnNextSearch->SetLabel(_("Continue search"));
     _btnSkipLoc->SetLabel(_("Skip location"));

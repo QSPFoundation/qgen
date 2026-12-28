@@ -95,6 +95,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, IControls *controls, int style) :
     wxFlexGridSizer *topSizerGeneral = new wxFlexGridSizer(2);
 
     _chkAutoSave = new wxCheckBox(_general, ID_AUTO_SAVE, wxEmptyString);
+    _chkAutoSaveOnFocusLoss = new wxCheckBox(_general, wxID_ANY, wxEmptyString);
     _chkFirstLoc = new wxCheckBox(_general, ID_FIRST_LOC, wxEmptyString);
     _chkDescOfLoc = new wxCheckBox(_general, wxID_ANY, wxEmptyString);
     _chkOpeningLoc = new wxCheckBox(_general, wxID_ANY, wxEmptyString);
@@ -121,6 +122,8 @@ OptionsDialog::OptionsDialog(wxFrame *parent, IControls *controls, int style) :
 
     topSizerGeneral->Add(_chkAutoSave, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
     topSizerGeneral->Add(sizerAutoSave, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
+    topSizerGeneral->Add(_chkAutoSaveOnFocusLoss, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
+    topSizerGeneral->AddStretchSpacer(0);
     topSizerGeneral->Add(_chkFirstLoc, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
     topSizerGeneral->Add(_txtFirstLocName, 0, wxALL|wxALIGN_CENTER_VERTICAL, 2);
     topSizerGeneral->Add(_chkDescOfLoc, 1, wxALL|wxALIGN_CENTER_VERTICAL|wxGROW, 5);
@@ -516,6 +519,7 @@ void OptionsDialog::ReCreateGUI()
     // Page General
     _notebook->SetPageText(0, _("General"));
     _chkAutoSave->SetLabel(_("Auto save every"));
+    _chkAutoSaveOnFocusLoss->SetLabel(_("Auto save when switching to another app"));
     _chkFirstLoc->SetLabel(_("Auto create first location:"));
     _chkDescOfLoc->SetLabel(_("Show short location descriptions"));
     _chkOpeningLoc->SetLabel(_("Open a location after creation"));
@@ -771,6 +775,7 @@ void OptionsDialog::ApplySettings()
 
     _settings->SetAutoSave(_chkAutoSave->GetValue());
     _settings->SetAutoSaveInterval(_spnAutoSaveMin->GetValue());
+    _settings->SetAutoSaveOnFocusLoss(_chkAutoSaveOnFocusLoss->GetValue());
     _settings->SetShowShortLocsDescs(_chkDescOfLoc->GetValue());
     _settings->SetLocDescVisible(_chkLocDescVisible->GetValue());
     _settings->SetLocActsVisible(_chkLocActsVisible->GetValue());
@@ -827,6 +832,7 @@ void OptionsDialog::InitOptionsDialog()
 {
     _chkAutoSave->SetValue(_settings->GetAutoSave());
     _spnAutoSaveMin->SetValue(_settings->GetAutoSaveInterval());
+    _chkAutoSaveOnFocusLoss->SetValue(_settings->GetAutoSaveOnFocusLoss());
     _chkDescOfLoc->SetValue(_settings->GetShowShortLocsDescs());
     _chkLocDescVisible->SetValue(_settings->GetLocDescVisible());
     _chkLocActsVisible->SetValue(_settings->GetLocActsVisible());

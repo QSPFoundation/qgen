@@ -175,6 +175,9 @@ msgstr "Auto create first location:"
 msgid "Auto save every"
 msgstr "Auto save every"
 
+msgid "Auto save when switching to another app"
+msgstr "Auto save when switching to another app"
+
 msgid "Average number of actions per location: %.2f\n"
 msgstr "Average number of actions per location: %.2f\n"
 
@@ -759,8 +762,8 @@ msgstr "Save game into another file... (Ctrl+W)"
 msgid "Save text file"
 msgstr "Save text file"
 
-msgid "Search backwards"
-msgstr "Search backwards"
+msgid "Search backward"
+msgstr "Search backward"
 
 msgid "Search only word"
 msgstr "Search only word"

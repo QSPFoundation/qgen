@@ -79,6 +79,7 @@
         bool _isFrameMaximized;
         bool _toShowStatusBar;
         bool _toAutoSave;
+        bool _toAutoSaveOnFocusLoss;
         bool _toShowShortLocsDescs;
         bool _isLocDescVisible;
         bool _isLocActsVisible;
@@ -129,6 +130,8 @@
         wxString GetFirstLocName() const { return _firstLocName; }
         void SetAutoSave(bool status) { _toAutoSave = status; }
         bool GetAutoSave() const { return _toAutoSave; }
+        void SetAutoSaveOnFocusLoss(bool status) { _toAutoSaveOnFocusLoss = status; }
+        bool GetAutoSaveOnFocusLoss() const { return _toAutoSaveOnFocusLoss; }
         void SetShowShortLocsDescs(bool status) { _toShowShortLocsDescs = status; }
         bool GetShowShortLocsDescs() const { return _toShowShortLocsDescs; }
         void SetLocDescVisible(bool status) { _isLocDescVisible = status; }

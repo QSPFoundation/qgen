@@ -175,6 +175,9 @@ msgstr "Название начальной локации:"
 msgid "Auto save every"
 msgstr "Автосохранение каждые"
 
+msgid "Auto save when switching to another app"
+msgstr "Автосохранение при переключении в другое приложение"
+
 msgid "Average number of actions per location: %.2f\n"
 msgstr "Среднее число базовых действий на 1 локацию: %.2f\n"
 
@@ -759,7 +762,7 @@ msgstr "Сохранить игру под другим именем... (Ctrl+W)
 msgid "Save text file"
 msgstr "Сохранить файл"
 
-msgid "Search backwards"
+msgid "Search backward"
 msgstr "Искать назад"
 
 msgid "Search only word"

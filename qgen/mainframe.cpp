@@ -118,6 +118,8 @@ MainFrame::MainFrame(IControls *controls) :
 {
     Bind(wxEVT_WEBREQUEST_STATE, &MainFrame::OnVersionRequestState, this);
 
+    wxTheApp->Bind(wxEVT_ACTIVATE_APP, &MainFrame::OnActivateApp, this);
+
     _controls = controls;
     Create(wxSize(640, 480), wxDEFAULT_FRAME_STYLE);
     _timerUpdTitle.Start(500);
@@ -131,6 +133,8 @@ MainFrame::MainFrame(IControls *controls) :
 MainFrame::~MainFrame()
 {
     _controls->GetSettings()->RemoveObserver(this);
+    wxTheApp->Unbind(wxEVT_ACTIVATE_APP, &MainFrame::OnActivateApp, this);
+
     _manager.UnInit();
 }
 
@@ -140,7 +144,7 @@ bool MainFrame::Create(const wxSize &size, long style)
     if (res)
     {
 #ifdef __WXMSW__
-        SetIcon(wxICON(qgen));
+        SetIcons(wxIconBundle(wxT("qgen"), NULL));
 #endif
         SetMinSize(wxSize(550, 300));
         DragAcceptFiles(true);
@@ -461,6 +465,14 @@ void MainFrame::OnActivate(wxActivateEvent &event)
 {
     event.Skip();
     if (!event.GetActive()) _locListBox->HideTip();
+}
+
+void MainFrame::OnActivateApp(wxActivateEvent &event)
+{
+    event.Skip();
+    if (event.GetActive()) return;
+    if (_controls->GetSettings()->GetAutoSaveOnFocusLoss() && wxModalDialogHook::GetOpenCount() == 0)
+        CallAfter(&MainFrame::AutoSave);
 }
 
 void MainFrame::OnDropFiles(wxDropFilesEvent &event)
@@ -945,13 +957,7 @@ void MainFrame::OnUpdateCommand(wxUpdateUIEvent &event)
 
 void MainFrame::OnTimerAutoSave(wxTimerEvent &WXUNUSED(event))
 {
-    if (!_controls->HasGameFile() || _controls->SaveGameWithCheck())
-        _isAutoSaveFailed = false;
-    else if (!_isAutoSaveFailed && !wxWindow::GetCapture())
-    {
-        _isAutoSaveFailed = true;
-        _controls->ShowMessage(QGEN_MSG_CANTSAVEGAME);
-    }
+    AutoSave();
     _timerAutoSave.StartOnce();
 }
 
@@ -995,6 +1001,20 @@ bool MainFrame::CloseCurrentGame()
         return false;
     }
     return true;
+}
+
+void MainFrame::AutoSave()
+{
+    if (wxTheApp->IsScheduledForDestruction(this))
+        return;
+
+    if (!_controls->HasGameFile() || _controls->SaveGameWithCheck())
+        _isAutoSaveFailed = false;
+    else if (!_isAutoSaveFailed && !wxWindow::GetCapture())
+    {
+        _isAutoSaveFailed = true;
+        _controls->ShowMessage(QGEN_MSG_CANTSAVEGAME);
+    }
 }
 
 void MainFrame::OpenGame(const wxString &path)

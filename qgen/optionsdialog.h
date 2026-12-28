@@ -122,6 +122,7 @@
         wxNotebookPage *_hotkeys;
 
         wxCheckBox * _chkAutoSave;
+        wxCheckBox * _chkAutoSaveOnFocusLoss;
         wxCheckBox * _chkDescOfLoc;
         wxCheckBox * _chkOpeningLoc;
         wxCheckBox * _chkOpeningAct;

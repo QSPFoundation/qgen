@@ -131,6 +131,7 @@
         void OnExit(wxCommandEvent &event);
         void OnQuit(wxCloseEvent &event);
         void OnActivate(wxActivateEvent &event);
+        void OnActivateApp(wxActivateEvent &event);
         void OnDropFiles(wxDropFilesEvent &event);
         void OnSysColourChanged(wxSysColourChangedEvent &event);
         void OnChmHelp(wxCommandEvent &event);
@@ -198,6 +199,7 @@
         void LoadLayout();
         void SaveLayout();
         bool CloseCurrentGame();
+        void AutoSave();
         bool SelectTxt2Gam();
         void TogglePaneVisibility(const wxString &paneName);
         virtual bool TryBefore(wxEvent &event);

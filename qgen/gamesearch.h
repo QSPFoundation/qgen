@@ -87,7 +87,6 @@
         static size_t GetPrevPos(const wxString &text, size_t pos);
         static int GetForwardPos(const wxString &text, const SearchResult &res);
         static int GetMovedPos(const wxString &oldText, const wxString &newText, int pos);
-        static wxString GetNextRegExp(const wxString &expr);
         static wxString GetRegExpReplacement(const wxString &replaceString);
         static bool IsWholeWord(const wxString &text, size_t start, size_t length);
         size_t GetFieldsCount() const;
@@ -99,6 +98,7 @@
         bool EnterNextLocation();
         bool MoveToNextField();
         bool FindInField();
+        bool CompileRegExp(const wxString &expr, bool isCaseSensitive);
         const wxRegEx &GetRegExp(size_t startInd) const;
         SearchResult MatchRegExp(const wxString &text, size_t startInd) const;
         SearchResult FindFrom(const wxString &text, const wxString &source, size_t startInd) const;
