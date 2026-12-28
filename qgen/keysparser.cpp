@@ -22,9 +22,6 @@
 #ifdef __WXMSW__
 
 #include "keysparser.h"
-#include "wx/arrimpl.cpp"
-
-WX_DEFINE_OBJARRAY(KeysArray);
 
 KeysParser::KeysParser(HotkeysStore *hotKeysStore)
 {
@@ -65,6 +62,10 @@ void KeysParser::InitKeysTable()
     _keysTable["F10"] = VK_F10;
     _keysTable["F11"] = VK_F11;
     _keysTable["F12"] = VK_F12;
+    for (wxChar key = wxT('A'); key <= wxT('Z'); ++key)
+        _keysTable[wxString(key)] = key;
+    for (wxChar key = wxT('0'); key <= wxT('9'); ++key)
+        _keysTable[wxString(key)] = key;
 }
 
 KeysParser::~KeysParser()
@@ -132,16 +133,14 @@ void KeysParser::OnKeysPress(const wxString &text)
     INPUT inputs[9];
     memset(inputs, 0, sizeof(inputs));
     wxArrayString strs = wxSplit(text.Upper(), wxT('+'));
-    int length, code, count = 0;
+    int code, count = 0;
     wxString str;
     bool hasEvent = false;
     for (size_t i = 0; i < strs.GetCount(); ++i)
     {
         if (count >= 9) break;
         str = strs[i].Trim().Trim(false);
-        length = str.length();
-        if (length == 0) continue;
-        code = (length > 1 ? _keysTable[str] : str[0]);
+        code = _keysTable[str];
         switch (code)
         {
         case 0xFF:

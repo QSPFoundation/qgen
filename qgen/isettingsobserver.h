@@ -19,19 +19,15 @@
 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
 */
 
-#include "initevent.h"
+#ifndef _QGEN_ISETTINGSOBSERVER_H_
+    #define _QGEN_ISETTINGSOBSERVER_H_
 
-DEFINE_EVENT_TYPE(EVT_INIT)
+    class ISettingsObserver
+    {
+    public:
+        virtual ~ISettingsObserver() {}
 
-IMPLEMENT_DYNAMIC_CLASS(InitEvent, wxEvent)
+        virtual void OnSettingsUpdated(bool isFromObservable) = 0;
+    };
 
-InitEvent::InitEvent()
-{
-    m_eventType = EVT_INIT;
-}
-
-InitEvent::InitEvent(const InitEvent& event)
-{
-    m_eventType = event.m_eventType;
-    _initString = event._initString;
-}
+#endif

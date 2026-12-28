@@ -82,7 +82,6 @@
 
     struct FontConfig
     {
-        int ComponentId;
         SyntaxType Type;
         wxString DescriptionKey;
         wxButton *SelectButton;
@@ -93,7 +92,6 @@
 
     struct ColorConfig
     {
-        int ComponentId;
         SyntaxType Type;
         wxString DescriptionKey;
         wxButton *SelectButton;
@@ -218,6 +216,7 @@
         void ApplySyntaxColorSettings();
         void UpdateFontColor(SyntaxType syntaxType, const wxColour& color);
         void UpdateFontBackgroundColor(const wxColour& color, const wxColour& altColor);
+        bool SelectColor(wxWindow *colorSample);
 
         void OnColorSelect(wxCommandEvent &event);
         void OnDefaultColors(wxCommandEvent &event);
@@ -232,7 +231,6 @@
         void OnEditHotKey(wxCommandEvent &event);
         void OnDeleteHotKey(wxCommandEvent &event);
         void OnDblClickHotKeysList(wxListEvent &event);
-        void OnCloseDialog(wxCloseEvent &event);
 
         void InitOptionsDialog();
         void ApplySettings();
@@ -242,7 +240,7 @@
         void UpdateLanguagesList();
         void ReCreateGUI();
     public:
-        OptionsDialog(wxFrame *parent, const wxString& title, IControls *controls, int style = wxCAPTION|wxCLOSE_BOX|wxRESIZE_BORDER);
+        OptionsDialog(wxFrame *parent, IControls *controls, int style = wxCAPTION|wxCLOSE_BOX|wxRESIZE_BORDER);
         ~OptionsDialog();
     };
 

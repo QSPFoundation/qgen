@@ -37,7 +37,7 @@
         ID_TEXT_REPL
     };
 
-    class SearchDialog : public wxDialog
+    class SearchDialog : public wxDialog, public ISettingsObserver
     {
         DECLARE_CLASS(SearchDialog)
         DECLARE_EVENT_TABLE()
@@ -59,7 +59,10 @@
         void AddSearchText(const wxString &text);
         void AddReplaceText(const wxString &text);
     public:
-        SearchDialog(wxWindow *parent, const wxString& title, IControls *controls, int style = 0);
+        SearchDialog(wxWindow *parent, IControls *controls, int style = 0);
+        ~SearchDialog();
+
+        void OnSettingsUpdated(bool isFromObservable = false);
 
         bool Show(bool show = true);
         wxString GetTextToSearch() const;

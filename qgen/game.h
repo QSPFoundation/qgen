@@ -27,62 +27,18 @@
     #include "datacontainer.h"
     #include "utils.h"
 
-    #ifdef _UNICODE
-        typedef wchar_t QSP_CHAR;
-        #define QSP_FMT2(x) L##x
-        #define QSP_FMT(x) QSP_FMT2(x)
-    #else
-        typedef char QSP_CHAR;
-        #define QSP_FMT(x) x
-    #endif
+    typedef wchar_t QSP_CHAR;
+    #define QSP_FMT2(x) L##x
+    #define QSP_FMT(x) QSP_FMT2(x)
 
-    #ifdef _UNICODE
-        #define QSP_STRCPY wcscpy
-        #define QSP_STRNCPY wcsncpy
-        #define QSP_STRLEN wcslen
-        #define QSP_STRSTR wcsstr
-        #define QSP_STRCHR wcschr
-        #define QSP_STRTOL wcstol
-        #define QSP_STRCMP wcscmp
-        #define QSP_STRPBRK wcspbrk
-        #define QSP_ISDIGIT iswdigit
-        #define QSP_CHRLWR towlower
-        #define QSP_CHRUPR towupper
-        #define QSP_STRCOLL wcscmp
-        #define QSP_MBTOSB(a) ((a) % 256)
-        #define QSP_FROM_OS_CHAR(a) qspReverseConvertUC(a, qspCP1251ToUnicodeTable)
-        #define QSP_TO_OS_CHAR(a) qspDirectConvertUC(a, qspCP1251ToUnicodeTable)
-        #define QSP_WCTOB
-        #define QSP_BTOWC
-    #else
-        #define QSP_STRCPY strcpy
-        #define QSP_STRNCPY strncpy
-        #define QSP_STRLEN strlen
-        #define QSP_STRSTR strstr
-        #define QSP_STRCHR strchr
-        #define QSP_STRTOL strtol
-        #define QSP_STRCMP strcmp
-        #define QSP_STRPBRK strpbrk
-        #define QSP_ISDIGIT isdigit
-        #define QSP_MBTOSB
-        #ifdef _WINDOWS
-            #define QSP_FROM_OS_CHAR
-            #define QSP_TO_OS_CHAR
-            #define QSP_WCTOB(a) qspReverseConvertUC(a, qspCP1251ToUnicodeTable)
-            #define QSP_BTOWC(a) qspDirectConvertUC(a, qspCP1251ToUnicodeTable)
-            #define QSP_CHRLWR(a) qspCP1251ToLowerTable[(unsigned char)(a)]
-            #define QSP_CHRUPR(a) qspCP1251ToUpperTable[(unsigned char)(a)]
-            #define QSP_STRCOLL(a, b) qspStrCmpSB(a, b, qspCP1251OrderTable)
-        #else
-            #define QSP_FROM_OS_CHAR(a) qspReverseConvertSB(a, qspCP1251ToKOI8RTable)
-            #define QSP_TO_OS_CHAR(a) qspDirectConvertSB(a, qspCP1251ToKOI8RTable)
-            #define QSP_WCTOB(a) qspReverseConvertUC(a, qspKOI8RToUnicodeTable)
-            #define QSP_BTOWC(a) qspDirectConvertUC(a, qspKOI8RToUnicodeTable)
-            #define QSP_CHRLWR(a) qspKOI8RToLowerTable[(unsigned char)(a)]
-            #define QSP_CHRUPR(a) qspKOI8RToUpperTable[(unsigned char)(a)]
-            #define QSP_STRCOLL(a, b) qspStrCmpSB(a, b, qspKOI8ROrderTable)
-        #endif
-    #endif
+    #define QSP_STRLEN wcslen
+    #define QSP_STRCHR wcschr
+    #define QSP_STRTOL wcstol
+    #define QSP_STRCMP wcscmp
+    #define QSP_FROM_OS_CHAR(a) qspReverseConvertUC(a, qspCP1251ToUnicodeTable)
+    #define QSP_TO_OS_CHAR(a) qspDirectConvertUC(a, qspCP1251ToUnicodeTable)
+    #define QSP_WCTOB
+    #define QSP_BTOWC
 
     #define QSP_LEN(x) (sizeof(x) / sizeof(QSP_CHAR) - 1)
 
@@ -105,7 +61,7 @@
     bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &password, bool merge);
     long qspSaveQuest(const wxString &passwd, Controls *controls, char **buf);
     long qspExportTxt(Controls *controls, char **buf);
-    long qspExportTxt2Gam(const wxString &fileName, Controls *controls);
+    bool qspExportTxt2Gam(const wxString &fileName, Controls *controls);
     bool qspImportTxt2Gam(const wxString &fileName, const wxString &gamePath, Controls *controls);
 
     bool OpenConfigFile(DataContainer *container, const wxString &file);

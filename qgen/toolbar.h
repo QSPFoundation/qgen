@@ -26,7 +26,7 @@
     #include <wx/aui/auibar.h>
     #include "icontrols.h"
 
-    class ToolBar : public wxAuiToolBar, public IObserver
+    class ToolBar : public wxAuiToolBar, public ISettingsObserver
     {
         DECLARE_CLASS(ToolBar)
         DECLARE_EVENT_TABLE()
@@ -39,7 +39,7 @@
         void OnMotion(wxMouseEvent &evt);
         void OnLeaveWindow(wxMouseEvent &evt);
         void OnUpdatePasteTool(wxUpdateUIEvent &event);
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
     };
 
 #endif

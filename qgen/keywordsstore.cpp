@@ -24,9 +24,9 @@
 
 WX_DEFINE_OBJARRAY(KeywordsArray);
 
-int CmpWordsAsc(Keyword **first, Keyword **second)
+int KeywordsStore::CmpWordsAsc(Keyword **first, Keyword **second)
 {
-    return (*first)->word.CmpNoCase((*second)->word);
+    return (*first)->word.Cmp((*second)->word);
 }
 
 bool KeywordsStore::Load(const wxString &filename)

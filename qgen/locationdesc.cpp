@@ -38,7 +38,8 @@ LocationDesc::LocationDesc(wxWindow *owner, ILocationPage *locPage, IControls *c
 
     SetSizerAndFit(sizer);
     SetAutoLayout(true);
-    Update();
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -81,7 +82,7 @@ void LocationDesc::ReplaceString(long start, long end, const wxString& str)
     _text->Replace(start, end, str);
 }
 
-void LocationDesc::Update(bool isFromObservable /*= false*/)
+void LocationDesc::OnSettingsUpdated(bool isFromObservable /*= false*/)
 {
     _stTextDesc->SetForegroundColour(_controls->GetSettings()->GetBaseFontColour());
     _stTextDesc->SetLabel(_("Base description:"));

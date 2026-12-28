@@ -147,6 +147,7 @@ void Settings::LoadSettings()
     if (!wxFileExists(_currentConfigPath)) return;
 
     wxFileConfig cfg(wxEmptyString, wxEmptyString, _currentConfigPath);
+    cfg.SetExpandEnvVars(false);
     cfg.Read(wxT("Paths/Player"), &_currentPlayerPath);
     cfg.Read(wxT("Paths/Help"), &_currentHelpPath);
     cfg.Read(wxT("Paths/Txt2Gam"), &_currentTxt2GamPath);
@@ -211,6 +212,7 @@ void Settings::LoadSettings()
     _hotkeysStore.LoadHotkeysData(cfg);
     _searchDataStore.LoadSearchData(cfg);
 
+    _autoSaveInterval = wxClip(_autoSaveInterval, 1, 60);
     if (langName.IsEmpty())
         _idLang = wxLANGUAGE_DEFAULT;
     else
@@ -293,12 +295,12 @@ void Settings::SaveSettings()
     _searchDataStore.SaveSearchData(cfg);
 }
 
-void Settings::AddObserver(IObserver *obj)
+void Settings::AddObserver(ISettingsObserver *obj)
 {
     _observers.push_back(obj);
 }
 
-void Settings::RemoveObserver(IObserver *obj)
+void Settings::RemoveObserver(ISettingsObserver *obj)
 {
     _observers.remove(obj);
 }
@@ -306,7 +308,7 @@ void Settings::RemoveObserver(IObserver *obj)
 void Settings::NotifyAll()
 {
     for (ObserversList::const_iterator i = _observers.begin(); i != _observers.end(); ++i)
-        (*i)->Update(true);
+        (*i)->OnSettingsUpdated(true);
 }
 
 ColourScheme Settings::GetDefaultColours(bool isDark)

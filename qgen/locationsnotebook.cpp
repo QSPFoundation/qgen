@@ -31,14 +31,14 @@ BEGIN_EVENT_TABLE(LocationsNotebook, wxAuiNotebook)
     EVT_AUINOTEBOOK_PAGE_CLOSE(wxID_ANY, LocationsNotebook::OnClosePage)
     EVT_AUINOTEBOOK_PAGE_CHANGED(wxID_ANY, LocationsNotebook::OnPageChanged)
     EVT_AUINOTEBOOK_TAB_RIGHT_UP(wxID_ANY, LocationsNotebook::OnRightUpClick)
-    EVT_NAVIGATION_KEY(LocationsNotebook::OnNavigationKeyNotebook)
 END_EVENT_TABLE()
 
 LocationsNotebook::LocationsNotebook(wxWindow* parent, wxWindowID id, IControls *controls, long style) :
     wxAuiNotebook(parent, id, wxDefaultPosition, wxDefaultSize, style)
 {
     _controls = controls;
-    Update();
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -142,32 +142,20 @@ void LocationsNotebook::SaveOpenPages()
 
 void LocationsNotebook::OnRightUpClick(wxAuiNotebookEvent &event)
 {
-    if (event.GetEventObject() != this)
-    {
-        event.Skip();
-        return;
-    }
-    int selectedPage = event.GetSelection();
-    if (selectedPage < 0) return;
+    int clickedPage = event.GetSelection();
+    if (clickedPage < 0) return;
     if (wxWindow::GetCapture()) return;
+    SetSelection(clickedPage);
     wxMenu menu;
     menu.Append(ID_TAB_CLOSESELECTED, _("Close selected tab"));
     menu.Append(ID_TAB_CLOSEEXCEPTSELECTED, _("Close all except selected"));
     menu.Append(ID_TAB_CLOSEALL, _("Close all"));
     menu.AppendSeparator();
-    if (((LocationPage *)GetPage(selectedPage))->IsFixed())
+    if (((LocationPage *)GetPage(clickedPage))->IsFixed())
         menu.Append(ID_TAB_FIX, _("Unpin"));
     else
         menu.Append(ID_TAB_FIX, _("Pin tab"));
     PopupMenu(&menu);
-}
-
-void LocationsNotebook::OnNavigationKeyNotebook(wxNavigationKeyEvent &event)
-{
-    if (event.IsWindowChange())
-        AdvanceSelection(event.GetDirection());
-    else
-        wxAuiNotebook::OnNavigationKeyNotebook(event);
 }
 
 void LocationsNotebook::SwitchPageFixed(size_t pageInd)
@@ -179,33 +167,10 @@ void LocationsNotebook::SwitchPageFixed(size_t pageInd)
     SetPageBitmap(pageInd, isFixed ? Icons::GetBitmap(SVG_PIN, 16, _controls->GetSettings()->GetBaseBackColour()) : wxBitmapBundle());
 }
 
-void LocationsNotebook::Update(bool isFromObservable)
+void LocationsNotebook::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     SetArtProvider(new TabArt(settings));
     m_mgr.SetArtProvider(new DockArt(settings));
     m_mgr.Update();
-}
-
-void LocationsNotebook::AdvanceSelection(bool forward)
-{
-    int lastIndex = GetPageCount() - 1;
-    if (lastIndex < 0)
-        return;
-    int currentSelection = GetSelection();
-    if (forward)
-    {
-        if (currentSelection >= 0 && currentSelection < lastIndex)
-            ++currentSelection;
-        else
-            currentSelection = 0;
-    }
-    else
-    {
-        if (currentSelection > 0)
-            --currentSelection;
-        else
-            currentSelection = lastIndex;
-    }
-    SetSelection(currentSelection);
 }

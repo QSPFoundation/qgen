@@ -85,18 +85,7 @@ void OptionsHotkeysDialog::SetHotkeyData(const HotkeyData &hotKeyData)
     _txtInputText->SetValue(_hotkeyData.CommandText);
 }
 
-void OptionsHotkeysDialog::OnHelpHotKeys(wxCommandEvent &event)
+void OptionsHotkeysDialog::OnHelpHotKeys(wxCommandEvent &WXUNUSED(event))
 {
-#ifdef __WXMSW__
-    DesktopWindow desktop;
-    wxCHMHelpController *chmHelp = new wxCHMHelpController(&desktop);
-#else
-    wxExtHelpController *chmHelp = new wxExtHelpController();
-#endif
-    if (_controls->SearchHelpFile())
-    {
-        chmHelp->LoadFile(_controls->GetSettings()->GetCurrentHelpPath());
-        chmHelp->KeywordSearch(wxT("Macros"));
-    }
-    delete chmHelp;
+    _controls->ShowHelp(wxT("Macros"));
 }

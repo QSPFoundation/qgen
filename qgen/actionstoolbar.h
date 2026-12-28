@@ -27,7 +27,7 @@
     #include "icontrols.h"
     #include "actionslistbox.h"
 
-    class ActionsToolBar : public wxAuiToolBar, public IObserver
+    class ActionsToolBar : public wxAuiToolBar, public ISettingsObserver
     {
         DECLARE_CLASS(ActionsToolBar)
         DECLARE_EVENT_TABLE()
@@ -41,7 +41,7 @@
         ActionsToolBar(wxWindow *owner, ActionsListBox *actList, IControls *controls);
         ~ActionsToolBar();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
     };
 
 #endif

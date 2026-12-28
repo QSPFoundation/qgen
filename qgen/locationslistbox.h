@@ -53,13 +53,14 @@
     {
     };
 
-    class LocationsListBox : public wxTreeCtrl, public IObserver
+    class LocationsListBox : public wxTreeCtrl, public ISettingsObserver
     {
         DECLARE_CLASS(LocationsListBox)
         DECLARE_EVENT_TABLE()
     private:
         IControls * _controls;
         Images _statesImages;
+        wxTreeItemId _pressedId;
         wxTreeItemId _draggedId;
         LocationTip * _tip;
         long _draggedType;
@@ -90,7 +91,8 @@
             const LocationIndexTable &locIndexes, wxArrayInt &locsOrder, long *folderPos, long *pos);
         bool IsFolderItem(const wxTreeItemId &id);
         wxTreeItemId AppendLocation(const wxTreeItemId &parent, size_t locIndex);
-        static bool IsMatch(const wxString &name, const wxString &upperFilter);
+        void SaveExpandedFolders();
+        static bool IsMatch(const wxString &upperName, const wxString &upperFilter);
     public:
         LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame, wxWindowID id, IControls *controls,
                          long style = wxTR_HAS_BUTTONS|wxTR_LINES_AT_ROOT|
@@ -100,9 +102,9 @@
         ~LocationsListBox();
 
         bool IsNeedForUpdate() const { return _needForUpdate && !IsFiltered(); }
-        void Update(bool isFromObservable = false);
-        void Insert(const wxString &name, const wxString &pos, const wxString &folder);
-        void Delete(const wxString &name);
+        void OnSettingsUpdated(bool isFromObservable = false);
+        void InsertLocation(const wxString &name, const wxString &pos, const wxString &folder);
+        void DeleteLocation(const wxString &name);
         bool SelectLocation(const wxString &name);
         void SelectFolder(const wxString &name);
         void SetLocName(const wxString &name, const wxString &newName);
@@ -110,12 +112,9 @@
         wxString GetStringSelection();
         wxString GetSelectedFolder();
         void Clear();
-        void UpdateLocations();
-        void SetFilter(const wxString &filter) { _filter = filter; }
+        void UpdateLocations(const wxString &filter);
         const wxString &GetFilter() const { return _filter; }
         bool IsFiltered() const { return !_filter.IsEmpty(); }
-        void SaveExpandedFolders();
-        void RestoreExpandedFolders();
         void ExpandCollapseItems(bool isExpand);
         void ApplyStatesImages();
         void HideTip();

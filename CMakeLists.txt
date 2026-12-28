@@ -147,7 +147,6 @@ set(QGEN_SOURCES
 	qgen/toolbar.cpp
 	qgen/locationpage.cpp
 	qgen/keywordsstore.cpp
-	qgen/initevent.cpp
 	qgen/keysparser.cpp
 	qgen/locationsnotebook.cpp
 	qgen/searchdialog.cpp

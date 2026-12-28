@@ -65,7 +65,8 @@ LocationTip::LocationTip(wxWindow *parent, IControls *controls) :
     SetSizer(sizer);
     SetAutoLayout(true);
     SetSize(TIP_SIZE_X, TIP_SIZE_Y);
-    Update();
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -74,7 +75,7 @@ LocationTip::~LocationTip()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void LocationTip::Update(bool isFromObservable)
+void LocationTip::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor(settings->GetBaseBackColour());

@@ -276,7 +276,7 @@ long qspSplitGameStr(char *str, bool isUCS2, QSP_CHAR *delim, char ***res)
     return count;
 }
 
-bool qspCheckQuest(char **strs, long count, bool isUCS2, bool merge)
+bool qspCheckQuest(char **strs, long count, bool isUCS2, bool merge, long *foundLocs)
 {
     long i, ind, locsCount, actsCount;
     bool isOldFormat;
@@ -290,7 +290,7 @@ bool qspCheckQuest(char **strs, long count, bool isUCS2, bool merge)
         qspGameToQSPString(strs[0], isUCS2, false) : qspGameToQSPString(strs[3], isUCS2, true));
     locsCount = qspStrToNum(data, 0);
     free(data);
-    if (locsCount <= 0) return false;
+    if (locsCount < 0) return false;
     for (i = 0; i < locsCount; ++i)
     {
         if (ind + 3 > count) return false;
@@ -315,6 +315,7 @@ bool qspCheckQuest(char **strs, long count, bool isUCS2, bool merge)
         }
         if ((ind += (actsCount * (isOldFormat ? 2 : 3))) > count) return false;
     }
+    *foundLocs = locsCount;
     return true;
 }
 
@@ -335,16 +336,17 @@ char *qspReadQuest(const wxString &fileName)
     return buf;
 }
 
-bool qspIsCorrectQuest(const wxString &fileName)
+bool qspHasQuestLocations(const wxString &fileName)
 {
+    long locsCount;
     char **strs, *buf = qspReadQuest(fileName);
     if (!buf) return false;
     bool isUCS2 = !buf[1];
     long count = qspSplitGameStr(buf, isUCS2, QSP_STRSDELIM, &strs);
-    bool isCorrect = qspCheckQuest(strs, count, isUCS2, false);
+    bool hasLocations = qspCheckQuest(strs, count, isUCS2, false, &locsCount) && locsCount > 0;
     qspFreeStrs(strs, count);
     free(buf);
-    return isCorrect;
+    return hasLocations;
 }
 
 bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &password, bool merge)
@@ -355,7 +357,7 @@ bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &pas
     wxString temp;
     char **strs;
     count = qspSplitGameStr(buf, isUCS2 = !buf[1], QSP_STRSDELIM, &strs);
-    if (!qspCheckQuest(strs, count, isUCS2, merge))
+    if (!qspCheckQuest(strs, count, isUCS2, merge, &locsCount))
     {
         qspFreeStrs(strs, count);
         return false;
@@ -393,9 +395,6 @@ bool qspOpenQuest(char *buf, wxWindow *parent, Controls *controls, wxString &pas
         container->Clear();
         password = data;
     }
-    free(data);
-    data = (isOldFormat ? qspGameToQSPString(strs[0], isUCS2, false) : qspGameToQSPString(strs[3], isUCS2, true));
-    locsCount = qspStrToNum(data, 0);
     free(data);
     ind = (isOldFormat ? 30 : 4);
 
@@ -566,7 +565,7 @@ long qspGameCodeWriteIntVal(char **s, long len, long val, bool isUCS2, bool isCo
     return len;
 }
 
-long qspGameCodeWriteVal(char **s, long len, wxString &val, bool isUCS2, bool isCode)
+long qspGameCodeWriteVal(char **s, long len, wxString val, bool isUCS2, bool isCode)
 {
     char *temp;
     if (!val.IsEmpty())
@@ -589,31 +588,23 @@ long qspSaveQuest(const wxString &passwd, Controls *controls, char **buf)
     DataContainer *container = controls->GetContainer();
     locsCount = container->GetLocationsCount();
     *buf = 0;
-    str = wxString(QSP_GAMEID);
-    len = qspGameCodeWriteVal(buf, 0, str, true, false);
+    len = qspGameCodeWriteVal(buf, 0, QSP_GAMEID, true, false);
     str = wxString::Format(wxT("%s (%s %s)"), currentDate.wx_str(), QGEN_APPNAME, QGEN_VER);
     len = qspGameCodeWriteVal(buf, len, str, true, false);
-    str = wxString(passwd);
-    len = qspGameCodeWriteVal(buf, len, str, true, true);
+    len = qspGameCodeWriteVal(buf, len, passwd, true, true);
     len = qspGameCodeWriteIntVal(buf, len, locsCount, true, true);
     for (i = 0; i < locsCount; ++i)
     {
-        str = container->GetLocationName(i);
-        len = qspGameCodeWriteVal(buf, len, str, true, true);
-        str = container->GetLocationDesc(i);
-        len = qspGameCodeWriteVal(buf, len, str, true, true);
-        str = container->GetLocationCode(i);
-        len = qspGameCodeWriteVal(buf, len, str, true, true);
+        len = qspGameCodeWriteVal(buf, len, container->GetLocationName(i), true, true);
+        len = qspGameCodeWriteVal(buf, len, container->GetLocationDesc(i), true, true);
+        len = qspGameCodeWriteVal(buf, len, container->GetLocationCode(i), true, true);
         actsCount = container->GetActionsCount(i);
         len = qspGameCodeWriteIntVal(buf, len, actsCount, true, true);
         for (j = 0; j < actsCount; ++j)
         {
-            str = container->GetActionPicturePath(i, j);
-            len = qspGameCodeWriteVal(buf, len, str, true, true);
-            str = container->GetActionName(i, j);
-            len = qspGameCodeWriteVal(buf, len, str, true, true);
-            str = container->GetActionCode(i, j);
-            len = qspGameCodeWriteVal(buf, len, str, true, true);
+            len = qspGameCodeWriteVal(buf, len, container->GetActionPicturePath(i, j), true, true);
+            len = qspGameCodeWriteVal(buf, len, container->GetActionName(i, j), true, true);
+            len = qspGameCodeWriteVal(buf, len, container->GetActionCode(i, j), true, true);
         }
     }
     return len * 2; /* UCS-2 */
@@ -630,26 +621,22 @@ long qspExportTxt(Controls *controls, char **buf)
     {
         str = wxString::Format(_("Location: \"%s\""), container->GetLocationName(idxLoc).wx_str());
         len = qspGameCodeWriteVal(buf, len, str, true, false);
-        str = wxString(wxT("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"));
-        len = qspGameCodeWriteVal(buf, len, str, true, false);
+        len = qspGameCodeWriteVal(buf, len, wxT("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"), true, false);
         str = container->GetLocationDesc(idxLoc);
         if (str.Length())
         {
-            lines = wxSplit(str, '\n');
-            str = wxString(_("Location description:\n"));
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            lines = wxSplit(str, '\n', '\0');
+            len = qspGameCodeWriteVal(buf, len, _("Location description:\n"), true, false);
             for (size_t i = 0; i < lines.GetCount(); ++i)
             {
                 str = wxString::Format(wxT("\t%s"), lines[i].wx_str());
                 len = qspGameCodeWriteVal(buf, len, str, true, false);
             }
-            str = wxEmptyString;
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            len = qspGameCodeWriteVal(buf, len, wxEmptyString, true, false);
         }
         if (container->GetActionsCount(idxLoc))
         {
-            str = wxString(_("Location actions:\n"));
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            len = qspGameCodeWriteVal(buf, len, _("Location actions:\n"), true, false);
             for (size_t idxAct = 0; idxAct < container->GetActionsCount(idxLoc); ++idxAct)
             {
                 str = wxString::Format(wxT("\t%s:"), container->GetActionName(idxLoc, idxAct).wx_str());
@@ -660,29 +647,26 @@ long qspExportTxt(Controls *controls, char **buf)
                     str = wxString::Format(_("\tAction image: %s"), actPictPath);
                     len = qspGameCodeWriteVal(buf, len, str, true, false);
                 }
-                lines = wxSplit(container->GetActionCode(idxLoc, idxAct), '\n');
+                lines = wxSplit(container->GetActionCode(idxLoc, idxAct), '\n', '\0');
                 for (size_t i = 0; i < lines.GetCount(); ++i)
                 {
                     str = wxString::Format(wxT("\t\t%s"), lines[i].wx_str());
                     len = qspGameCodeWriteVal(buf, len, str, true, false);
                 }
             }
-            str = wxEmptyString;
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            len = qspGameCodeWriteVal(buf, len, wxEmptyString, true, false);
         }
         str = container->GetLocationCode(idxLoc);
         if (str.Length())
         {
-            lines = wxSplit(str, '\n');
-            str = wxString(_("Location code:\n"));
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            lines = wxSplit(str, '\n', '\0');
+            len = qspGameCodeWriteVal(buf, len, _("Location code:\n"), true, false);
             for (size_t i = 0; i < lines.GetCount(); ++i)
             {
                 str = wxString::Format(wxT("\t%s"), lines[i].wx_str());
                 len = qspGameCodeWriteVal(buf, len, str, true, false);
             }
-            str = wxEmptyString;
-            len = qspGameCodeWriteVal(buf, len, str, true, false);
+            len = qspGameCodeWriteVal(buf, len, wxEmptyString, true, false);
         }
         str = wxString::Format(_("------------ End of location: \"%s\" ------------\n"),
                 container->GetLocationName(idxLoc).wx_str());
@@ -691,33 +675,28 @@ long qspExportTxt(Controls *controls, char **buf)
     return len * 2; /* UCS-2 */
 }
 
-long qspExportTxt2Gam(const wxString &fileName, Controls *controls)
+bool qspExportTxt2Gam(const wxString &fileName, Controls *controls)
 {
     wxString txt2gamPath = controls->GetSettings()->GetCurrentTxt2GamPath();
     wxString gamePath = controls->GetGamePath();
-    wxString password = controls->GetGamePass();
-    wxString commandLine = wxString::Format(wxT("\"%s\" \"%s\" \"%s\" \"p%s\" d"),
-            txt2gamPath.wx_str(),
-            gamePath.wx_str(),
-            fileName.wx_str(),
-            password.wx_str());
+    wxString passwordArg = wxT("p") + controls->GetGamePass();
+    const wxChar *args[] =
+    {
+        txt2gamPath.wx_str(), gamePath.wx_str(), fileName.wx_str(), passwordArg.wx_str(), wxT("d"), NULL
+    };
 
-    if (!wxExecute(commandLine, wxEXEC_SYNC))
-        return true;
-    return false;
+    return wxExecute(args, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE) == 0;
 }
 
 bool qspImportTxt2Gam(const wxString &fileName, const wxString &gamePath, Controls *controls)
 {
     wxString txt2gamPath = controls->GetSettings()->GetCurrentTxt2GamPath();
-    wxString commandLine = wxString::Format(wxT("\"%s\" \"%s\" \"%s\" c u"),
-            txt2gamPath.wx_str(),
-            fileName.wx_str(),
-            gamePath.wx_str());
+    const wxChar *args[] =
+    {
+        txt2gamPath.wx_str(), fileName.wx_str(), gamePath.wx_str(), wxT("c"), wxT("u"), NULL
+    };
 
-    if (!wxExecute(commandLine, wxEXEC_SYNC))
-        return qspIsCorrectQuest(gamePath);
-    return false;
+    return wxExecute(args, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE) == 0 && qspHasQuestLocations(gamePath);
 }
 
 void ParseConfigFile(DataContainer *container, wxXmlNode *node, int folder,
@@ -763,7 +742,7 @@ bool OpenConfigFile(DataContainer *container, const wxString &file)
             LocationIndexTable locIndexes;
             size_t locsCount = container->GetLocationsCount();
             for (size_t i = 0; i < locsCount; ++i)
-                locIndexes[container->GetLocationName(i).Upper()] = i;
+                locIndexes[container->GetLocationUpperName(i)] = i;
             wxArrayInt locsOrder;
             long pos = -1;
             ParseConfigFile(container, structure, -1, locIndexes, locsOrder, &pos);

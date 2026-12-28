@@ -63,11 +63,10 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_CHECKBOX(wxID_ANY, OptionsDialog::OnStateChanged)
     EVT_SPINCTRL(wxID_ANY, OptionsDialog::OnStateChangedSpinCtrl)
     EVT_LIST_ITEM_ACTIVATED(ID_LIST_HKEYS, OptionsDialog::OnDblClickHotKeysList)
-    EVT_CLOSE(OptionsDialog::OnCloseDialog)
 END_EVENT_TABLE()
 
-OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *controls, int style) :
-    wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, style)
+OptionsDialog::OptionsDialog(wxFrame *parent, IControls *controls, int style) :
+    wxDialog(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, style)
 {
     _settings = controls->GetSettings();
     _controls = controls;
@@ -344,9 +343,9 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
     _btnEditHotKey = new wxButton(_hotkeys, ID_EDIT_HKEY, wxEmptyString);
     _btnDelHotKey = new wxButton(_hotkeys, ID_DELETE_HKEY, wxEmptyString);
 
-    btnHotkKeysSizer->Add(_btnAddNewHotKey, wxALL, 5);
-    btnHotkKeysSizer->Add(_btnEditHotKey, wxALL, 5);
-    btnHotkKeysSizer->Add(_btnDelHotKey, wxALL, 5);
+    btnHotkKeysSizer->Add(_btnAddNewHotKey, 0, wxALL, 5);
+    btnHotkKeysSizer->Add(_btnEditHotKey, 0, wxALL, 5);
+    btnHotkKeysSizer->Add(_btnDelHotKey, 0, wxALL, 5);
 
     topSizerHotKeys->Add(_stHotKeys, 0, wxALL, 5);
     topSizerHotKeys->Add(_lstHotKeys, 1, wxALL|wxGROW, 5);
@@ -374,6 +373,9 @@ OptionsDialog::OptionsDialog(wxFrame *parent, const wxString &title, IControls *
 
 OptionsDialog::~OptionsDialog()
 {
+    _settings->SetOptionsDialogWidth(GetSize().GetWidth());
+    _settings->SetOptionsDialogHeight(GetSize().GetHeight());
+
     _langTable.clear();
     _fontConfigs.clear();
     _colorConfigs.clear();
@@ -383,7 +385,6 @@ void OptionsDialog::AddSyntaxFontConfig(int componentId, SyntaxType syntaxType, 
 {
     FontConfig config;
 
-    config.ComponentId = componentId;
     config.Type = syntaxType;
     config.UseAltBackground = useAltBackground;
     config.DescriptionKey = descriptionKey;
@@ -441,7 +442,6 @@ void OptionsDialog::AddSyntaxColorConfig(int componentId, SyntaxType syntaxType,
 {
     ColorConfig config;
 
-    config.ComponentId = componentId;
     config.Type = syntaxType;
     config.DescriptionKey = descriptionKey;
     config.Description = new wxStaticText(_colors, wxID_ANY, wxGetTranslation(descriptionKey));
@@ -507,6 +507,7 @@ void OptionsDialog::UpdateFontBackgroundColor(const wxColour& color, const wxCol
 
 void OptionsDialog::ReCreateGUI()
 {
+    SetTitle(_("Settings"));
     // Main button
     _btnOK->SetLabel(_("OK"));
     _btnCancel->SetLabel(_("Cancel"));
@@ -588,84 +589,41 @@ void OptionsDialog::ReCreateGUI()
     GetSizer()->Layout();
 }
 
+bool OptionsDialog::SelectColor(wxWindow *colorSample)
+{
+    wxColourData data;
+    data.SetColour(colorSample->GetBackgroundColour());
+    wxColourDialog dialog(this, &data);
+    if (dialog.ShowModal() != wxID_OK) return false;
+    colorSample->SetBackgroundColour(dialog.GetColourData().GetColour());
+    colorSample->Refresh();
+    _btnApply->Enable();
+    return true;
+}
+
 void OptionsDialog::OnColorSelect(wxCommandEvent &event)
 {
     switch (event.GetId())
     {
     case ID_COLORS_TEXTBACK:
-        {
-            wxColourData data;
-            data.SetColour(_colorTextBack->GetBackgroundColour());
-            wxColourDialog dialog(this, &data);
-            if (dialog.ShowModal() == wxID_OK)
-            {
-                wxColour color = dialog.GetColourData().GetColour();
-                UpdateFontBackgroundColor(color, _colorAltTextBack->GetBackgroundColour());
-                _colorTextBack->SetBackgroundColour(color);
-                _colorTextBack->Refresh();
-                _btnApply->Enable();
-            }
-            break;
-        }
+        if (SelectColor(_colorTextBack))
+            UpdateFontBackgroundColor(_colorTextBack->GetBackgroundColour(), _colorAltTextBack->GetBackgroundColour());
+        break;
     case ID_COLORS_ALTTEXTBACK:
-        {
-            wxColourData data;
-            data.SetColour(_colorAltTextBack->GetBackgroundColour());
-            wxColourDialog dialog(this, &data);
-            if (dialog.ShowModal() == wxID_OK)
-            {
-                wxColour color = dialog.GetColourData().GetColour();
-                UpdateFontBackgroundColor(_colorTextBack->GetBackgroundColour(), color);
-                _colorAltTextBack->SetBackgroundColour(color);
-                _colorAltTextBack->Refresh();
-                _btnApply->Enable();
-            }
-            break;
-        }
+        if (SelectColor(_colorAltTextBack))
+            UpdateFontBackgroundColor(_colorTextBack->GetBackgroundColour(), _colorAltTextBack->GetBackgroundColour());
+        break;
     case ID_COLORS_BASEBACK:
-        {
-            wxColourData data;
-            data.SetColour(_colorBaseBack->GetBackgroundColour());
-            wxColourDialog dialog(this, &data);
-            if (dialog.ShowModal() == wxID_OK)
-            {
-                wxColour color = dialog.GetColourData().GetColour();
-                _colorBaseBack->SetBackgroundColour(color);
-                _colorBaseBack->Refresh();
-                _btnApply->Enable();
-            }
-            break;
-        }
+        SelectColor(_colorBaseBack);
+        break;
     case ID_COLORS_BASEFONT:
-        {
-            wxColourData data;
-            data.SetColour(_colorBaseFont->GetBackgroundColour());
-            wxColourDialog dialog(this, &data);
-            if (dialog.ShowModal() == wxID_OK)
-            {
-                wxColour color = dialog.GetColourData().GetColour();
-                _colorBaseFont->SetBackgroundColour(color);
-                _colorBaseFont->Refresh();
-                _btnApply->Enable();
-            }
-            break;
-        }
+        SelectColor(_colorBaseFont);
+        break;
     default:
         {
-            wxColourData data;
-            ColorConfig& config = _colorConfigs[event.GetId()];
-            wxWindow * colorSample = config.ColorSample;
-
-            data.SetColour(colorSample->GetBackgroundColour());
-            wxColourDialog dialog(this, &data);
-            if (dialog.ShowModal() == wxID_OK)
-            {
-                wxColour color = dialog.GetColourData().GetColour();
-                colorSample->SetBackgroundColour(color);
-                colorSample->Refresh();
-                UpdateFontColor(config.Type, color);
-                _btnApply->Enable();
-            }
+            ColorConfig &config = _colorConfigs[event.GetId()];
+            if (SelectColor(config.ColorSample))
+                UpdateFontColor(config.Type, config.ColorSample->GetBackgroundColour());
             break;
         }
     }
@@ -714,36 +672,33 @@ void OptionsDialog::OnFontSelect(wxCommandEvent &event)
 
 void OptionsDialog::OnPathSelect(wxCommandEvent &event)
 {
-    wxFileDialog dialog(this);
+    wxString title, wildcard;
+    wxTextCtrl *txtPath;
     switch (event.GetId())
     {
     case ID_PATH_PLAYER:
-        dialog.Create(this, _("Select player file"), wxEmptyString, wxEmptyString,
-            _("Player file (*.exe)|*.exe|All files (*.*)|*"), wxFD_OPEN);
-        if (dialog.ShowModal() == wxID_OK)
-        {
-            _txtPathPlayer->SetValue(dialog.GetPath());
-            _btnApply->Enable();
-        }
+        title = _("Select player file");
+        wildcard = _("Player file (*.exe)|*.exe|All files (*.*)|*");
+        txtPath = _txtPathPlayer;
         break;
     case ID_PATH_HELP:
-        dialog.Create(this, _("Select help file"), wxEmptyString, wxEmptyString,
-            _("Help file (*.chm)|*.chm|All files (*.*)|*"), wxFD_OPEN);
-        if (dialog.ShowModal() == wxID_OK)
-        {
-            _txtPathHelp->SetValue(dialog.GetPath());
-            _btnApply->Enable();
-        }
+        title = _("Select help file");
+        wildcard = _("Help file (*.chm)|*.chm|All files (*.*)|*");
+        txtPath = _txtPathHelp;
         break;
     case ID_PATH_TXT2GAM:
-        dialog.Create(this, _("Select converter file"), wxEmptyString, wxEmptyString,
-            _("Converter file (*.exe)|*.exe|All files (*.*)|*"), wxFD_OPEN);
-        if (dialog.ShowModal() == wxID_OK)
-        {
-            _txtPathTxt2Gam->SetValue(dialog.GetPath());
-            _btnApply->Enable();
-        }
+        title = _("Select converter file");
+        wildcard = _("Converter file (*.exe)|*.exe|All files (*.*)|*");
+        txtPath = _txtPathTxt2Gam;
         break;
+    default:
+        return;
+    }
+    wxFileDialog dialog(this, title, wxEmptyString, wxEmptyString, wildcard, wxFD_OPEN);
+    if (dialog.ShowModal() == wxID_OK)
+    {
+        txtPath->SetValue(dialog.GetPath());
+        _btnApply->Enable();
     }
 }
 
@@ -806,13 +761,6 @@ void OptionsDialog::OnDeleteHotKey(wxCommandEvent &WXUNUSED(event))
 void OptionsDialog::OnDblClickHotKeysList(wxListEvent &WXUNUSED(event))
 {
     EditHotKey();
-}
-
-void OptionsDialog::OnCloseDialog(wxCloseEvent &event)
-{
-    _settings->SetOptionsDialogWidth(GetSize().GetWidth());
-    _settings->SetOptionsDialogHeight(GetSize().GetHeight());
-    event.Skip();
 }
 
 void OptionsDialog::ApplySettings()
@@ -959,8 +907,7 @@ void OptionsDialog::EditHotKey()
                         long idx = _lstHotKeys->FindItem(-1, hotKeyData.GetKeysAsString());
                         if (idx == wxNOT_FOUND || idx == index)
                         {
-                            _lstHotKeys->DeleteItem(index);
-                            _lstHotKeys->InsertItem(index, hotKeyData.GetKeysAsString());
+                            _lstHotKeys->SetItemText(index, hotKeyData.GetKeysAsString());
                             _lstHotKeys->SetItem(index, 1, hotKeyData.CommandText);
                             _hotkeysData[index] = hotKeyData;
                             _btnApply->Enable(true);

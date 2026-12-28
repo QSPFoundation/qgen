@@ -26,7 +26,7 @@
     #include "ilocationpage.h"
     #include "icontrols.h"
 
-    class ImagePathTextBox : public wxTextCtrl, public IObserver
+    class ImagePathTextBox : public wxTextCtrl, public ISettingsObserver
     {
         DECLARE_CLASS(ImagePathTextBox)
         DECLARE_EVENT_TABLE()
@@ -40,7 +40,7 @@
         ImagePathTextBox(wxWindow *owner, wxWindowID id, ILocationPage *locPage, IControls *controls);
         ~ImagePathTextBox();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
     };
 
 #endif

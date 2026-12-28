@@ -44,7 +44,6 @@ static const CommandIcon MenuIcons[] =
 };
 
 BEGIN_EVENT_TABLE(MainFrame, wxFrame)
-    EVT_INIT(MainFrame::OnInit)
     EVT_CLOSE(MainFrame::OnQuit)
     EVT_ACTIVATE(MainFrame::OnActivate)
     EVT_DROP_FILES(MainFrame::OnDropFiles)
@@ -121,10 +120,11 @@ MainFrame::MainFrame(IControls *controls) :
 
     _controls = controls;
     Create(wxSize(640, 480), wxDEFAULT_FRAME_STYLE);
-    _timerAutoSave.Start(1000);
     _timerUpdTitle.Start(500);
     _findDlg = NULL;
-    Update();
+    _isAutoSaveFailed = false;
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -154,7 +154,7 @@ void MainFrame::CreateControls()
     _manager.SetManagedWindow(this);
     CreateStatusBar();
     CreateMenuBar();
-    CreateToolBar();
+    CreateMainToolBar();
     CreateNotebook();
     CreateLocListBox();
 
@@ -168,12 +168,6 @@ void MainFrame::CreateControls()
 
     LoadLayout();
     _manager.Update();
-}
-
-void MainFrame::CreateStatusBar()
-{
-    SetStatusBar(new wxStatusBar(this));
-    PositionStatusBar();
 }
 
 void MainFrame::CreateMenuBar()
@@ -302,12 +296,12 @@ void MainFrame::UpdateMenuBitmaps()
     }
 }
 
-void MainFrame::CreateToolBar()
+void MainFrame::CreateMainToolBar()
 {
     _toolBar = new ToolBar(this, ID_TOOLBAR, _controls);
 }
 
-void MainFrame::Update(bool isFromObservable /*= false*/)
+void MainFrame::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxMenuBar *menuBar = GetMenuBar();
@@ -419,12 +413,11 @@ void MainFrame::Update(bool isFromObservable /*= false*/)
 
     _manager.SetArtProvider(new DockArt(settings));
     _manager.Update();
-}
 
-void MainFrame::OnInit(InitEvent &event)
-{
-    if (_controls->LoadGame(event.GetInitString()))
-        UpdateTitle();
+    if (settings->GetAutoSave())
+        _timerAutoSave.StartOnce(settings->GetAutoSaveInterval() * 60000);
+    else
+        _timerAutoSave.Stop();
 }
 
 void MainFrame::OnExit(wxCommandEvent &WXUNUSED(event))
@@ -662,7 +655,7 @@ void MainFrame::OnFindDialog(wxCommandEvent &WXUNUSED(event))
         word = _controls->GetSelectedWord();
     if (!_findDlg)
     {
-        _findDlg = new SearchDialog(this, _("Find / Replace"), _controls, wxRESIZE_BORDER);
+        _findDlg = new SearchDialog(this, _controls, wxRESIZE_BORDER);
         _findDlg->CenterOnParent();
         _controls->InitSearchData();
     }
@@ -796,39 +789,24 @@ void MainFrame::OnDeleteText(wxCommandEvent &WXUNUSED(event))
 
 void MainFrame::OnChmHelp(wxCommandEvent &WXUNUSED(event))
 {
-#ifdef __WXMSW__
-    DesktopWindow desktop;
-    wxCHMHelpController *chmHelp = new wxCHMHelpController(&desktop);
-#else
-    wxExtHelpController *chmHelp = new wxExtHelpController();
-#endif
-    if (_controls->SearchHelpFile())
-    {
-        chmHelp->LoadFile(_controls->GetSettings()->GetCurrentHelpPath());
-        chmHelp->DisplayContents();
-    }
-    delete chmHelp;
+    _controls->ShowHelp(wxEmptyString);
 }
 
 void MainFrame::OnSearchHelp(wxCommandEvent &WXUNUSED(event))
 {
-#ifdef __WXMSW__
-    DesktopWindow desktop;
-    wxCHMHelpController *chmHelp = new wxCHMHelpController(&desktop);
-#else
-    wxExtHelpController *chmHelp = new wxExtHelpController();
-#endif
-    if (_controls->SearchHelpFile())
-    {
-        chmHelp->LoadFile(_controls->GetSettings()->GetCurrentHelpPath());
-        chmHelp->KeywordSearch(_controls->GetSelectedWord());
-    }
-    delete chmHelp;
+    _controls->ShowHelp(_controls->GetSelectedWord());
 }
 
 void MainFrame::OnCheckUpdates(wxCommandEvent &WXUNUSED(event))
 {
-    _controls->CheckLatestVersion(this, UPDATE_SHOW_ALL_RESULTS);
+    CheckLatestVersion(UPDATE_SHOW_ALL_RESULTS);
+}
+
+void MainFrame::CheckLatestVersion(int type)
+{
+    wxWebRequest verRequest = wxWebSession::GetDefault().CreateRequest(this, QGEN_LATESTVERAPI, type);
+
+    verRequest.Start();
 }
 
 void MainFrame::OnMergeQuest(wxCommandEvent &WXUNUSED(event))
@@ -911,7 +889,17 @@ void MainFrame::OnImportTxt2Gam(wxCommandEvent &WXUNUSED(event))
     if (dialog.ShowModal() == wxID_OK)
     {
         if (!SelectTxt2Gam()) return;
-        if (!_controls->ImportTxt2Gam(dialog.GetPath()))
+        wxString gamePath(_controls->GetGamePath());
+        if (!_controls->HasGameFile())
+        {
+            wxFileDialog gameDialog(this,
+                _("Save game file"), wxEmptyString, wxT("game.qsp"),
+                _("QSP games (*.qsp)|*.qsp"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+            gameDialog.CenterOnParent();
+            if (gameDialog.ShowModal() == wxID_CANCEL) return;
+            gamePath = gameDialog.GetPath();
+        }
+        if (!_controls->ImportTxt2Gam(dialog.GetPath(), gamePath))
             _controls->ShowMessage(QGEN_MSG_CANTLOADGAME);
     }
 }
@@ -925,7 +913,7 @@ void MainFrame::OnQuestInformation(wxCommandEvent &WXUNUSED(event))
 
 void MainFrame::OnOptionsDialog(wxCommandEvent &WXUNUSED(event))
 {
-    OptionsDialog dialog(this, _("Settings"), _controls);
+    OptionsDialog dialog(this, _controls);
     dialog.CenterOnParent();
     dialog.ShowModal();
 }
@@ -957,9 +945,14 @@ void MainFrame::OnUpdateCommand(wxUpdateUIEvent &event)
 
 void MainFrame::OnTimerAutoSave(wxTimerEvent &WXUNUSED(event))
 {
-    if (!_controls->GetSettings()->GetAutoSave()) return;
-    if (wxGetLocalTimeMillis() - _controls->GetLastSaveTime() >= (wxLongLong)_controls->GetSettings()->GetAutoSaveInterval() * 60000)
-        _controls->SaveGameWithCheck();
+    if (!_controls->HasGameFile() || _controls->SaveGameWithCheck())
+        _isAutoSaveFailed = false;
+    else if (!_isAutoSaveFailed && !wxWindow::GetCapture())
+    {
+        _isAutoSaveFailed = true;
+        _controls->ShowMessage(QGEN_MSG_CANTSAVEGAME);
+    }
+    _timerAutoSave.StartOnce();
 }
 
 void MainFrame::OnTimerUpdateTitle(wxTimerEvent &WXUNUSED(event))
@@ -995,7 +988,7 @@ bool MainFrame::CloseCurrentGame()
         {
         case wxID_YES:
             OnSaveQuest(dummy);
-            return true;
+            return _controls->IsGameSaved();
         case wxID_NO:
             return true;
         }

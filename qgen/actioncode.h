@@ -30,7 +30,7 @@
         ID_PICT_OPEN = 11000
     };
 
-    class ActionCode : public wxPanel, public IObserver
+    class ActionCode : public wxPanel, public ISettingsObserver
     {
         DECLARE_CLASS(ActionCode)
         DECLARE_EVENT_TABLE()
@@ -47,7 +47,7 @@
         ActionCode(wxWindow *owner, ILocationPage *locPage, IControls *controls);
         ~ActionCode();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void LoadAction(size_t actIndex);
         void SaveAction(size_t actIndex);
         void ClearAction();

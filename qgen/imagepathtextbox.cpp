@@ -34,7 +34,7 @@ ImagePathTextBox::ImagePathTextBox(wxWindow *owner, wxWindowID id, ILocationPage
     _locPage = locPage;
     _controls = controls;
 
-    Update();
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -43,7 +43,7 @@ ImagePathTextBox::~ImagePathTextBox()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void ImagePathTextBox::Update(bool isFromObservable)
+void ImagePathTextBox::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     SetFont(settings->GetFont(SYNTAX_TEXT));

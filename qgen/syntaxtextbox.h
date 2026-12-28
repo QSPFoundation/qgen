@@ -44,7 +44,7 @@
         SYNTAX_STYLE_READONLY =     1 << 6,
     };
 
-    class SyntaxTextBox : public wxStyledTextCtrl, public IObserver
+    class SyntaxTextBox : public wxStyledTextCtrl, public ISettingsObserver
     {
         DECLARE_CLASS(SyntaxTextBox)
         DECLARE_EVENT_TABLE()
@@ -58,7 +58,6 @@
         void DisableSpecialKeys();
         long GetCharIndexFromPosition(long fromPos, long pos);
         bool StartAutoComplete();
-        void Expand(int &line, bool doExpand, bool force = false, int visLevels = 0, int level = -1);
         wxString GetWordFromPos(long pos);
         void Tip(long pos, bool showCallTip);
 
@@ -77,7 +76,7 @@
         SyntaxTextBox(wxWindow *owner, IControls *controls, int style);
         ~SyntaxTextBox();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SetValue(const wxString &str);
         void SetSelection(long from, long to);
         void SelectNone();

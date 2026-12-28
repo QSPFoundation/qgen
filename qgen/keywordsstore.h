@@ -61,6 +61,7 @@
     private:
         KeywordsArray _keywords;
 
+        static int CmpWordsAsc(Keyword **first, Keyword **second);
         void ParseKeywords(wxXmlNode *node, KeywordType type);
     };
 #endif

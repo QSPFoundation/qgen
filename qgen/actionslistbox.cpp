@@ -43,7 +43,7 @@ ActionsListBox::ActionsListBox(wxWindow *owner, wxWindowID id, ILocationPage *lo
     _actCode = actCode;
     _prevActionIndex = -1;
     _isDragging = false;
-    Update();
+    OnSettingsUpdated();
     wxString commonPart(wxString::Format(
         wxT("<META HTTP-EQUIV = \"Content-Type\" CONTENT = \"text/html; charset=%s\">")
         wxT("<FONT COLOR = #%%%%s>%%s<TABLE CELLSPACING = 4 CELLPADDING = 0><TR>%%s</TR></TABLE>%%s</FONT>"),
@@ -82,14 +82,11 @@ void ActionsListBox::CreateHTMLParser() const
         self->m_htmlParser = new wxHtmlWinParser(self);
         m_htmlParser->SetDC(new wxClientDC(self));
         m_htmlParser->SetFS(&self->m_filesystem);
-#if !wxUSE_UNICODE
-        if (GetFont().Ok()) m_htmlParser->SetInputEncoding(GetFont().GetEncoding());
-#endif
         m_htmlParser->SetStandardFonts();
     }
 }
 
-void ActionsListBox::Update(bool isFromObservable)
+void ActionsListBox::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     _font = settings->GetFont(SYNTAX_TEXT);
@@ -185,6 +182,7 @@ void ActionsListBox::LoadAllActions()
 void ActionsListBox::OnActionChange(wxCommandEvent &event)
 {
     int index = event.GetSelection();
+    if (index < 0 || index >= (int)GetCount()) return;
     if (index != _prevActionIndex) Select(index);
 }
 
@@ -232,7 +230,13 @@ void ActionsListBox::MoveItemTo(size_t actIndex, size_t moveTo)
     wxString label(GetString(actIndex));
     Delete(actIndex);
     Insert(label, moveTo);
-    Select(moveTo);
+    if (actIndex == (size_t)_prevActionIndex)
+    {
+        SetSelection(moveTo);
+        _prevActionIndex = moveTo;
+    }
+    else
+        Select(moveTo);
 }
 
 int ActionsListBox::GetSelection() const

@@ -23,15 +23,10 @@
     #define _QGEN_OPTIONS_HOTKEYS_DIALOG_H_
 
     #include <wx/wx.h>
-    #include <wx/help.h>
-    #include <wx/generic/helpext.h>
     #include "settings.h"
     #include "hotkeytextbox.h"
     #include "syntaxtextbox.h"
     #include "icontrols.h"
-    #ifdef __WXMSW__
-        #include "desktopwindow.h"
-    #endif
 
     enum
     {

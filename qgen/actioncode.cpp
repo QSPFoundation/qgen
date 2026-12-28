@@ -48,7 +48,7 @@ ActionCode::ActionCode(wxWindow *owner, ILocationPage *locPage, IControls *contr
 
     SetSizerAndFit(topSizer);
     SetAutoLayout(true);
-    Update();
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -57,7 +57,7 @@ ActionCode::~ActionCode()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void ActionCode::Update(bool isFromObservable)
+void ActionCode::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     _button->SetLabel(_("Image..."));

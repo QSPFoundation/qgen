@@ -116,6 +116,8 @@ class LocationPage;
             bool isBackward = false) = 0;
         virtual bool ReplaceSearchString(const wxString &str, const wxString &replaceString,
             bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false) = 0;
+        virtual void ReplaceAllSearchStrings(const wxString &str, const wxString &replaceString,
+            bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward) = 0;
         virtual bool SearchNextLoc(bool isBackward) = 0;
         virtual void InitSearchData() = 0;
         virtual int AddLocation(const wxString &name = wxEmptyString) = 0;
@@ -135,13 +137,13 @@ class LocationPage;
         virtual void SelectAllText() = 0;
         virtual bool JoinGame(const wxString &filename) = 0;
         virtual bool IsGameSaved() = 0;
-        virtual bool SearchHelpFile() = 0;
+        virtual void ShowHelp(const wxString &keyword) = 0;
         virtual wxString GetSelectedWord() const = 0;
         virtual bool ExportTxt(const wxString &filename) = 0;
         virtual bool ExportTxt2Gam(const wxString &filename) = 0;
-        virtual bool ImportTxt2Gam(const wxString &filename) = 0;
+        virtual bool ImportTxt2Gam(const wxString &filename, const wxString &gamePath) = 0;
         virtual wxString GetGameInfo() const = 0;
-        virtual wxLongLong GetLastSaveTime() const = 0;
+        virtual bool HasGameFile() const = 0;
         virtual void UpdateLocale(int lang) = 0;
         virtual void SwitchLocDesc() = 0;
         virtual void SwitchLocActs() = 0;
@@ -149,7 +151,6 @@ class LocationPage;
         virtual bool AddFolder() = 0;
         virtual bool DeleteSelectedFolder() = 0;
         virtual bool RenameSelectedFolder() = 0;
-        virtual void CheckLatestVersion(wxEvtHandler *handler, int type) = 0;
         virtual void ProcessVersionResult(const wxString &versionInfo, int type) = 0;
     };
 

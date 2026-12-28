@@ -49,25 +49,18 @@ bool Application::OnInit()
     mainFrame->UpdateTitle();
     mainFrame->Show();
 
-    InitEvent initEvent;
+    Settings *settings = _controls->GetSettings();
     if (!_gameFile.IsEmpty())
     {
         wxFileName path(_gameFile);
         path.MakeAbsolute();
-        initEvent.SetInitString(path.GetFullPath());
-        wxPostEvent(mainFrame, initEvent);
+        mainFrame->CallAfter(&MainFrame::OpenGame, path.GetFullPath());
     }
-    else
-    {
-        Settings *settings = _controls->GetSettings();
-        if (settings->GetOpenLastGame())
-        {
-            initEvent.SetInitString(settings->GetLastGamePath());
-            wxPostEvent(mainFrame, initEvent);
-        }
-        if (settings->GetCheckUpdates())
-            _controls->CheckLatestVersion(mainFrame, UPDATE_SHOW_ONLY_NEW);
-    }
+    else if (settings->GetOpenLastGame() && wxFileExists(settings->GetLastGamePath()))
+        mainFrame->CallAfter(&MainFrame::OpenGame, settings->GetLastGamePath());
+
+    if (settings->GetCheckUpdates())
+        mainFrame->CheckLatestVersion(UPDATE_SHOW_ONLY_NEW);
     return true;
 }
 

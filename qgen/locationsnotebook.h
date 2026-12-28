@@ -33,18 +33,16 @@
         CLOSE_SELECTED
     };
 
-    class LocationsNotebook : public wxAuiNotebook, public IObserver
+    class LocationsNotebook : public wxAuiNotebook, public ISettingsObserver
     {
         DECLARE_CLASS(LocationsNotebook)
         DECLARE_EVENT_TABLE()
     private:
         IControls * _controls;
-        DataContainer * _container;
 
         void OnClosePage(wxAuiNotebookEvent &event);
         void OnPageChanged(wxAuiNotebookEvent &event);
         void OnRightUpClick(wxAuiNotebookEvent &event);
-        void OnNavigationKeyNotebook(wxNavigationKeyEvent &event);
 
         void NotifyClosePage(int index);
     public:
@@ -60,8 +58,7 @@
         bool ClosePage(size_t page);
         bool ClosePages(CloseTypePage closeType);
         void SaveOpenPages();
-        void Update(bool isFromObservable = false);
-        void AdvanceSelection(bool forward = true);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SwitchPageFixed(size_t pageInd);
     };
 

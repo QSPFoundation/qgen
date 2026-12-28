@@ -31,7 +31,7 @@
     #include "locationdesc.h"
     #include "ilocationpage.h"
 
-    class LocationPage : public wxPanel, public ILocationPage, public IObserver
+    class LocationPage : public wxPanel, public ILocationPage, public ISettingsObserver
     {
         DECLARE_CLASS(LocationPage)
     private:
@@ -50,7 +50,7 @@
         LocationPage(wxAuiNotebook *owner, IControls *controls);
         ~LocationPage();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SetFixed(bool isFixed);
         bool IsFixed() const { return _isFixed; }
         int GetPageWidth() const { return GetClientSize().GetWidth(); }

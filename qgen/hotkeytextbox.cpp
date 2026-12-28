@@ -69,12 +69,13 @@ void HotKeyTextBox::OnKeyDown(wxKeyEvent& event)
             AppendAccel(_hotKey, wxT("Shift"));
             _flags |= wxACCEL_SHIFT;
         }
-        if (((keyCode >= wxT('A') && keyCode <= wxT('Z')) ||
-            (keyCode >= wxT('0') && keyCode <= wxT('9'))) &&
-            !_hotKeyCode)
+        if ((_flags & (wxACCEL_ALT | wxACCEL_CTRL)) && !_hotKeyCode)
         {
-            _hotKey = wxString::Format(wxT("%s+%c"), _hotKey.wx_str(), keyCode);
-            _hotKeyCode = keyCode;
+            if ((keyCode >= wxT('A') && keyCode <= wxT('Z')) || (keyCode >= wxT('0') && keyCode <= wxT('9')))
+            {
+                _hotKey = wxString::Format(wxT("%s+%c"), _hotKey.wx_str(), keyCode);
+                _hotKeyCode = keyCode;
+            }
         }
         SetValue(_hotKey);
     }

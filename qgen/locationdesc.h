@@ -29,7 +29,7 @@
     #include "datacontainer.h"
     #include "syntaxtextbox.h"
 
-    class LocationDesc : public wxPanel, public IObserver
+    class LocationDesc : public wxPanel, public ISettingsObserver
     {
         DECLARE_CLASS(LocationDesc)
     private:
@@ -41,7 +41,7 @@
         LocationDesc(wxWindow *owner, ILocationPage *locPage, IControls *controls);
         ~LocationDesc();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SaveDesc();
         void LoadDesc();
         void Clear();

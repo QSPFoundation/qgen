@@ -51,7 +51,7 @@ LocationPage::LocationPage(wxAuiNotebook *owner, IControls *controls) : wxPanel(
     SetAutoLayout(true);
     Layout();
 
-    Update();
+    OnSettingsUpdated();
     LocDescVisible(_settings->GetLocDescVisible());
     LocActsVisible(_settings->GetLocActsVisible());
 
@@ -65,7 +65,7 @@ LocationPage::~LocationPage()
     _settings->RemoveObserver(this);
 }
 
-void LocationPage::Update(bool isFromObservable)
+void LocationPage::OnSettingsUpdated(bool isFromObservable)
 {
     wxColour backColor(_settings->GetBaseBackColour());
     SetBackgroundColour(backColor);

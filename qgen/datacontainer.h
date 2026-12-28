@@ -38,6 +38,7 @@
     struct LocationData
     {
         wxString        Name;
+        wxString        UpperName;
         wxString        Description;
         wxString        Code;
         ActionDataArray    Actions;
@@ -70,6 +71,8 @@
         FolderDataArray _folders;
         bool _isSaved;
 
+        static int CmpLocationsAsc(const wxString &first, const wxString &second);
+        static int CmpLocationsDesc(const wxString &first, const wxString &second);
         int GetLocationPos(size_t locIndex) const;
     public:
         DataContainer();
@@ -79,6 +82,7 @@
 
         int AddLocation(const wxString &name);
         bool RenameLocation(size_t locIndex, const wxString& newName);
+        void UpdateUpperNames();
         void DeleteLocation(size_t locIndex);
         void ClearLocation(size_t locIndex);
         void DeleteAction(size_t locIndex, size_t actIndex);
@@ -98,6 +102,7 @@
         void SortLocsInFolder(int folderIndex, bool isAscending);
         bool IsLocEmpty(size_t locIndex) const;
         wxString GetLocationName(const size_t &locIndex) const;
+        wxString GetLocationUpperName(size_t locIndex) const;
         bool SetActionPicturePath(size_t locIndex, size_t actIndex, const wxString &pathPict);
         wxString GetActionPicturePath(size_t locIndex, size_t actIndex) const;
         size_t GetLocationsCount() const;

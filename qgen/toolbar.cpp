@@ -76,7 +76,8 @@ ToolBar::ToolBar(wxWindow *parent, wxWindowID id, IControls *controls) : wxAuiTo
     AddSeparator();
     AddTool(ID_UTIL_FIND, wxEmptyString, wxBitmapBundle());
     AddTool(ID_UTIL_OPTIONS, wxEmptyString, wxBitmapBundle());
-    Update();
+
+    OnSettingsUpdated();
     Realize();
     _controls->GetSettings()->AddObserver(this);
 }
@@ -86,7 +87,7 @@ ToolBar::~ToolBar()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void ToolBar::Update(bool isFromObservable /*= false*/)
+void ToolBar::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor(settings->GetBaseBackColour());

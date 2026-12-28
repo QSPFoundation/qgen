@@ -26,11 +26,9 @@
     #include <wx/wfstream.h>
     #include <wx/fdrepdlg.h>
     #include <wx/aboutdlg.h>
-    #include <wx/help.h>
     #include <wx/aui/aui.h>
     #include <wx/modalhook.h>
     #include <wx/webrequest.h>
-    #include "initevent.h"
     #include "icontrols.h"
     #include "locationslistbox.h"
     #include "locationsfilter.h"
@@ -39,9 +37,6 @@
     #include "optionsdialog.h"
     #include "updateappdialog.h"
     #include "toolbar.h"
-    #ifdef __WXMSW__
-        #include "desktopwindow.h"
-    #endif
     #include "utils.h"
 
     #define QGEN_TITLE wxT("Quests Generator")
@@ -115,13 +110,14 @@
         ID_TAB_FIX
     };
 
-    class MainFrame : public wxFrame, public IObserver
+    class MainFrame : public wxFrame, public ISettingsObserver
     {
         DECLARE_EVENT_TABLE()
     private:
         wxAuiManager _manager;
         wxTimer _timerAutoSave;
         wxTimer _timerUpdTitle;
+        bool _isAutoSaveFailed;
         ToolBar * _toolBar;
         wxMenuBar * _menu_bar;
         wxPanel * _locListPanel;
@@ -132,7 +128,6 @@
         SearchDialog * _findDlg;
 
         void OnVersionRequestState(wxWebRequestEvent &event);
-        void OnInit(InitEvent &event);
         void OnExit(wxCommandEvent &event);
         void OnQuit(wxCloseEvent &event);
         void OnActivate(wxActivateEvent &event);
@@ -195,16 +190,14 @@
         void OnKeyDown(wxKeyEvent &event);
 
         void CreateControls();
-        void CreateStatusBar();
         void CreateMenuBar();
         void UpdateMenuBitmaps();
-        void CreateToolBar();
+        void CreateMainToolBar();
         void CreateLocListBox();
         void CreateNotebook();
         void LoadLayout();
         void SaveLayout();
         bool CloseCurrentGame();
-        void OpenGame(const wxString &path);
         bool SelectTxt2Gam();
         void TogglePaneVisibility(const wxString &paneName);
         virtual bool TryBefore(wxEvent &event);
@@ -214,11 +207,13 @@
         ~MainFrame();
 
         bool Create(const wxSize& size = wxDefaultSize, long style = wxDEFAULT_FRAME_STYLE);
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         LocationsListBox *GetLocListBox() const { return _locListBox; }
         LocationsFilter *GetLocFilter() const { return _locFilter; }
         LocationsNotebook *GetNotebook() const { return _locNotebook; }
         void UpdateTitle();
+        void OpenGame(const wxString &path);
+        void CheckLatestVersion(int type);
     };
 
 #endif

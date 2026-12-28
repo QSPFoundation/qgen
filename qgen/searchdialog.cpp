@@ -32,8 +32,8 @@ BEGIN_EVENT_TABLE(SearchDialog, wxDialog)
     EVT_TEXT(ID_TEXT_FIND, SearchDialog::OnUpdFindText)
 END_EVENT_TABLE()
 
-SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *controls, int style) :
-    wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | style)
+SearchDialog::SearchDialog(wxWindow *parent, IControls *controls, int style) :
+    wxDialog(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | style)
 {
     _controls = controls;
     _parent = parent;
@@ -51,10 +51,10 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
                         wxDefaultSize, _searchDataStore->GetReplaceStrings());
     if (_textFind->GetCount()) _textFind->Select(0);
     if (_textRepl->GetCount()) _textRepl->Select(0);
-    _chkMatchCase = new wxCheckBox(this, wxID_ANY, _("Match case"));
-    _chkWholeWord = new wxCheckBox(this, wxID_ANY, _("Search only word"));
-    _chkRegEx = new wxCheckBox(this, wxID_ANY, _("Regular expression"));
-    _chkBackward = new wxCheckBox(this, wxID_ANY, _("Search backwards"));
+    _chkMatchCase = new wxCheckBox(this, wxID_ANY, wxEmptyString);
+    _chkWholeWord = new wxCheckBox(this, wxID_ANY, wxEmptyString);
+    _chkRegEx = new wxCheckBox(this, wxID_ANY, wxEmptyString);
+    _chkBackward = new wxCheckBox(this, wxID_ANY, wxEmptyString);
 
     leftSizer->Add(_textFind, 1, wxDOWN|wxGROW, 2);
     leftSizer->Add(_textRepl, 1, wxUP|wxGROW, 2);
@@ -63,12 +63,12 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
     leftSizer->Add(_chkRegEx, 1, wxUP|wxGROW, 6);
     leftSizer->Add(_chkBackward, 1, wxUP|wxGROW, 6);
 
-    _btnSearchAgain = new wxButton(this, ID_FIND_ANEW, _("New search"));
-    _btnNextSearch = new wxButton(this, ID_FIND_NEXT, _("Continue search"));
-    _btnSkipLoc = new wxButton(this, ID_FIND_SKIPLOC, _("Skip location"));
-    _btnReplace = new wxButton(this, ID_FIND_REPL, _("Replace"));
-    _btnReplaceAll = new wxButton(this, ID_FIND_REPLALL, _("Replace all"));
-    _btnClose = new wxButton(this, wxID_CANCEL, _("Cancel"));
+    _btnSearchAgain = new wxButton(this, ID_FIND_ANEW, wxEmptyString);
+    _btnNextSearch = new wxButton(this, ID_FIND_NEXT, wxEmptyString);
+    _btnSkipLoc = new wxButton(this, ID_FIND_SKIPLOC, wxEmptyString);
+    _btnReplace = new wxButton(this, ID_FIND_REPL, wxEmptyString);
+    _btnReplaceAll = new wxButton(this, ID_FIND_REPLALL, wxEmptyString);
+    _btnClose = new wxButton(this, wxID_CANCEL, wxEmptyString);
 
     rightSizer->Add(_btnNextSearch, 1, wxALL|wxGROW, 1);
     rightSizer->Add(_btnSearchAgain, 1, wxALL|wxGROW, 1);
@@ -81,8 +81,11 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
     topSizer->Add(leftSizer, 1, wxALL, 2);
     topSizer->Add(rightSizer);
 
-    SetSizerAndFit(topSizer);
+    SetSizer(topSizer);
     SetAutoLayout(true);
+
+    OnSettingsUpdated();
+    topSizer->SetSizeHints(this);
 
     int maxHeight = GetClientSize().GetHeight();
     SetMaxClientSize(wxSize(900, maxHeight));
@@ -90,6 +93,28 @@ SearchDialog::SearchDialog(wxWindow *parent, const wxString &title, IControls *c
 
     OnUpdFindText(dummy);
     _btnNextSearch->SetDefault();
+    settings->AddObserver(this);
+}
+
+SearchDialog::~SearchDialog()
+{
+    _controls->GetSettings()->RemoveObserver(this);
+}
+
+void SearchDialog::OnSettingsUpdated(bool isFromObservable)
+{
+    SetTitle(_("Find / Replace"));
+    _chkMatchCase->SetLabel(_("Match case"));
+    _chkWholeWord->SetLabel(_("Search only word"));
+    _chkRegEx->SetLabel(_("Regular expression"));
+    _chkBackward->SetLabel(_("Search backwards"));
+    _btnSearchAgain->SetLabel(_("New search"));
+    _btnNextSearch->SetLabel(_("Continue search"));
+    _btnSkipLoc->SetLabel(_("Skip location"));
+    _btnReplace->SetLabel(_("Replace"));
+    _btnReplaceAll->SetLabel(_("Replace all"));
+    _btnClose->SetLabel(_("Cancel"));
+    GetSizer()->Layout();
 }
 
 void SearchDialog::OnFindNext(wxCommandEvent &WXUNUSED(event))
@@ -142,21 +167,11 @@ void SearchDialog::OnFindReplAll(wxCommandEvent &WXUNUSED(event))
     AddSearchText(searchString);
     AddReplaceText(replaceWithString);
 
-    bool toFindAgain = true;
-    while (_controls->SearchString(searchString, toFindAgain,
+    _controls->ReplaceAllSearchStrings(searchString, replaceWithString,
         _chkMatchCase->GetValue(),
         _chkWholeWord->GetValue(),
         _chkRegEx->GetValue(),
-        _chkBackward->GetValue()))
-    {
-        if (!_controls->ReplaceSearchString(searchString, replaceWithString,
-            _chkMatchCase->GetValue(),
-            _chkWholeWord->GetValue(),
-            _chkRegEx->GetValue()))
-            break;
-
-        toFindAgain = false;
-    }
+        _chkBackward->GetValue());
     _textRepl->SetFocus();
     _btnNextSearch->SetDefault();
 }

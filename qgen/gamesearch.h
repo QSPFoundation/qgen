@@ -88,6 +88,7 @@
         static int GetForwardPos(const wxString &text, const SearchResult &res);
         static int GetMovedPos(const wxString &oldText, const wxString &newText, int pos);
         static wxString GetNextRegExp(const wxString &expr);
+        static wxString GetRegExpReplacement(const wxString &replaceString);
         static bool IsWholeWord(const wxString &text, size_t start, size_t length);
         size_t GetFieldsCount() const;
         wxString GetFieldText() const;
@@ -107,6 +108,7 @@
         GameSearch(DataContainer *container);
 
         void Init();
+        bool IsNewSearch(const wxString &str, bool toFindAgain) const;
         SearchStatus Find(const wxString &str, bool toFindAgain, bool isCaseSensitive,
             bool isWholeString, bool isRegExp, bool isBackward, size_t startLocIndex);
         bool SkipLocation(bool isBackward);

@@ -85,7 +85,7 @@ SyntaxTextBox::SyntaxTextBox(wxWindow *owner, IControls *controls, int style) :
 
             SetMarginType(SYNTAX_FOLD_MARGIN, wxSTC_MARGIN_SYMBOL);
             SetMarginMask(SYNTAX_FOLD_MARGIN, wxSTC_MASK_FOLDERS);
-            SetMarginWidth(SYNTAX_FOLD_MARGIN, 20);
+            SetMarginWidth(SYNTAX_FOLD_MARGIN, FromDIP(20));
             SetMarginCursor(SYNTAX_FOLD_MARGIN, wxSTC_CURSORNORMAL);
             SetMarginSensitive(SYNTAX_FOLD_MARGIN, true);
 
@@ -107,7 +107,7 @@ SyntaxTextBox::SyntaxTextBox(wxWindow *owner, IControls *controls, int style) :
     if (_style & SYNTAX_STYLE_READONLY)
         SetReadOnly(true);
 
-    Update();
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -116,7 +116,7 @@ SyntaxTextBox::~SyntaxTextBox()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void SyntaxTextBox::Update(bool isFromObservable)
+void SyntaxTextBox::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor = settings->GetTextBackColour();
@@ -183,10 +183,11 @@ void SyntaxTextBox::Update(bool isFromObservable)
             MarkerSetBackground(wxSTC_MARKNUM_FOLDEROPEN, settings->GetColour(SYNTAX_LINE_NUMBERS));
 
             // Line numbers
+            int maxWidth = (settings->GetShowLinesNums() ? TextWidth(wxSTC_STYLE_LINENUMBER, wxT("_9999")) : 0);
             StyleSetFont(wxSTC_STYLE_LINENUMBER, settings->GetFont(SYNTAX_LINE_NUMBERS));
             StyleSetForeground(wxSTC_STYLE_LINENUMBER, settings->GetColour(SYNTAX_LINE_NUMBERS));
             StyleSetBackground(wxSTC_STYLE_LINENUMBER, altBackColor);
-            SetMarginWidth(SYNTAX_NUM_MARGIN, settings->GetShowLinesNums() ? 40 : 0);
+            SetMarginWidth(SYNTAX_NUM_MARGIN, maxWidth);
         }
     }
 
@@ -246,7 +247,7 @@ void SyntaxTextBox::OnCharAdded(wxStyledTextEvent &event)
         {
             // Use indentation of the previous line
             int curLine = GetCurrentLine();
-            if (curLine > 0 && GetLineLength(curLine) <= 2)
+            if (curLine > 0)
             {
                 wxString line = GetLine(curLine - 1);
                 for (wxString::iterator i = line.begin(); i != line.end(); ++i)
@@ -307,6 +308,9 @@ void SyntaxTextBox::OnRightClick(wxMouseEvent& event)
         event.Skip();
     else
     {
+        SetFocus();
+        int pos = PositionFromPoint(event.GetPosition());
+        if (pos < GetSelectionStart() || pos > GetSelectionEnd()) GotoPos(pos);
         wxMenu menu;
         menu.Append(ID_TEXT_UNDO, _("Undo"));
         menu.Append(ID_TEXT_REDO, _("Redo"));
@@ -411,43 +415,6 @@ void SyntaxTextBox::Clear()
 {
     ClearAll();
     SetModified(false);
-}
-
-void SyntaxTextBox::Expand(int &line, bool doExpand, bool force, int visLevels, int level)
-{
-    int lineMaxSubord = GetLastChild(line, level & wxSTC_FOLDLEVELNUMBERMASK);
-    ++line;
-    while (line <= lineMaxSubord)
-    {
-        if (force)
-        {
-            if (visLevels > 0)
-                ShowLines(line, line);
-            else
-                HideLines(line, line);
-        }
-        else if (doExpand)
-                ShowLines(line, line);
-        int levelLine = level;
-        if (levelLine == -1)
-            levelLine = GetFoldLevel(line);
-        if (levelLine & wxSTC_FOLDLEVELHEADERFLAG)
-        {
-            if (force)
-            {
-                SetFoldExpanded(line, visLevels > 1);
-                Expand(line, doExpand, force, visLevels - 1);
-            }
-            else
-            {
-                if (!GetFoldExpanded(line))
-                    SetFoldExpanded(line, true);
-                Expand(line, doExpand, force, visLevels - 1);
-            }
-        }
-        else
-            line++;
-    }
 }
 
 void SyntaxTextBox::ExpandCollapseAll(bool isExpanded)

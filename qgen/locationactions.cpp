@@ -50,7 +50,8 @@ LocationActions::LocationActions(wxWindow *owner, ILocationPage *locPage, IContr
     SetAutoLayout(true);
     FitInside();
 
-    Update();
+    OnSettingsUpdated();
+
     Settings *settings = _controls->GetSettings();
     int actsWidth = _locPage->GetPageWidth() * settings->GetWidthsCoeff2() - _splitterv_down->GetSashSize();
     _splitterv_down->SetSashGravity(settings->GetWidthsCoeff2());
@@ -64,7 +65,7 @@ LocationActions::~LocationActions()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void LocationActions::Update(bool isFromObservable)
+void LocationActions::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     _splitterv_down->SetBackgroundColour(settings->GetBaseBackColour());

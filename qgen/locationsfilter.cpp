@@ -38,7 +38,7 @@ LocationsFilter::LocationsFilter(wxWindow *parent, wxWindowID id, IControls *con
     _controls = controls;
     ShowCancelButton(true);
 
-    Update();
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -47,7 +47,7 @@ LocationsFilter::~LocationsFilter()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void LocationsFilter::Update(bool isFromObservable)
+void LocationsFilter::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     SetFont(settings->GetFont(SYNTAX_TEXT));
@@ -64,8 +64,8 @@ void LocationsFilter::ApplyFilter()
 
 void LocationsFilter::Reset()
 {
-    _timer.Stop();
     ChangeValue(wxEmptyString);
+    ApplyFilter();
 }
 
 void LocationsFilter::OnText(wxCommandEvent &event)
@@ -82,7 +82,6 @@ void LocationsFilter::OnSearch(wxCommandEvent &WXUNUSED(event))
 void LocationsFilter::OnCancel(wxCommandEvent &WXUNUSED(event))
 {
     Reset();
-    ApplyFilter();
 }
 
 void LocationsFilter::OnKeyDown(wxKeyEvent &event)
@@ -91,7 +90,6 @@ void LocationsFilter::OnKeyDown(wxKeyEvent &event)
     if (event.GetKeyCode() == WXK_ESCAPE && !GetValue().IsEmpty())
     {
         Reset();
-        ApplyFilter();
         return;
     }
     event.Skip();

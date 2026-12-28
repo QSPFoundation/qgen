@@ -28,7 +28,7 @@
     #include <wx/fileconf.h>
     #include <wx/stdpaths.h>
     #include <wx/list.h>
-    #include "iobserver.h"
+    #include "isettingsobserver.h"
     #include "hotkeysstore.h"
     #include "searchdatastore.h"
     #include "utils.h"
@@ -63,7 +63,7 @@
         wxColour Syntax[SYNTAX_DUMMY];
     };
 
-    WX_DECLARE_LIST(IObserver, ObserversList);
+    WX_DECLARE_LIST(ISettingsObserver, ObserversList);
 
     class Settings
     {
@@ -121,8 +121,8 @@
         void SaveSettings();
         void InitSettings();
         void PostInitLocaleSettings();
-        void AddObserver(IObserver *obj);
-        void RemoveObserver(IObserver *obj);
+        void AddObserver(ISettingsObserver *obj);
+        void RemoveObserver(ISettingsObserver *obj);
         void NotifyAll();
 
         void SetFirstLocName(const wxString &name) { _firstLocName = name; }

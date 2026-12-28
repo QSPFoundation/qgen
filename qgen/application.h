@@ -28,7 +28,6 @@
     #include <wx/stdpaths.h>
     #include <wx/uilocale.h>
     #include "controls.h"
-    #include "initevent.h"
     #include "mainframe.h"
 
     class Application : public wxApp

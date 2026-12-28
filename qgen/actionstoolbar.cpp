@@ -54,7 +54,7 @@ ActionsToolBar::ActionsToolBar(wxWindow *owner, ActionsListBox *actList, IContro
     AddSeparator();
     AddTool(ID_ACTION_MOVEUP, wxEmptyString, wxBitmapBundle());
     AddTool(ID_ACTION_MOVEDOWN, wxEmptyString, wxBitmapBundle());
-    Update();
+    OnSettingsUpdated();
     Realize();
     _controls->GetSettings()->AddObserver(this);
 }
@@ -64,7 +64,7 @@ ActionsToolBar::~ActionsToolBar()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void ActionsToolBar::Update(bool isFromObservable)
+void ActionsToolBar::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor(settings->GetBaseBackColour());

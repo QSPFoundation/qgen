@@ -29,7 +29,7 @@
     #include "datacontainer.h"
     #include "syntaxtextbox.h"
 
-    class LocationCode : public wxPanel, public IObserver
+    class LocationCode : public wxPanel, public ISettingsObserver
     {
         DECLARE_CLASS(LocationCode)
     private:
@@ -41,7 +41,7 @@
         LocationCode(wxWindow *owner, ILocationPage *locPage, IControls *controls);
         ~LocationCode();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SaveCode();
         void LoadCode();
         void Clear();

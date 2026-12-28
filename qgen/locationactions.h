@@ -30,7 +30,7 @@
     #include "actionstoolbar.h"
     #include "actioncode.h"
 
-    class LocationActions : public wxPanel, public IObserver
+    class LocationActions : public wxPanel, public ISettingsObserver
     {
         DECLARE_CLASS(LocationActions)
     private:
@@ -45,7 +45,7 @@
         LocationActions(wxWindow *owner, ILocationPage *locPage, IControls *controls);
         ~LocationActions();
 
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void SaveAction();
         void LoadAllActions();
         long GetSelectedAction();

@@ -28,7 +28,7 @@
     #include "datacontainer.h"
     #include "actioncode.h"
 
-    class ActionsListBox : public wxHtmlListBox, public IObserver
+    class ActionsListBox : public wxHtmlListBox, public ISettingsObserver
     {
         DECLARE_CLASS(ActionsListBox)
         DECLARE_EVENT_TABLE()
@@ -36,7 +36,6 @@
         ILocationPage * _locPage;
         IControls * _controls;
         ActionCode * _actCode;
-        DataContainer * _container;
         wxString _outFormat;
         wxString _outFormatImage;
         wxString _outFormatBold;
@@ -73,7 +72,7 @@
         void SetStandardFonts(int size = -1,
             const wxString& normal_face = wxEmptyString,
             const wxString& fixed_face = wxEmptyString);
-        void Update(bool isFromObservable = false);
+        void OnSettingsUpdated(bool isFromObservable = false);
         void LoadActionData(size_t actIndex);
         void SaveActionData();
         void LoadAllActions();

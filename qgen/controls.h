@@ -27,7 +27,6 @@
     #include <wx/filename.h>
     #include <wx/regex.h>
     #include <wx/tokenzr.h>
-    #include <wx/webrequest.h>
     #include "mainframe.h"
     #include "datacontainer.h"
     #include "locationslistbox.h"
@@ -37,7 +36,9 @@
     #include "mergedialog.h"
     #include "game.h"
     #ifdef __WXMSW__
+        #include <wx/help.h>
         #include "keysparser.h"
+        #include "desktopwindow.h"
     #endif
     #include "utils.h"
     #include "gamesearch.h"
@@ -59,15 +60,44 @@
         GameSearch * _search;
         wxString _currentGamePath;
         wxString _currentGamePass;
-        wxLongLong _lastSaveTime;
+        bool _hasGameFile;
         long _execHotkeyEnters;
         wxLocale * _locale;
 
+        bool FindSearchString(const wxString &str, bool toFindAgain,
+            bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward);
         void ShowFoundString();
+        void UpdateLocationsList(const wxString &filter);
+        bool CheckNameLength(const wxString &name, size_t maxLength, long errorCode);
+        bool SearchHelpFile();
         static wxWindow *GetCurrentTopLevelWindow();
         static bool ReplaceGameFile(const wxString &tempFile, const wxString &filename);
 
         void InitData();
+        int GetSelectedLocationIndex() const;
+        int GetSelectedFolderIndex() const;
+        int AddLocationByName(const wxString &name);
+        void ResetLocationsFilter();
+        void UpdateOpenedLocationsIndexes();
+        static wxString GetMessageDesc(long errorNum);
+        wxString GetBufferedLocName(const wxString &buffer);
+        static wxString EncodeString(const wxString &str);
+        static wxString DecodeString(const wxString &str);
+        bool IsSelectedLocationEmpty() const;
+        bool IsAllLocsClosed() const;
+        bool IsActionsOnSelectedLocEmpty() const;
+        bool CanMoveSelectedAction(long offset) const;
+        bool IsClipboardEmpty();
+        static bool IsCorrectDataFormat(const wxString &str);
+        static wxTextEntryBase *GetCurrentTextBox(const wxWindow *parent);
+        bool CanUndoText() const;
+        bool CanRedoText() const;
+        bool CanCopyText();
+        bool CanPasteText();
+        bool CanSelectText();
+        wxString SerializeLocData(size_t locIndex);
+        bool DeserializeLocData(size_t locIndex, const wxString &buffer);
+        static wxString GetClipboardText();
 
     public:
         Controls();
@@ -84,13 +114,10 @@
         wxString GetGamePath() const { return _currentGamePath; }
         wxString GetGamePass() const { return _currentGamePass; }
 
-        int GetSelectedLocationIndex() const;
-        int GetSelectedFolderIndex() const;
         void SelectLocation(size_t locIndex);
         bool RenameFolder(size_t folderIndex, const wxString &name);
         bool RenameLocation(size_t locIndex, const wxString &name);
         bool RenameAction(size_t locIndex, size_t actIndex, const wxString &name);
-        int AddLocationByName(const wxString &name);
         int AddLocation(const wxString &name = wxEmptyString);
 
         bool DeleteSelectedLocation();
@@ -100,8 +127,6 @@
         void UpdateLocationsList();
         void SetLocationsFilter(const wxString &filter);
         void ApplyLocationsFilter();
-        void ResetLocationsFilter();
-        void UpdateOpenedLocationsIndexes();
         void UpdateLocationIcon(size_t locIndex, bool isOpened);
         bool IsCommandEnabled(int id);
         void ShowOpenedLocationsIcons();
@@ -114,30 +139,13 @@
         bool DeleteAllActions();
 
         void ShowMessage(long errorNum);
-        static wxString GetMessageDesc(long errorNum);
 
-        wxString GetBufferedLocName(const wxString &buffer);
         void CopySelectedLocToClipboard();
         void PasteLocFromClipboard(PasteType type);
 
-        wxString EncodeString(const wxString &str);
-        wxString DecodeString(const wxString &str);
-
-        bool IsSelectedLocationEmpty() const;
-        bool IsAllLocsClosed() const;
-        bool IsActionsOnSelectedLocEmpty() const;
-        bool CanMoveSelectedAction(long offset) const;
-        bool IsClipboardEmpty();
         bool IsGameSaved();
-        bool IsCorrectDataFormat(const wxString &str);
         bool IsInHotkeyExecution() const { return _execHotkeyEnters != 0; }
 
-        static wxTextEntryBase *GetCurrentTextBox(const wxWindow *parent);
-        bool CanUndoText() const;
-        bool CanRedoText() const;
-        bool CanCopyText();
-        bool CanPasteText();
-        bool CanSelectText();
         void UndoText();
         void RedoText();
         void CopySelectedTextToClipboard();
@@ -145,9 +153,6 @@
         void PasteTextFromClipboard();
         void DeleteSelectedText();
         void SelectAllText();
-
-        wxString SerializeLocData(size_t locIndex);
-        bool DeserializeLocData(size_t locIndex, const wxString &buffer);
 
         wxString SelectPicturePath();
 
@@ -158,7 +163,7 @@
         bool JoinGame(const wxString &filename);
         bool ExportTxt(const wxString &filename);
         bool ExportTxt2Gam(const wxString &filename);
-        bool ImportTxt2Gam(const wxString &filename);
+        bool ImportTxt2Gam(const wxString &filename, const wxString &gamePath);
 
         wxString GetSelectedWord() const;
         void JumpToSelectedLoc();
@@ -167,6 +172,8 @@
             bool isBackward = false);
         bool ReplaceSearchString(const wxString &str, const wxString &replaceString,
             bool isCaseSensitive = false, bool isWholeString = false, bool isRegExp = false);
+        void ReplaceAllSearchStrings(const wxString &str, const wxString &replaceString,
+            bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward);
         bool SearchNextLoc(bool isBackward);
         void InitSearchData();
         wxString GetGameInfo() const;
@@ -177,7 +184,7 @@
         LocationPage *ShowLocation(const wxString& locName);
         void MoveActionTo(size_t locIndex, size_t actIndex, size_t moveTo);
 
-        wxLongLong GetLastSaveTime() const { return _lastSaveTime; }
+        bool HasGameFile() const { return _hasGameFile; }
         bool ExecuteHotkey(int keyCode, int modifiers);
         void SetStatusText(const wxString &text);
 
@@ -185,10 +192,9 @@
         bool DeleteSelectedFolder();
         bool RenameSelectedFolder();
 
-        bool SearchHelpFile();
+        void ShowHelp(const wxString &keyword);
         void UpdateLocale(int lang);
 
-        void CheckLatestVersion(wxEvtHandler *handler, int type);
         void ProcessVersionResult(const wxString &versionInfo, int type);
     };
 

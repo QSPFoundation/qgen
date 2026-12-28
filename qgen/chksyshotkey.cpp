@@ -56,6 +56,10 @@ void ChkSysHotKey::WalkMenuItem(wxMenuItem *menuItem)
         return;
     }
     wxAcceleratorEntry *accel = menuItem->GetAccel();
-    if (accel && _keyCode == accel->GetKeyCode() && _flags == accel->GetFlags())
-        _isInMenu = true;
+    if (accel)
+    {
+        if (_keyCode == accel->GetKeyCode() && _flags == accel->GetFlags())
+            _isInMenu = true;
+        delete accel;
+    }
 }

@@ -38,7 +38,8 @@ LocationCode::LocationCode(wxWindow *owner, ILocationPage *locPage, IControls *c
 
     SetSizerAndFit(sizer);
     SetAutoLayout(true);
-    Update();
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -86,7 +87,7 @@ void LocationCode::ExpandCollapseAll(bool isExpanded)
     _text->ExpandCollapseAll(isExpanded);
 }
 
-void LocationCode::Update(bool isFromObservable /*= false*/)
+void LocationCode::OnSettingsUpdated(bool isFromObservable)
 {
     _stTextExec->SetForegroundColour(_controls->GetSettings()->GetBaseFontColour());
     _stTextExec->SetLabel(_("Execute on visit:"));

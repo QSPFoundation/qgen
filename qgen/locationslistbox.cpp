@@ -56,8 +56,9 @@ LocationsListBox::LocationsListBox(wxWindow *parent, wxTopLevelWindow *mainFrame
     _needForUpdate = false;
 
     AddRoot(wxT("Locs"));
-    Update();
     _tip = new LocationTip(this, _controls);
+
+    OnSettingsUpdated();
     _controls->GetSettings()->AddObserver(this);
 }
 
@@ -69,7 +70,7 @@ LocationsListBox::~LocationsListBox()
     _controls->GetSettings()->RemoveObserver(this);
 }
 
-void LocationsListBox::Update(bool isFromObservable)
+void LocationsListBox::OnSettingsUpdated(bool isFromObservable)
 {
     Settings *settings = _controls->GetSettings();
     wxColour backColor(settings->GetTextBackColour());
@@ -100,6 +101,12 @@ bool LocationsListBox::IsItemOk(wxTreeItemId id, int flags)
 void LocationsListBox::OnLeftDown(wxMouseEvent &event)
 {
     _controls->ApplyLocationsFilter();
+    int flags;
+    wxTreeItemId id(HitTest(event.GetPosition(), flags));
+    if (IsItemOk(id, flags))
+        _pressedId = id;
+    else
+        _pressedId.Unset();
     event.Skip();
 }
 
@@ -165,7 +172,7 @@ void LocationsListBox::OnDoubleClick(wxMouseEvent &event)
         event.Skip();
 }
 
-void LocationsListBox::Insert(const wxString &name, const wxString &pos, const wxString &folder)
+void LocationsListBox::InsertLocation(const wxString &name, const wxString &pos, const wxString &folder)
 {
     int image = -1;
     wxTreeItemId parent;
@@ -290,14 +297,16 @@ wxTreeItemId LocationsListBox::AppendLocation(const wxTreeItemId &parent, size_t
     return id;
 }
 
-bool LocationsListBox::IsMatch(const wxString &name, const wxString &upperFilter)
+bool LocationsListBox::IsMatch(const wxString &upperName, const wxString &upperFilter)
 {
-    return upperFilter.IsEmpty() || name.Upper().Find(upperFilter) != wxNOT_FOUND;
+    return upperFilter.IsEmpty() || upperName.Find(upperFilter) != wxNOT_FOUND;
 }
 
-void LocationsListBox::UpdateLocations()
+void LocationsListBox::UpdateLocations(const wxString &filter)
 {
     DataContainer *container = _controls->GetContainer();
+    if (!IsFiltered()) SaveExpandedFolders();
+    _filter = filter;
     wxString upperFilter(_filter.Upper());
     LocationsGroupArray groups;
     container->GetLocationsGroups(groups);
@@ -307,12 +316,12 @@ void LocationsListBox::UpdateLocations()
     {
         const LocationsGroup &group = groups[i];
         bool isFolder = (group.FolderIndex >= 0);
-        bool isFolderMatch = (isFolder && IsMatch(container->GetFolderName(group.FolderIndex), upperFilter));
+        bool isFolderMatch = (isFolder && IsMatch(container->GetFolderName(group.FolderIndex).Upper(), upperFilter));
         locs.Clear();
         for (size_t j = 0; j < group.Locations.GetCount(); ++j)
         {
             int locIndex = group.Locations[j];
-            if (isFolderMatch || IsMatch(container->GetLocationName(locIndex), upperFilter))
+            if (isFolderMatch || IsMatch(container->GetLocationUpperName(locIndex), upperFilter))
                 locs.Add(locIndex);
         }
         wxTreeItemId parent(GetRootItem());
@@ -323,7 +332,7 @@ void LocationsListBox::UpdateLocations()
         }
         for (size_t j = 0; j < locs.GetCount(); ++j)
             AppendLocation(parent, locs[j]);
-        if (isFolder && IsFiltered())
+        if (isFolder && (IsFiltered() || _expandedFolders.Index(GetItemText(parent)) != wxNOT_FOUND))
             Expand(parent);
     }
     if (!groups.IsEmpty()) _needForUpdate = true;
@@ -339,15 +348,6 @@ void LocationsListBox::SaveExpandedFolders()
         if (IsFolderItem(id) && IsExpanded(id))
             _expandedFolders.Add(GetItemText(id));
         id = GetNextChild(GetRootItem(), cookie);
-    }
-}
-
-void LocationsListBox::RestoreExpandedFolders()
-{
-    for (size_t i = 0; i < _expandedFolders.GetCount(); ++i)
-    {
-        wxTreeItemId id(GetFolderByName(_expandedFolders[i]));
-        if (id.IsOk()) Expand(id);
     }
 }
 
@@ -367,12 +367,12 @@ void LocationsListBox::UpdateLocationActions(const wxString &name)
         for (i = 0; i < count; ++i) AppendItem(id, actions[i]);
 }
 
-void LocationsListBox::Delete(const wxString &name)
+void LocationsListBox::DeleteLocation(const wxString &name)
 {
     wxTreeItemId id(GetLocByName(GetRootItem(), name));
     if (id.IsOk())
     {
-        wxTreeCtrl::Delete(id);
+        Delete(id);
         _needForUpdate = true;
     }
 }
@@ -403,30 +403,20 @@ void LocationsListBox::OnEndLabelEdit(wxTreeEvent &event)
     wxString label(event.GetLabel());
     wxString oldLabel(GetItemText(id));
     DataContainer *container = _controls->GetContainer();
+    size_t locIndex;
     switch (GetItemType(id))
     {
     case DRAG_FOLDER:
-        label = label.Trim().Trim(false);
-        if (label.IsEmpty())
-            _controls->ShowMessage(QGEN_MSG_EMPTYDATA);
-        else
-            _controls->RenameFolder(container->FindFolderIndex(oldLabel), label);
+        label.Trim().Trim(false);
+        _controls->RenameFolder(container->FindFolderIndex(oldLabel), label);
         break;
     case DRAG_LOCATION:
-        label = label.Trim().Trim(false);
-        if (label.IsEmpty())
-            _controls->ShowMessage(QGEN_MSG_EMPTYDATA);
-        else
-            _controls->RenameLocation(container->FindLocationIndex(oldLabel), label);
+        label.Trim().Trim(false);
+        _controls->RenameLocation(container->FindLocationIndex(oldLabel), label);
         break;
     case DRAG_ACTION:
-        if (label.IsEmpty())
-            _controls->ShowMessage(QGEN_MSG_EMPTYDATA);
-        else
-        {
-            size_t locIndex = container->FindLocationIndex(GetItemText(GetItemParent(id)));
-            _controls->RenameAction(locIndex, container->FindActionIndex(locIndex, oldLabel), label);
-        }
+        locIndex = container->FindLocationIndex(GetItemText(GetItemParent(id)));
+        _controls->RenameAction(locIndex, container->FindActionIndex(locIndex, oldLabel), label);
         break;
     }
     event.Veto();
@@ -437,6 +427,7 @@ void LocationsListBox::OnBeginDrag(wxTreeEvent &event)
     if (IsFiltered()) return;
     if (!wxGetMouseState().LeftIsDown()) return;
     wxTreeItemId draggedItemId(event.GetItem());
+    if (draggedItemId != _pressedId) return;
     if (draggedItemId != GetRootItem() && draggedItemId.IsOk())
     {
         _draggedId = draggedItemId;
@@ -450,6 +441,7 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
 {
     ApplyStatesImages();
     wxTreeItemId destItemId(event.GetItem());
+    if (destItemId == _draggedId) return;
     wxString sourceItemName(GetItemText(_draggedId));
     long sourceItemImage = GetItemImage(_draggedId);
     if (!destItemId.IsOk())
@@ -465,7 +457,7 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
                 {
                     if (point.y > lastItemRect.GetBottom())
                     {
-                        wxTreeCtrl::Delete(_draggedId);
+                        Delete(_draggedId);
                         SelectItem(AppendItem(GetRootItem(), sourceItemName, sourceItemImage));
                         UpdateLocationActions(sourceItemName);
                         _needForUpdate = true;
@@ -490,7 +482,7 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
         case DRAG_FOLDER:
             _controls->SyncWithLocationsList();
             destItemPos = GetItemPos(parent, destItemId);
-            wxTreeCtrl::Delete(_draggedId);
+            Delete(_draggedId);
             destItemId = InsertItem(parent, destItemPos, sourceItemName, sourceItemImage, -1, new FolderItem());
             SelectItem(destItemId);
             SetItemImage(destItemId, openImage, wxTreeItemIcon_Expanded);
@@ -503,14 +495,14 @@ void LocationsListBox::OnEndDrag(wxTreeEvent &event)
         switch (dropOnType)
         {
         case DRAG_FOLDER:
-            wxTreeCtrl::Delete(_draggedId);
+            Delete(_draggedId);
             SelectItem(InsertItem(destItemId, -1, sourceItemName, sourceItemImage));
             UpdateLocationActions(sourceItemName);
             _needForUpdate = true;
             break;
         case DRAG_LOCATION:
             destItemPos = GetItemPos(parent, destItemId);
-            wxTreeCtrl::Delete(_draggedId);
+            Delete(_draggedId);
             SelectItem(InsertItem(parent, destItemPos, sourceItemName, sourceItemImage));
             UpdateLocationActions(sourceItemName);
             _needForUpdate = true;
@@ -631,7 +623,7 @@ bool LocationsListBox::UpdateDataContainer()
     size_t locsCount = container->GetLocationsCount();
     LocationIndexTable locIndexes;
     for (size_t i = 0; i < locsCount; ++i)
-        locIndexes[container->GetLocationName(i).Upper()] = i;
+        locIndexes[container->GetLocationUpperName(i)] = i;
     wxArrayInt locsOrder;
     long folderPos = -1, pos = -1;
     UpdateDataContainer(GetRootItem(), -1, locIndexes, locsOrder, &folderPos, &pos);
@@ -692,7 +684,7 @@ void LocationsListBox::OnMouseMove(wxMouseEvent &event)
         bool hideTip = true;
         _prevMousePos = mousePos;
         wxTreeItemId id(HitTest(mousePos, flags));
-        if (IsItemOk(id, flags))
+        if (!event.Dragging() && IsItemOk(id, flags))
         {
             if (GetItemType(id) != DRAG_FOLDER)
             {

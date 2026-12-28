@@ -23,7 +23,6 @@
     #define _QGEN_KEYS_PARSER_H_
 
     #include <wx/wx.h>
-    #include <wx/dynarray.h>
     #include <wx/hashmap.h>
 
     #include <windows.h>
@@ -31,7 +30,6 @@
 
     #include "hotkeysstore.h"
 
-    WX_DECLARE_OBJARRAY(INPUT, KeysArray);
     WX_DECLARE_STRING_HASH_MAP(int, KeyTable);
 
     class KeysParser

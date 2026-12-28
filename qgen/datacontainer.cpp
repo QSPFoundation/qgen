@@ -28,46 +28,46 @@ WX_DEFINE_OBJARRAY(FolderDataArray);
 WX_DEFINE_OBJARRAY(LocationsGroupArray);
 WX_DEFINE_ARRAY_PTR(LocationData *, LocationDataPtrArray);
 
-int CmpLocationsAsc(const wxString &first, const wxString &second)
-{
-    return first.CmpNoCase(second);
-}
-
-int CmpLocationsDesc(const wxString &first, const wxString &second)
-{
-    return second.CmpNoCase(first);
-}
-
 DataContainer::DataContainer()
 {
     _isSaved = true;
 }
 
+int DataContainer::CmpLocationsAsc(const wxString &first, const wxString &second)
+{
+    return first.CmpNoCase(second);
+}
+
+int DataContainer::CmpLocationsDesc(const wxString &first, const wxString &second)
+{
+    return second.CmpNoCase(first);
+}
+
 int DataContainer::FindFolderIndex(const wxString &name) const
 {
-    wxString lwrName(name.Upper());
+    wxString upperName(name.Upper());
     int i, count = _folders.GetCount();
     for (i = 0; i < count; ++i)
-        if (lwrName == _folders[i].Name.Upper()) return i;
+        if (upperName == _folders[i].Name.Upper()) return i;
     return -1;
 }
 
 int DataContainer::FindLocationIndex(const wxString& locName) const
 {
-    wxString lwrName(locName.Upper());
+    wxString upperName(locName.Upper());
     int i, count = _locationArray.GetCount();
     for (i = 0; i < count; ++i)
-        if (lwrName == _locationArray[i].Name.Upper()) return i;
+        if (upperName == _locationArray[i].UpperName) return i;
     return -1;
 }
 
 int DataContainer::FindActionIndex(size_t locIndex, const wxString& actName) const
 {
-    wxString lwrName(actName.Upper());
+    wxString upperName(actName.Upper());
     LocationData &loc = _locationArray[locIndex];
     int i, count = loc.Actions.GetCount();
     for (i = 0; i < count; ++i)
-        if (lwrName == loc.Actions[i].Description.Upper()) return i;
+        if (upperName == loc.Actions[i].Description.Upper()) return i;
     return -1;
 }
 
@@ -76,6 +76,7 @@ int DataContainer::AddLocation(const wxString &name)
     if (FindLocationIndex(name) >= 0) return -1;
     LocationData *loc = new LocationData;
     loc->Name = name;
+    loc->UpperName = name.Upper();
     loc->FolderIndex = -1;
     _locationArray.Add(loc);
     _isSaved = false;
@@ -87,8 +88,16 @@ bool DataContainer::RenameLocation(size_t locIndex, const wxString& newName)
     int index = FindLocationIndex(newName);
     if (index >= 0 && index != locIndex) return false;
     _locationArray[locIndex].Name = newName;
+    _locationArray[locIndex].UpperName = newName.Upper();
     _isSaved = false;
     return true;
+}
+
+void DataContainer::UpdateUpperNames()
+{
+    size_t i, count = _locationArray.GetCount();
+    for (i = 0; i < count; ++i)
+        _locationArray[i].UpperName = _locationArray[i].Name.Upper();
 }
 
 void DataContainer::DeleteLocation(size_t locIndex)
@@ -200,6 +209,11 @@ bool DataContainer::IsLocEmpty(size_t locIndex) const
 wxString DataContainer::GetLocationName(const size_t &locIndex) const
 {
     return _locationArray[locIndex].Name;
+}
+
+wxString DataContainer::GetLocationUpperName(size_t locIndex) const
+{
+    return _locationArray[locIndex].UpperName;
 }
 
 wxString DataContainer::GetActionPicturePath(size_t locIndex, size_t actIndex) const

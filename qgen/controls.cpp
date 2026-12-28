@@ -68,12 +68,14 @@ int Controls::GetSelectedLocationIndex() const
 
 int Controls::AddLocationByName(const wxString &name)
 {
+    if (!CheckNameLength(name, QGEN_MAXLOCATIONNAMELEN, QGEN_MSG_TOOLONGLOCATIONNAME))
+        return -1;
     ResetLocationsFilter();
     wxString locName(_locListBox->GetStringSelection());
     wxString folder(_locListBox->GetSelectedFolder());
     if (_container->AddLocation(name) >= 0)
     {
-        _locListBox->Insert(name, locName, folder);
+        _locListBox->InsertLocation(name, locName, folder);
         SyncWithLocationsList();
         if (_settings->GetOpenNewLoc()) ShowLocation(name);
         return _container->FindLocationIndex(name);
@@ -94,15 +96,8 @@ int Controls::AddLocation(const wxString &name)
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             locName = dlgEntry.GetValue().Trim().Trim(false);
-            if (locName.IsEmpty())
-                ShowMessage(QGEN_MSG_EMPTYDATA);
-            else if ((int)locName.Len()>QGEN_MAXLOCATIONNAMELEN)
-                ShowMessage(QGEN_MSG_TOOLONGLOCATIONNAME);
-            else
-            {
-                int index = AddLocationByName(locName);
-                if (index >= 0) return index;
-            }
+            int index = AddLocationByName(locName);
+            if (index >= 0) return index;
         }
         else
             return -1;
@@ -123,14 +118,7 @@ bool Controls::RenameSelectedLocation()
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             name = dlgEntry.GetValue().Trim().Trim(false);
-            if (name.IsEmpty())
-                ShowMessage(QGEN_MSG_EMPTYDATA);
-            else if ((int)name.Len()>QGEN_MAXLOCATIONNAMELEN)
-                ShowMessage(QGEN_MSG_TOOLONGLOCATIONNAME);
-            else
-            {
-                if (RenameLocation(locIndex, name)) return true;
-            }
+            if (RenameLocation(locIndex, name)) return true;
         }
         else
             return false;
@@ -150,7 +138,7 @@ bool Controls::DeleteSelectedLocation()
     {
         int pageIndex = _locNotebook->FindPageIndex(locName);
         if (pageIndex >= 0) _locNotebook->ClosePage(pageIndex);
-        _locListBox->Delete(locName);
+        _locListBox->DeleteLocation(locName);
         _container->DeleteLocation(locIndex);
         UpdateOpenedLocationsIndexes();
         InitSearchData();
@@ -181,11 +169,7 @@ bool Controls::AddActionOnSelectedLoc()
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             name = dlgEntry.GetValue();
-            if (name.IsEmpty())
-                ShowMessage(QGEN_MSG_EMPTYDATA);
-            else if ((int)name.Len()>QGEN_MAXACTIONNAMELEN)
-                ShowMessage(QGEN_MSG_TOOLONGACTIONNAME);
-            else
+            if (CheckNameLength(name, QGEN_MAXACTIONNAMELEN, QGEN_MSG_TOOLONGACTIONNAME))
             {
                 if (_container->AddAction(locIndex, name) >= 0)
                 {
@@ -270,14 +254,7 @@ bool Controls::RenameSelectedAction()
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             name = dlgEntry.GetValue();
-            if (name.IsEmpty())
-                ShowMessage(QGEN_MSG_EMPTYDATA);
-            else if ((int)name.Len() > QGEN_MAXACTIONNAMELEN)
-                ShowMessage(QGEN_MSG_TOOLONGACTIONNAME);
-            else
-            {
-                if (RenameAction(locIndex, actIndex, name)) return true;
-            }
+            if (RenameAction(locIndex, actIndex, name)) return true;
         }
         else
             return false;
@@ -291,6 +268,21 @@ bool Controls::MoveSelectedAction(long offset)
     LocationPage *page = _locNotebook->GetSelectedPage();
     long actIndex = page->GetSelectedAction();
     MoveActionTo(page->GetLocationIndex(), actIndex, actIndex + offset);
+    return true;
+}
+
+bool Controls::CheckNameLength(const wxString &name, size_t maxLength, long errorCode)
+{
+    if (name.IsEmpty())
+    {
+        ShowMessage(QGEN_MSG_EMPTYDATA);
+        return false;
+    }
+    if (name.Len() > maxLength)
+    {
+        ShowMessage(errorCode);
+        return false;
+    }
     return true;
 }
 
@@ -366,21 +358,21 @@ bool Controls::IsSelectedLocationEmpty() const
     return _container->IsLocEmpty(locIndex);
 }
 
-bool Controls::IsClipboardEmpty()
+wxString Controls::GetClipboardText()
 {
-    wxString buffer;
     wxTextDataObject data;
     if (!wxTheClipboard->IsOpened() && wxTheClipboard->Open())
     {
         if (wxTheClipboard->IsSupported(wxDF_TEXT))
-        {
-            if (wxTheClipboard->GetData(data))
-                buffer = data.GetText();
-        }
+            wxTheClipboard->GetData(data);
         wxTheClipboard->Close();
-        return !IsCorrectDataFormat(buffer);
     }
-    return true;
+    return data.GetText();
+}
+
+bool Controls::IsClipboardEmpty()
+{
+    return !IsCorrectDataFormat(GetClipboardText());
 }
 
 bool Controls::IsCorrectDataFormat(const wxString &str)
@@ -506,19 +498,10 @@ void Controls::CopySelectedLocToClipboard()
 
 void Controls::PasteLocFromClipboard(PasteType type)
 {
-    wxTextDataObject data;
-    wxString sourceLocName, locName, buffer;
+    wxString sourceLocName, locName;
+    wxString buffer(GetClipboardText());
     int locIndex = -1;
 
-    if (!wxTheClipboard->IsOpened() && wxTheClipboard->Open())
-    {
-        if (wxTheClipboard->IsSupported(wxDF_TEXT))
-        {
-            if (wxTheClipboard->GetData(data))
-                buffer = data.GetText();
-        }
-        wxTheClipboard->Close();
-    }
     if (!IsCorrectDataFormat(buffer)) return;
 
     switch (type)
@@ -734,12 +717,9 @@ wxString Controls::SelectPicturePath()
 
 bool Controls::SaveGameWithCheck()
 {
-    if (_lastSaveTime == 0) return false;
-    if (!IsGameSaved())
-        return SaveGame(_currentGamePath, _currentGamePass);
-    else
-        _lastSaveTime = wxGetLocalTimeMillis();
-    return true;
+    if (!_hasGameFile) return false;
+    if (IsGameSaved()) return true;
+    return SaveGame(_currentGamePath, _currentGamePass);
 }
 
 void Controls::SyncWithLocationsList()
@@ -787,7 +767,7 @@ bool Controls::SaveGame(const wxString &filename, const wxString &password)
             configFile.SetExt("qproj");
             SaveConfigFile(_container, configFile.GetFullPath());
             _container->Save();
-            _lastSaveTime = wxGetLocalTimeMillis();
+            _hasGameFile = true;
             _currentGamePath = filename;
             _currentGamePass = password;
             return true;
@@ -813,9 +793,10 @@ bool Controls::LoadGame(const wxString &filename)
             OpenConfigFile(_container, configFile.GetFullPath());
             InitSearchData();
             _currentGamePath = filename;
+            _locListBox->Clear();
             UpdateLocationsList();
             _container->Save();
-            _lastSaveTime = wxGetLocalTimeMillis();
+            _hasGameFile = true;
             wasOpened = true;
         }
         free(buf);
@@ -846,30 +827,28 @@ bool Controls::JoinGame(const wxString &filename)
 
 void Controls::UpdateLocationsList()
 {
+    UpdateLocationsList(_locListBox->GetFilter());
+}
+
+void Controls::UpdateLocationsList(const wxString &filter)
+{
+    wxString locName(_locListBox->GetStringSelection());
+    wxString folderName(_locListBox->GetSelectedFolder());
     _locListBox->Freeze();
-    _locListBox->UpdateLocations();
+    _locListBox->UpdateLocations(filter);
     ShowOpenedLocationsIcons();
     _locListBox->Thaw();
+    if (!locName.IsEmpty())
+        _locListBox->SelectLocation(locName);
+    else if (!folderName.IsEmpty())
+        _locListBox->SelectFolder(folderName);
 }
 
 void Controls::SetLocationsFilter(const wxString &filter)
 {
     if (filter == _locListBox->GetFilter()) return;
-    if (!_locListBox->IsFiltered())
-    {
-        SyncWithLocationsList();
-        _locListBox->SaveExpandedFolders();
-    }
-    wxString locName(_locListBox->GetStringSelection());
-    wxString folderName(_locListBox->GetSelectedFolder());
-    _locListBox->SetFilter(filter);
-    UpdateLocationsList();
-    if (!_locListBox->IsFiltered())
-        _locListBox->RestoreExpandedFolders();
-    if (!locName.IsEmpty())
-        _locListBox->SelectLocation(locName);
-    else if (!folderName.IsEmpty())
-        _locListBox->SelectFolder(folderName);
+    SyncWithLocationsList();
+    UpdateLocationsList(filter);
 }
 
 void Controls::ApplyLocationsFilter()
@@ -880,7 +859,6 @@ void Controls::ApplyLocationsFilter()
 void Controls::ResetLocationsFilter()
 {
     _mainFrame->GetLocFilter()->Reset();
-    SetLocationsFilter(wxEmptyString);
 }
 
 bool Controls::IsActionsOnSelectedLocEmpty() const
@@ -920,8 +898,9 @@ void Controls::JumpToSelectedLoc()
     wxString word = GetSelectedWord();
     if (!word.IsEmpty())
     {
-        if (_container->FindLocationIndex(word) >= 0)
-            ShowLocation(word);
+        int locIndex = _container->FindLocationIndex(word);
+        if (locIndex >= 0)
+            ShowLocation(_container->GetLocationName(locIndex));
         else
             AddLocation(word);
     }
@@ -943,20 +922,21 @@ wxString Controls::GetSelectedWord() const
     return wxEmptyString;
 }
 
-bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
+bool Controls::FindSearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
 {
     if (!_container->GetLocationsCount()) return false;
     SyncWithLocationsList();
 
     _locNotebook->SaveOpenPages();
 
-    int locIndex = GetSelectedLocationIndex();
+    int locIndex = -1;
+    if (_search->IsNewSearch(str, toFindAgain))
+        locIndex = GetSelectedLocationIndex();
     if (locIndex < 0) locIndex = 0;
 
     switch (_search->Find(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward, locIndex))
     {
     case SEARCH_FOUND:
-        ShowFoundString();
         return true;
     case SEARCH_ENDED:
         ShowMessage(_search->HasFoundAny() ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
@@ -966,6 +946,14 @@ bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSe
         break;
     }
     return false;
+}
+
+bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
+{
+    if (!FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward))
+        return false;
+    ShowFoundString();
+    return true;
 }
 
 void Controls::ShowFoundString()
@@ -1041,16 +1029,6 @@ bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceS
     case SEARCH_ACTNAME:
         temp = _container->GetActionName(locIndex, actIndex);
         temp.replace(startPos, foundString.length(), newSubString);
-        if (temp.IsEmpty())
-        {
-            ShowMessage(QGEN_MSG_EMPTYDATA);
-            return false;
-        }
-        if (temp.length() > QGEN_MAXACTIONNAMELEN)
-        {
-            ShowMessage(QGEN_MSG_TOOLONGACTIONNAME);
-            return false;
-        }
         if (!RenameAction(locIndex, actIndex, temp)) return false;
         break;
     case SEARCH_PATHPICT:
@@ -1070,6 +1048,20 @@ bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceS
     return true;
 }
 
+void Controls::ReplaceAllSearchStrings(const wxString &str, const wxString &replaceString, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
+{
+    bool toFindAgain = true;
+    while (FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward))
+    {
+        if (!ReplaceSearchString(str, replaceString, isCaseSensitive, isWholeString, isRegExp))
+        {
+            ShowFoundString();
+            break;
+        }
+        toFindAgain = false;
+    }
+}
+
 void Controls::InitSearchData()
 {
     _search->Init();
@@ -1080,27 +1072,23 @@ void Controls::InitData()
     _currentGamePath = Utils::GetDocumentPath(wxEmptyString, wxT("NoName.qsp"));
     _currentGamePass = QGEN_PASSWD;
     InitSearchData();
-    _lastSaveTime = 0;
+    _hasGameFile = false;
 }
 
 void Controls::NewGame()
 {
     ResetLocationsFilter();
-    if (!_container->IsEmpty())
-    {
-        _locNotebook->ClosePages(CLOSE_ALL);
-        _locListBox->Clear();
-        _container->Clear();
-        _container->Save();
-    }
+    _locNotebook->ClosePages(CLOSE_ALL);
+    _locListBox->Clear();
+    _container->Clear();
     InitData();
     wxString locName = _settings->GetFirstLocName().Trim(true).Trim(false);
     if (_settings->GetCreateFirstLoc() && !locName.IsEmpty())
     {
         _container->AddLocation(locName);
-        _locListBox->Insert(locName, wxEmptyString, wxEmptyString);
-        _container->Save();
+        _locListBox->InsertLocation(locName, wxEmptyString, wxEmptyString);
     }
+    _container->Save();
 }
 
 bool Controls::IsGameSaved()
@@ -1166,7 +1154,7 @@ bool Controls::IsCommandEnabled(int id)
         return !IsClipboardEmpty();
     case ID_LOC_SORTASC:
     case ID_LOC_SORTDESC:
-        return _locListBox->GetCount() > 1;
+        return _container->GetLocationsCount() > 1;
     case ID_LOC_JUMPLOC:
         return GetCurrentTextBox(_locNotebook) != NULL;
     case ID_ACTION_MOVEUP:
@@ -1201,6 +1189,9 @@ bool Controls::IsCommandEnabled(int id)
 bool Controls::RenameFolder(size_t folderIndex, const wxString &name)
 {
     wxString oldName(_container->GetFolderName(folderIndex));
+    if (name == oldName) return true;
+    if (!CheckNameLength(name, QGEN_MAXFOLDERNAMELEN, QGEN_MSG_TOOLONGFOLDERNAME))
+        return false;
     if (_container->RenameFolder(folderIndex, name))
     {
         _locListBox->SetFolderName(oldName, name);
@@ -1214,6 +1205,9 @@ bool Controls::RenameFolder(size_t folderIndex, const wxString &name)
 bool Controls::RenameLocation(size_t locIndex, const wxString &name)
 {
     wxString oldName(_container->GetLocationName(locIndex));
+    if (name == oldName) return true;
+    if (!CheckNameLength(name, QGEN_MAXLOCATIONNAMELEN, QGEN_MSG_TOOLONGLOCATIONNAME))
+        return false;
     if (_container->RenameLocation(locIndex, name))
     {
         _locListBox->SetLocName(oldName, name);
@@ -1228,6 +1222,10 @@ bool Controls::RenameLocation(size_t locIndex, const wxString &name)
 
 bool Controls::RenameAction(size_t locIndex, size_t actIndex, const wxString &name)
 {
+    if (name == _container->GetActionName(locIndex, actIndex))
+        return true;
+    if (!CheckNameLength(name, QGEN_MAXACTIONNAMELEN, QGEN_MSG_TOOLONGACTIONNAME))
+        return false;
     if (_container->RenameAction(locIndex, actIndex, name))
     {
         LocationPage *page = _locNotebook->GetPageByLocName(_container->GetLocationName(locIndex));
@@ -1343,16 +1341,17 @@ bool Controls::ExportTxt(const wxString &filename)
 bool Controls::ExportTxt2Gam(const wxString &filename)
 {
     if (!IsGameSaved()) return false;
-    return qspExportTxt2Gam(filename.wx_str(), this);
+    return qspExportTxt2Gam(filename, this);
 }
 
-bool Controls::ImportTxt2Gam(const wxString &filename)
+bool Controls::ImportTxt2Gam(const wxString &filename, const wxString &gamePath)
 {
     // We import text to a temporary file & replace the game file if everything goes well
-    wxString tempFile(wxFileName::CreateTempFileName(_currentGamePath));
+    wxString password(_currentGamePass);
+    wxString tempFile(wxFileName::CreateTempFileName(gamePath));
 
-    if (qspImportTxt2Gam(filename, tempFile, this) && ReplaceGameFile(tempFile, _currentGamePath))
-        return LoadGame(_currentGamePath);
+    if (qspImportTxt2Gam(filename, tempFile, this) && ReplaceGameFile(tempFile, gamePath))
+        return LoadGame(gamePath) && SaveGame(gamePath, password);
     wxRemoveFile(tempFile);
     return false;
 }
@@ -1404,11 +1403,7 @@ bool Controls::AddFolder()
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             name = dlgEntry.GetValue().Trim().Trim(false);
-            if (name.IsEmpty())
-                ShowMessage( QGEN_MSG_EMPTYDATA );
-            else if ((int)name.Len() > QGEN_MAXFOLDERNAMELEN)
-                ShowMessage( QGEN_MSG_TOOLONGFOLDERNAME );
-            else
+            if (CheckNameLength(name, QGEN_MAXFOLDERNAMELEN, QGEN_MSG_TOOLONGFOLDERNAME))
             {
                 ResetLocationsFilter();
                 if (_container->AddFolder(name) >= 0)
@@ -1459,14 +1454,7 @@ bool Controls::RenameSelectedFolder()
         if (dlgEntry.ShowModal() == wxID_OK)
         {
             name = dlgEntry.GetValue().Trim().Trim(false);
-            if (name.IsEmpty())
-                ShowMessage( QGEN_MSG_EMPTYDATA );
-            else if ((int)name.Len() > QGEN_MAXFOLDERNAMELEN)
-                ShowMessage( QGEN_MSG_TOOLONGFOLDERNAME );
-            else
-            {
-                if (RenameFolder(folder, name)) break;
-            }
+            if (RenameFolder(folder, name)) break;
         }
         else
             return false;
@@ -1497,6 +1485,23 @@ bool Controls::SearchHelpFile()
     return true;
 }
 
+void Controls::ShowHelp(const wxString &keyword)
+{
+    if (!SearchHelpFile()) return;
+#ifdef __WXMSW__
+    DesktopWindow desktop;
+    wxCHMHelpController chmHelp(&desktop);
+    chmHelp.LoadFile(_settings->GetCurrentHelpPath());
+    if (keyword.IsEmpty())
+        chmHelp.DisplayContents();
+    else
+        chmHelp.KeywordSearch(keyword);
+#else
+    wxUnusedVar(keyword);
+    wxLaunchDefaultApplication(_settings->GetCurrentHelpPath());
+#endif
+}
+
 wxWindow *Controls::GetCurrentTopLevelWindow()
 {
     return wxGetTopLevelParent(wxGetActiveWindow());
@@ -1507,6 +1512,7 @@ void Controls::UpdateLocale(int lang)
     if (_locale) delete _locale;
     _locale = new wxLocale;
     _locale->Init(lang);
+    _container->UpdateUpperNames();
 
     wxString langCode(_locale->GetCanonicalName().BeforeFirst(wxT('_')));
 
@@ -1526,13 +1532,6 @@ void Controls::UpdateLocale(int lang)
         if (!_keywordsStore->Load(Utils::GetResourcePath(QGEN_TRANSLATIONS, specificKeywordsFile)))
             _keywordsStore->Load(Utils::GetResourcePath(QGEN_TRANSLATIONS, QGEN_DEFKEYWORDSFILE));
     }
-}
-
-void Controls::CheckLatestVersion(wxEvtHandler *handler, int type)
-{
-    wxWebRequest verRequest = wxWebSession::GetDefault().CreateRequest(handler, QGEN_LATESTVERAPI, type);
-
-    verRequest.Start();
 }
 
 void Controls::ProcessVersionResult(const wxString &versionInfo, int type)
