@@ -112,7 +112,7 @@ void Settings::InitSettings()
     _toCollapseCode = false;
     _heightsPercent = 60;
     _widthsPercent1 = 30;
-    _widthsPercent2 = 25;
+    _widthsPercent2 = 30;
     _tabSize = 4;
     _idLang = wxLANGUAGE_DEFAULT;
 

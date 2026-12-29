@@ -1,141 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
 <QGen-keywords>
   <Statements>
-    <Keyword name="loop|while|step" desc="LOOP [initialization code] WHILE [#condition] STEP [step code]: [loop body code] - loop"/>
-    <Keyword name="pl" desc="PL [value] / *PL [value] - output text to the secondary / main description window, then move to a new line"/>
-    <Keyword name="clear" desc="CLEAR / *CLEAR - clear the secondary / main description window"/>
-    <Keyword name="clr" desc="CLR / *CLR - clear the secondary / main description window"/>
-    <Keyword name="p" desc="P [value] / *P [value] - output text to the secondary / main description window"/>
-    <Keyword name="nl" desc="NL [value] / *NL [value] - move to a new line, then output text to the secondary / main description window"/>
-    <Keyword name="msg" desc="MSG [$message] - display a message in the information window"/>
-    <Keyword name="wait" desc="WAIT [#delay] - pause program execution for the specified number of milliseconds"/>
-    <Keyword name="act" desc="ACT [$name],[$image file]:[action code] - add an action"/>
-    <Keyword name="delact" desc="DELACT [$name] - delete an action"/>
+    <Keyword name="loop|while|step" desc="LOOP [start_code] WHILE #condition [STEP code]: code - repeat the code while the condition is true"/>
+    <Keyword name="pl" desc="PL [value] / *PL [value] - print text in the secondary / main description window, then start a new line"/>
+    <Keyword name="clear|clr" desc="CLEAR / CLR - clear the secondary description window, *CLEAR / *CLR - the main one"/>
+    <Keyword name="p" desc="P value / *P value - print text in the secondary / main description window"/>
+    <Keyword name="nl" desc="NL [value] / *NL [value] - start a new line, then print text in the secondary / main description window"/>
+    <Keyword name="msg" desc="MSG $message - show a message window"/>
+    <Keyword name="wait" desc="WAIT #milliseconds - pause the code"/>
+    <Keyword name="act" desc="ACT $name, [$image_file]: code - add an action"/>
+    <Keyword name="delact" desc="DELACT $name - delete the action with this name"/>
     <Keyword name="cla" desc="CLA - clear the action list"/>
-    <Keyword name="cls" desc="CLS - clears the screen leaving only the inventory"/>
-    <Keyword name="cmdclear" desc="CMDCLEAR - clear the input line"/>
-    <Keyword name="cmdclr" desc="CMDCLR - clear the input line"/>
-    <Keyword name="menu" desc="MENU [$array name] - show a menu from the array with the given name"/>
-    <Keyword name="settimer" desc="SETTIMER [#interval] - set the timer interval in milliseconds for the counter location"/>
-    <Keyword name="dynamic" desc="DYNAMIC [$code string],[parameter 1],[parameter 2], ... - dynamically execute code"/>
-    <Keyword name="local" desc="LOCAL [variable names]=[variable values] - declare local variables and set their values"/>
-    <Keyword name="alias" desc="ALIAS [names]=[$variable names] - declare local names that refer to the specified variables"/>
-    <Keyword name="set" desc="SET [variable names]=[variable values] - set variable values"/>
-    <Keyword name="let" desc="LET [variable names]=[variable values] - set variable values"/>
-    <Keyword name="setvar" desc="SETVAR [$variable name],[value],[index],[%field path] - assign a value to the specified array element at the given index (or to its field at the given path)"/>
-    <Keyword name="insvar" desc="INSVAR [$array name],[value],[position or key],[#new position] - add the value as the last element / insert it at the specified position / move the element with the specified position or key to the new position and assign the value to it"/>
-    <Keyword name="killvar" desc="KILLVAR [$variable name],[index],[%field path] - delete all global variables / the specified variable / the value at the specified index / the field at the given path"/>
-    <Keyword name="copyarr" desc="COPYARR [$destination array],[$source array],[#start index],[#count] - copy the contents of one array into another array"/>
-    <Keyword name="movearr" desc="MOVEARR [$destination array],[$source array],[#start index],[#count] - move elements of one array into another array, removing them from the source array"/>
-    <Keyword name="sortarr" desc="SORTARR [$array name],[#reverse order] - sort an array"/>
-    <Keyword name="scanstr" desc="SCANSTR [$array name],[$string],[$pattern],[#group number] - find all substrings matching the regular expression"/>
-    <Keyword name="unpackarr" desc="UNPACKARR [$array name],[%tuple],[#start],[#length] - create an array from the elements of the specified slice of a tuple"/>
-    <Keyword name="addobj" desc="ADDOBJ [$name],[$image file],[#position] - add an inventory object"/>
-    <Keyword name="delobj" desc="DELOBJ [$name],[#objects count] - delete inventory objects with the specified name"/>
-    <Keyword name="modobj" desc="MODOBJ [$name],[$title],[$image file] - changes how inventory objects with the specified name are visually represented"/>
-    <Keyword name="resetobj" desc="RESETOBJ [$name] - reverts all modifications made to inventory objects by MODOBJ"/>
-    <Keyword name="killobj" desc="KILLOBJ [#position] - clear the inventory / remove the inventory object at the specified position"/>
-    <Keyword name="unselect" desc="UNSELECT - cancel the selection of an inventory object"/>
-    <Keyword name="unsel" desc="UNSEL - cancel the selection of an inventory object"/>
-    <Keyword name="killall" desc="KILLALL - delete all variables and clear the inventory"/>
+    <Keyword name="cls" desc="CLS - clear everything on the screen except the inventory"/>
+    <Keyword name="cmdclear|cmdclr" desc="CMDCLEAR / CMDCLR - clear the input line"/>
+    <Keyword name="menu" desc="MENU $array - show a menu made of the array items"/>
+    <Keyword name="settimer" desc="SETTIMER #milliseconds - set how often the counter location runs"/>
+    <Keyword name="dynamic" desc="DYNAMIC $code, [parameter_1], [parameter_2], ... - run code from a string"/>
+    <Keyword name="local" desc="LOCAL variables [= values] - declare local variables and set their values"/>
+    <Keyword name="alias" desc="ALIAS names = $variables - declare local names that refer to the variables"/>
+    <Keyword name="set|let" desc="SET / LET variables = values - set the values of variables"/>
+    <Keyword name="setvar" desc="SETVAR $variable, value, [index], [%field_path] - set the value of an item or its field"/>
+    <Keyword name="insvar" desc="INSVAR $array, value, [position_or_key], [#new_position] - add an item (to the end by default) / move an item and set its value"/>
+    <Keyword name="killvar" desc="KILLVAR [$variable], [index], [%field_path] - delete a variable / item / field, or all global variables"/>
+    <Keyword name="copyarr" desc="COPYARR $target_array, $source_array, [#start], [#count] - replace the target array with a copy of the source items"/>
+    <Keyword name="movearr" desc="MOVEARR $target_array, $source_array, [#start], [#count] - replace the target array with items moved from the source"/>
+    <Keyword name="sortarr" desc="SORTARR $array, [#descending_order] - sort the array"/>
+    <Keyword name="scanstr" desc="SCANSTR $array, $text, $pattern, [#group_number] - fill the array with all matches of the regular expression"/>
+    <Keyword name="unpackarr" desc="UNPACKARR $array, %tuple, [#start], [#count] - fill the array with items of the tuple"/>
+    <Keyword name="addobj" desc="ADDOBJ $name, [$image_file], [#position] - add an inventory object"/>
+    <Keyword name="delobj" desc="DELOBJ $name, [#count] - delete inventory objects with this name (one by default)"/>
+    <Keyword name="modobj" desc="MODOBJ $name, $title, [$image_file] - change how inventory objects with this name are shown"/>
+    <Keyword name="resetobj" desc="RESETOBJ [$name] - undo the changes made by MODOBJ for this name / for all objects"/>
+    <Keyword name="killobj" desc="KILLOBJ [#position] - delete the inventory object at this position / all objects"/>
+    <Keyword name="unselect|unsel" desc="UNSELECT / UNSEL - deselect the inventory object"/>
+    <Keyword name="killall" desc="KILLALL - delete all global variables and inventory objects"/>
     <Keyword name="opengame" desc="OPENGAME [$file] - load the game state"/>
     <Keyword name="savegame" desc="SAVEGAME [$file] - save the game state"/>
-    <Keyword name="openqst" desc="OPENQST [$file] - open and run a game file"/>
-    <Keyword name="inclib" desc="INCLIB [$file] - add locations from the specified file"/>
-    <Keyword name="freelib" desc="FREELIB [$file] - remove the locations added via INCLIB from the specified file / from all files"/>
+    <Keyword name="openqst" desc="OPENQST $file - open and run a game file"/>
+    <Keyword name="inclib" desc="INCLIB $file - add the locations of a game file"/>
+    <Keyword name="freelib" desc="FREELIB [$file] - remove the locations added by INCLIB from this file / from all files"/>
     <Keyword name="refint" desc="REFINT - refresh the user interface"/>
-    <Keyword name="showacts" desc="SHOWACTS [#show] - show / hide the action list"/>
-    <Keyword name="showinput" desc="SHOWINPUT [#show] - show / hide the input line"/>
-    <Keyword name="showobjs" desc="SHOWOBJS [#show] - show / hide the inventory"/>
-    <Keyword name="showstat" desc="SHOWSTAT [#show] - show / hide the secondary description window"/>
-    <Keyword name="if|else" desc="IF [#condition]:[code for true condition] ELSE [code to execute otherwise] - conditional statement"/>
-    <Keyword name="elseif" desc="ELSEIF [#condition]:[code for true condition] - alternative condition"/>
-    <Keyword name="end" desc="END - end the multi-line form of IF / ACT / LOOP"/>
-    <Keyword name="exit" desc="EXIT - terminate execution of the current code"/>
-    <Keyword name="jump" desc="JUMP [$label] - jump to the specified label"/>
-    <Keyword name="gosub" desc="GOSUB [$location],[parameter 1],[parameter 2], ... - process the specified location"/>
-    <Keyword name="gs" desc="GS [$location],[parameter 1],[parameter 2], ... - process the specified location"/>
-    <Keyword name="goto" desc="GOTO [$location],[parameter 1],[parameter 2], ... - go to the specified location"/>
-    <Keyword name="gt" desc="GT [$location],[parameter 1],[parameter 2], ... - go to the specified location"/>
-    <Keyword name="xgoto" desc="XGOTO [$location],[parameter 1],[parameter 2], ... - go to the specified location without clearing the main description window"/>
-    <Keyword name="xgt" desc="XGT [$location],[parameter 1],[parameter 2], ... - go to the specified location without clearing the main description window"/>
-    <Keyword name="play" desc="PLAY [$file],[#volume] - play a sound file at the specified volume"/>
-    <Keyword name="close" desc="CLOSE [$file] / CLOSE ALL - stop playing the specified sound file / all sound files"/>
+    <Keyword name="showacts" desc="SHOWACTS #show - show / hide the action list"/>
+    <Keyword name="showinput" desc="SHOWINPUT #show - show / hide the input line"/>
+    <Keyword name="showobjs" desc="SHOWOBJS #show - show / hide the inventory"/>
+    <Keyword name="showstat" desc="SHOWSTAT #show - show / hide the secondary description window"/>
+    <Keyword name="if|else" desc="IF #condition: code [ELSE code] - run the first code if the condition is true, otherwise the second one"/>
+    <Keyword name="elseif" desc="ELSEIF #condition: code - run the code if the previous conditions are false and this one is true"/>
+    <Keyword name="end" desc="END - end of a multi-line IF / ACT / LOOP"/>
+    <Keyword name="exit" desc="EXIT - stop running the current code"/>
+    <Keyword name="jump" desc="JUMP $label - go to the label"/>
+    <Keyword name="gosub|gs" desc="GOSUB / GS $location, [parameter_1], [parameter_2], ... - process the location without going to it"/>
+    <Keyword name="goto|gt" desc="GOTO / GT $location, [parameter_1], [parameter_2], ... - go to the location"/>
+    <Keyword name="xgoto|xgt" desc="XGOTO / XGT $location, [parameter_1], [parameter_2], ... - go to the location without clearing the main description"/>
+    <Keyword name="play" desc="PLAY $file, [#volume] - play a sound file (volume from 0 to 100)"/>
+    <Keyword name="close" desc="CLOSE [$file] / CLOSE ALL - stop the sound file / all sound files"/>
     <Keyword name="view" desc="VIEW [$file] - show an image / hide the current image"/>
   </Statements>
   <Expressions>
-    <Keyword name="and" desc="[#condition 1] AND [#condition 2] - logical &quot;AND&quot;. The resulting expression is true if both conditions are true"/>
-    <Keyword name="or" desc="[#condition 1] OR [#condition 2] - logical &quot;OR&quot;. The resulting expression is true if at least one condition is true"/>
-    <Keyword name="no" desc="NO [#condition] - logical negation. The resulting expression is true if the specified condition is not true"/>
-    <Keyword name="obj" desc="OBJ [$object] - check if the object with the specified name exists in the inventory"/>
-    <Keyword name="loc" desc="LOC [$location] - check if the location exists"/>
-    <Keyword name="mod" desc="[#expression 1] MOD [#expression 2] - calculate the remainder of division"/>
-    <Keyword name="desc|$desc" desc="DESC([$location]) - returns the base description text of the location"/>
-    <Keyword name="iif|$iif|%iif" desc="IIF([#condition],[true expression],[false expression]) - returns one of the expressions based on the condition"/>
-    <Keyword name="input|$input" desc="INPUT([$message]) - shows the text input window and returns the entered value"/>
-    <Keyword name="isplay" desc="ISPLAY([$file]) - checks whether the specified sound file is currently playing"/>
-    <Keyword name="max|$max|%max" desc="MAX([expression 1],[expression 2], ...) - returns the maximum value among the arguments"/>
-    <Keyword name="min|$min|%min" desc="MIN([expression 1],[expression 2], ...) - returns the minimum value among the arguments"/>
-    <Keyword name="rand" desc="RAND([#expression 1],[#expression 2],[#normal distribution mode]) - returns a random number between the specified values"/>
-    <Keyword name="rgb" desc="RGB([#red],[#green],[#blue]) - returns a color code based on the 3 components"/>
-    <Keyword name="getobj|$getobj" desc="GETOBJ([#position]) - returns the name of the inventory object located at the specified position"/>
-    <Keyword name="dyneval|$dyneval|%dyneval" desc="DYNEVAL([$code string],[parameter 1],[parameter 2], ...) - returns the value of the dynamically evaluated expression"/>
-    <Keyword name="func|$func|%func" desc="FUNC([$location],[parameter 1],[parameter 2], ...) - process the specified location as a function"/>
-    <Keyword name="arrsize" desc="ARRSIZE([$array name]) - returns the number of elements in the specified array"/>
-    <Keyword name="arrtype|$arrtype" desc="ARRTYPE([$array name],[index],[%field path]) - returns the type prefix (''/'#'/'$'/'%') of the value of the element (or of its field at the given path) in the specified array"/>
-    <Keyword name="arritem|$arritem|%arritem" desc="ARRITEM([$array name],[index],[%field path]) - returns the value of the element (or of its field at the given path) in the specified array"/>
-    <Keyword name="arrkey|$arrkey|%arrkey" desc="ARRKEY([$array name],[#index]) - returns the key of the element at the specified index in the array"/>
-    <Keyword name="arrpack|%arrpack" desc="ARRPACK([$array name],[#start],[#length]) - returns a tuple obtained from the specified part of the array"/>
-    <Keyword name="arrpos" desc="ARRPOS([$array name],[value],[#start index]) - search the array for an element with the specified value"/>
-    <Keyword name="instr" desc="INSTR([$text],[$search text],[#start position]) - search for a substring"/>
-    <Keyword name="isnum" desc="ISNUM(expression) - checks whether the specified expression is a number"/>
-    <Keyword name="trim|$trim" desc="TRIM([$text]) - removes adjacent spaces and tab characters from the text"/>
-    <Keyword name="ucase|$ucase" desc="UCASE([$text]) - converts lowercase letters of the text to uppercase"/>
-    <Keyword name="lcase|$lcase" desc="LCASE([$text]) - converts uppercase letters of the text to lowercase"/>
-    <Keyword name="len" desc="LEN([$text]) / LEN([%tuple]) - returns the length of the specified string or the number of elements in the tuple"/>
-    <Keyword name="mid|$mid" desc="MID([$text],[#start],[#length]) - cuts from the text a string of the specified length starting from the given position"/>
-    <Keyword name="replace|$replace" desc="REPLACE([$text],[$search text],[$replacement text],[#replace count]) - replace the specified substring in the text"/>
-    <Keyword name="str|$str" desc="STR(expression) - converts an expression to a string"/>
-    <Keyword name="val" desc="VAL(expression) - converts an expression to a number"/>
-    <Keyword name="arrcomp" desc="ARRCOMP([$array name],[$pattern],[#start index]) - search the array for an element matching the regular expression"/>
-    <Keyword name="strcomp" desc="STRCOMP([$text],[$pattern]) - checks whether the specified text matches the regular expression"/>
-    <Keyword name="strfind|$strfind" desc="STRFIND([$text],[$pattern],[#group number]) - returns the substring corresponding to group [#group number] of the regular expression"/>
-    <Keyword name="strpos" desc="STRPOS([$text],[$pattern],[#group number]) - returns the position of the substring corresponding to group [#group number] of the regular expression"/>
-    <Keyword name="countobj" desc="COUNTOBJ([$object]) - returns the number of objects in the inventory / the number of objects with the specified name"/>
-    <Keyword name="msecscount" desc="MSECSCOUNT - returns the number of milliseconds elapsed since the start of the game"/>
-    <Keyword name="rnd" desc="RND - returns a random value from 1 to 1000 inclusive"/>
-    <Keyword name="curloc|$curloc" desc="CURLOC - returns the name of the current location"/>
-    <Keyword name="qspver|$qspver" desc="QSPVER - returns the interpreter version"/>
-    <Keyword name="selobj|$selobj" desc="SELOBJ - returns the name of the selected inventory object"/>
-    <Keyword name="selact|$selact" desc="SELACT - returns the name of the selected action"/>
-    <Keyword name="curacts|$curacts" desc="CURACTS - returns all current actions as code"/>
-    <Keyword name="curobjs|$curobjs" desc="CUROBJS - returns all current inventory objects as code"/>
-    <Keyword name="user_text|$user_text" desc="USER_TEXT - returns the text in the input line"/>
-    <Keyword name="usrtxt|$usrtxt" desc="USRTXT - returns the text in the input line"/>
-    <Keyword name="maintxt|$maintxt" desc="MAINTXT - returns the text in the main description window"/>
-    <Keyword name="stattxt|$stattxt" desc="STATTXT - returns the text in the secondary description window"/>
+    <Keyword name="and" desc="#condition_1 AND #condition_2 - true if both conditions are true"/>
+    <Keyword name="or" desc="#condition_1 OR #condition_2 - true if at least one condition is true"/>
+    <Keyword name="no" desc="NO #condition - true if the condition is false"/>
+    <Keyword name="obj" desc="OBJ $object - true if the inventory has an object with this name"/>
+    <Keyword name="loc" desc="LOC $location - true if the location exists"/>
+    <Keyword name="mod" desc="#number_1 MOD #number_2 - remainder of the division"/>
+    <Keyword name="desc|$desc" desc="DESC($location) - base description of the location"/>
+    <Keyword name="iif|$iif|%iif" desc="IIF(#condition, value_1, value_2) - value_1 if the condition is true, otherwise value_2"/>
+    <Keyword name="input|$input" desc="INPUT($message) - text entered by the player in a separate window"/>
+    <Keyword name="isplay" desc="ISPLAY($file) - true if the sound file is playing"/>
+    <Keyword name="max|$max|%max" desc="MAX(value_1, value_2, ...) / MAX($array) - the largest value"/>
+    <Keyword name="min|$min|%min" desc="MIN(value_1, value_2, ...) / MIN($array) - the smallest value"/>
+    <Keyword name="rand" desc="RAND(#max) / RAND(#min, #max, [#mean]) - random number from min (or 1) to max (normally distributed if the mean is given)"/>
+    <Keyword name="rgb" desc="RGB(#red, #green, #blue, [#alpha]) - color code (each component is from 0 to 255)"/>
+    <Keyword name="getobj|$getobj" desc="GETOBJ(#position) - name of the inventory object at this position"/>
+    <Keyword name="dyneval|$dyneval|%dyneval" desc="DYNEVAL($code, [parameter_1], [parameter_2], ...) - result of running code from a string"/>
+    <Keyword name="func|$func|%func" desc="FUNC($location, [parameter_1], [parameter_2], ...) - result of processing the location"/>
+    <Keyword name="arrsize" desc="ARRSIZE($array) - number of items in the array"/>
+    <Keyword name="arrtype|$arrtype" desc="ARRTYPE($array, [index], [%field_path]) - type prefix of an item or its field: '#', '$', '%' or ''"/>
+    <Keyword name="arritem|$arritem|%arritem" desc="ARRITEM($array, [index], [%field_path]) - value of an item or its field"/>
+    <Keyword name="arrkey|$arrkey|%arrkey" desc="ARRKEY($array, [#position]) - key of the item at this position"/>
+    <Keyword name="arrpack|%arrpack" desc="ARRPACK($array, [#start], [#count]) - tuple made of the array items"/>
+    <Keyword name="arrpos" desc="ARRPOS($array, value, [#start]) - position of the item with this value (-1 if not found)"/>
+    <Keyword name="instr" desc="INSTR($text, $search_text, [#start]) - position of the search text (0 if not found)"/>
+    <Keyword name="isnum" desc="ISNUM(value) - true if the value is a number"/>
+    <Keyword name="trim|$trim" desc="TRIM($text) - text without spaces and tabs at the beginning and end"/>
+    <Keyword name="ucase|$ucase" desc="UCASE($text) - text in upper case"/>
+    <Keyword name="lcase|$lcase" desc="LCASE($text) - text in lower case"/>
+    <Keyword name="len" desc="LEN($text) / LEN(%tuple) - length of the text / number of items in the tuple"/>
+    <Keyword name="mid|$mid" desc="MID($text, #start, [#length]) - part of the text from the start position"/>
+    <Keyword name="replace|$replace" desc="REPLACE($text, $search_text, [$new_text], [#count]) - text with the search text replaced or removed"/>
+    <Keyword name="str|$str" desc="STR(value) - value converted to a string"/>
+    <Keyword name="val" desc="VAL(value) - value converted to a number (0 if it isn't a number)"/>
+    <Keyword name="arrcomp" desc="ARRCOMP($array, $pattern, [#start]) - position of the item matching the regular expression (-1 if not found)"/>
+    <Keyword name="strcomp" desc="STRCOMP($text, $pattern) - true if the whole text matches the regular expression"/>
+    <Keyword name="strfind|$strfind" desc="STRFIND($text, $pattern, [#group_number]) - text found by the regular expression or its group"/>
+    <Keyword name="strpos" desc="STRPOS($text, $pattern, [#group_number]) - position of the text found by the regular expression or its group (0 if not found)"/>
+    <Keyword name="countobj" desc="COUNTOBJ([$object]) - number of inventory objects with this name / of all objects"/>
+    <Keyword name="msecscount" desc="MSECSCOUNT - number of milliseconds since the start of the game"/>
+    <Keyword name="rnd" desc="RND - random number from 1 to 1000"/>
+    <Keyword name="curloc|$curloc" desc="CURLOC - name of the current location"/>
+    <Keyword name="qspver|$qspver" desc="QSPVER([$parameter]) - interpreter version / other information requested by the parameter"/>
+    <Keyword name="selobj|$selobj" desc="SELOBJ - name of the selected inventory object"/>
+    <Keyword name="selact|$selact" desc="SELACT - name of the selected action"/>
+    <Keyword name="curacts|$curacts" desc="CURACTS - all current actions as code"/>
+    <Keyword name="curobjs|$curobjs" desc="CUROBJS - all current inventory objects as code"/>
+    <Keyword name="user_text|$user_text|usrtxt|$usrtxt" desc="USER_TEXT / USRTXT - text in the input line"/>
+    <Keyword name="maintxt|$maintxt" desc="MAINTXT - text in the main description window"/>
+    <Keyword name="stattxt|$stattxt" desc="STATTXT - text in the secondary description window"/>
   </Expressions>
   <Variables>
-    <Keyword name="args|$args|%args" desc="ARGS - array with procedure/function parameters"/>
-    <Keyword name="result|$result|%result" desc="RESULT - variable contains the result returned by the current function"/>
-    <Keyword name="disablescroll" desc="DISABLESCROLL - if the variable is not 0, it forbids automatic text scrolling when outputting"/>
-    <Keyword name="nosave" desc="NOSAVE - if the variable is not 0, saving the game state by the user is impossible"/>
-    <Keyword name="debug" desc="DEBUG - if the variable is not 0, the game identifier check is disabled when loading the state"/>
-    <Keyword name="$counter" desc="$COUNTER - variable contains the name of the counter location"/>
-    <Keyword name="$ongload" desc="$ONGLOAD - variable contains the name of the state-loading handler location"/>
-    <Keyword name="$ongsave" desc="$ONGSAVE - variable contains the name of the state-saving handler location"/>
-    <Keyword name="$onnewloc" desc="$ONNEWLOC - variable contains the name of the new-location transition handler location"/>
-    <Keyword name="$onactsel" desc="$ONACTSEL - variable contains the name of the action-selection handler location"/>
-    <Keyword name="$onobjsel" desc="$ONOBJSEL - variable contains the name of the object-selection handler location"/>
-    <Keyword name="$onobjadd" desc="$ONOBJADD - variable contains the name of the object-addition handler location"/>
-    <Keyword name="$onobjdel" desc="$ONOBJDEL - variable contains the name of the object-deletion handler location"/>
-    <Keyword name="$usercom" desc="$USERCOM - variable contains the name of the input-line handler location"/>
-    <Keyword name="usehtml" desc="USEHTML - if the variable is not 0, enables the use of HTML"/>
-    <Keyword name="bcolor" desc="BCOLOR - variable contains the background color"/>
-    <Keyword name="fcolor" desc="FCOLOR - variable contains the main font color"/>
-    <Keyword name="lcolor" desc="LCOLOR - variable contains the main link color"/>
-    <Keyword name="fsize" desc="FSIZE - variable contains the main font size"/>
-    <Keyword name="$fname" desc="$FNAME - variable contains the name of the main font"/>
-    <Keyword name="$backimage" desc="$BACKIMAGE - variable contains the path to the background image"/>
+    <Keyword name="args|$args|%args" desc="ARGS - array of parameters passed to the current location or code"/>
+    <Keyword name="result|$result|%result" desc="RESULT - result returned by the current location or code"/>
+    <Keyword name="disablescroll" desc="DISABLESCROLL - if not 0, new text isn't scrolled into view automatically"/>
+    <Keyword name="nosave" desc="NOSAVE - if not 0, the player can't save the game"/>
+    <Keyword name="debug" desc="DEBUG - if not 0, a game state is loaded without checking the game identifier"/>
+    <Keyword name="$counter" desc="$COUNTER - name of the counter location"/>
+    <Keyword name="$ongload" desc="$ONGLOAD - name of the location that runs after loading a game state"/>
+    <Keyword name="$ongsave" desc="$ONGSAVE - name of the location that runs before saving a game state"/>
+    <Keyword name="$onnewloc" desc="$ONNEWLOC - name of the location that runs when going to a new location"/>
+    <Keyword name="$onactsel" desc="$ONACTSEL - name of the location that runs when an action is selected"/>
+    <Keyword name="$onobjsel" desc="$ONOBJSEL - name of the location that runs when an inventory object is selected"/>
+    <Keyword name="$onobjadd" desc="$ONOBJADD - name of the location that runs when an inventory object is added"/>
+    <Keyword name="$onobjdel" desc="$ONOBJDEL - name of the location that runs when an inventory object is deleted"/>
+    <Keyword name="$usercom" desc="$USERCOM - name of the location that runs when the player enters text in the input line"/>
+    <Keyword name="usehtml" desc="USEHTML - if not 0, texts can use HTML"/>
+    <Keyword name="bcolor" desc="BCOLOR - background color"/>
+    <Keyword name="fcolor" desc="FCOLOR - font color"/>
+    <Keyword name="lcolor" desc="LCOLOR - link color"/>
+    <Keyword name="fsize" desc="FSIZE - font size"/>
+    <Keyword name="$fname" desc="$FNAME - font name"/>
+    <Keyword name="$backimage" desc="$BACKIMAGE - path to the background image"/>
   </Variables>
 </QGen-keywords>
