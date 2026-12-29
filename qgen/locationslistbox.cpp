@@ -89,7 +89,7 @@ void LocationsListBox::OnSettingsUpdated(bool isFromObservable)
     }
 }
 
-bool LocationsListBox::IsItemOk(wxTreeItemId id, int flags)
+bool LocationsListBox::IsItemHit(wxTreeItemId id, int flags)
 {
     return id.IsOk() &&
         ((flags & wxTREE_HITTEST_ONITEMINDENT) |
@@ -103,7 +103,7 @@ void LocationsListBox::OnLeftDown(wxMouseEvent &event)
     _controls->ApplyLocationsFilter();
     int flags;
     wxTreeItemId id(HitTest(event.GetPosition(), flags));
-    if (IsItemOk(id, flags))
+    if (IsItemHit(id, flags))
         _pressedId = id;
     else
         _pressedId.Unset();
@@ -118,7 +118,7 @@ void LocationsListBox::OnRightClick(wxMouseEvent &event)
     wxMenu menu;
     int flags;
     wxTreeItemId id(HitTest(event.GetPosition(), flags));
-    if (IsItemOk(id, flags))
+    if (IsItemHit(id, flags))
     {
         SetFocus();
         SelectItem(id);
@@ -150,7 +150,15 @@ void LocationsListBox::OnDoubleClick(wxMouseEvent &event)
     _controls->ApplyLocationsFilter();
     int flags;
     wxTreeItemId id(HitTest(event.GetPosition(), flags));
-    if (IsItemOk(id, flags))
+    if (IsItemHit(id, flags))
+        OpenItem(id);
+    else
+        event.Skip();
+}
+
+void LocationsListBox::OpenItem(const wxTreeItemId &id)
+{
+    if (id != GetRootItem() && id.IsOk())
     {
         switch (GetItemType(id))
         {
@@ -168,8 +176,6 @@ void LocationsListBox::OnDoubleClick(wxMouseEvent &event)
             break;
         }
     }
-    else
-        event.Skip();
 }
 
 void LocationsListBox::InsertLocation(const wxString &name, const wxString &pos, const wxString &folder)
@@ -684,7 +690,7 @@ void LocationsListBox::OnMouseMove(wxMouseEvent &event)
         bool hideTip = true;
         _prevMousePos = mousePos;
         wxTreeItemId id(HitTest(mousePos, flags));
-        if (!event.Dragging() && IsItemOk(id, flags))
+        if (!event.Dragging() && IsItemHit(id, flags))
         {
             if (GetItemType(id) != DRAG_FOLDER)
             {
@@ -748,6 +754,13 @@ void LocationsListBox::HideTip()
 
 void LocationsListBox::OnKeyDown(wxKeyEvent &event)
 {
-    if (!_controls->ExecuteHotkey(event.GetKeyCode(), event.GetModifiers()))
+    int keyCode = event.GetKeyCode();
+    if (_controls->ExecuteHotkey(keyCode, event.GetModifiers()))
+        return;
+
+    bool isEnter = (keyCode == WXK_RETURN || keyCode == WXK_NUMPAD_ENTER);
+    if (isEnter && !event.HasAnyModifiers())
+        OpenItem(GetSelection());
+    else
         event.Skip();
 }

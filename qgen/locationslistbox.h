@@ -82,7 +82,8 @@
         void OnLeaveWindow(wxMouseEvent &event);
         void OnKillFocus(wxFocusEvent &event);
         void OnTimer(wxTimerEvent &event);
-        bool IsItemOk(wxTreeItemId id, int flags);
+        bool IsItemHit(wxTreeItemId id, int flags);
+        void OpenItem(const wxTreeItemId &id);
         wxTreeItemId GetLocByName(const wxTreeItemId &parent, const wxString &name);
         wxTreeItemId GetFolderByName(const wxString &name);
         long GetItemType(const wxTreeItemId &id);
