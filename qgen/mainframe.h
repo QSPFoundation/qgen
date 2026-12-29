@@ -82,6 +82,7 @@
         ID_LOC_SORTASC,
         ID_LOC_SORTDESC,
         ID_LOC_JUMPLOC,
+        ID_LOC_JUMPLOCSLIST,
         ID_LOC_EXPAND,
         ID_LOC_COLLAPSE,
         ID_LOC_DESCVISIBLE,
@@ -164,6 +165,7 @@
         void OnPasteLocation(wxCommandEvent &event);
         void OnSortLocations(wxCommandEvent &event);
         void OnJumpLocation(wxCommandEvent &event);
+        void OnJumpLocationsList(wxCommandEvent &event);
         void OnExpandLocation(wxCommandEvent &event);
         void OnCollapseLocation(wxCommandEvent &event);
         void OnToggleToolbar(wxCommandEvent &event);

@@ -75,6 +75,7 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_MENU(ID_LOC_SORTASC, MainFrame::OnSortLocations)
     EVT_MENU(ID_LOC_SORTDESC, MainFrame::OnSortLocations)
     EVT_MENU(ID_LOC_JUMPLOC, MainFrame::OnJumpLocation)
+    EVT_MENU(ID_LOC_JUMPLOCSLIST, MainFrame::OnJumpLocationsList)
     EVT_MENU(ID_LOC_EXPAND, MainFrame::OnExpandLocation)
     EVT_MENU(ID_LOC_COLLAPSE, MainFrame::OnCollapseLocation)
     EVT_MENU(ID_ACTION_ADD, MainFrame::OnCreateAction)
@@ -180,6 +181,7 @@ void MainFrame::CreateMenuBar()
     file_menu->Append(ID_GAME_NEW, wxT("-"));
     file_menu->Append(ID_GAME_OPEN, wxT("-"));
     file_menu->Append(ID_GAME_MERGE, wxT("-"));
+    file_menu->AppendSeparator();
     file_menu->Append(ID_GAME_SAVE, wxT("-"));
     file_menu->Append(ID_GAME_SAVEAS, wxT("-"));
     file_menu->AppendSeparator();
@@ -197,10 +199,11 @@ void MainFrame::CreateMenuBar()
 
     wxMenu *util_menu = new wxMenu;
     util_menu->Append(ID_GAME_PLAY, wxT("-"));
+    util_menu->Append(ID_UTIL_INF, wxT("-"));
+    util_menu->AppendSeparator();
     util_menu->Append(ID_UTIL_FIND, wxT("-"));
     util_menu->Append(ID_UTIL_FINDNEXT, wxT("-"));
     util_menu->Append(ID_UTIL_FINDPREV, wxT("-"));
-    util_menu->Append(ID_UTIL_INF, wxT("-"));
     util_menu->AppendSeparator();
     util_menu->Append(ID_UTIL_OPTIONS, wxT("-"));
 
@@ -238,6 +241,7 @@ void MainFrame::CreateMenuBar()
     loc_menu->Append(ID_LOC_SORTDESC, wxT("-"));
     loc_menu->AppendSeparator();
     loc_menu->Append(ID_LOC_JUMPLOC, wxT("-"));
+    loc_menu->Append(ID_LOC_JUMPLOCSLIST, wxT("-"));
 
     wxMenu *text_menu = new wxMenu;
     text_menu->Append(ID_TEXT_UNDO, wxT("-"));
@@ -270,8 +274,8 @@ void MainFrame::CreateMenuBar()
     wxMenu *help_menu = new wxMenu;
     help_menu->Append(ID_HELP, wxT("-"));
     help_menu->Append(ID_HELP_SEARCH, wxT("-"));
-    help_menu->Append(ID_HELP_CHECKUPDATES, wxT("-"));
     help_menu->AppendSeparator();
+    help_menu->Append(ID_HELP_CHECKUPDATES, wxT("-"));
     help_menu->Append(ID_ABOUT, wxT("-"));
 
     _menu_bar = new wxMenuBar;
@@ -390,7 +394,8 @@ void MainFrame::OnSettingsUpdated(bool isFromObservable)
     menuBar->SetLabel(ID_ACTION_DELALL, _("D&elete all\tAlt+F10"));
     menuBar->SetLabel(ID_LOC_SORTASC, _("So&rt ascending\tCtrl+Shift+O"));
     menuBar->SetLabel(ID_LOC_SORTDESC, _("Sor&t descending\tCtrl+Shift+P"));
-    menuBar->SetLabel(ID_LOC_JUMPLOC, _("G&o to selected location\tCtrl+G"));
+    menuBar->SetLabel(ID_LOC_JUMPLOC, _("G&o to location under cursor\tCtrl+G"));
+    menuBar->SetLabel(ID_LOC_JUMPLOCSLIST, _("Go to location l&ist\tCtrl+E"));
     // Text
     menuBar->SetLabel(ID_TEXT_UNDO, _("&Undo\tCtrl+Z"));
     menuBar->SetLabel(ID_TEXT_REDO, _("&Redo\tCtrl+Y"));
@@ -1105,6 +1110,14 @@ void MainFrame::OnCollapseLocation(wxCommandEvent &WXUNUSED(event))
 void MainFrame::OnJumpLocation(wxCommandEvent &WXUNUSED(event))
 {
     _controls->JumpToSelectedLoc();
+}
+
+void MainFrame::OnJumpLocationsList(wxCommandEvent &WXUNUSED(event))
+{
+    if (!_manager.GetPane(wxT("LocationList")).IsShown())
+        TogglePaneVisibility(wxT("LocationList"));
+    _locListBox->SetFocus();
+    _locListBox->ScrollToSelection();
 }
 
 void MainFrame::OnKeyDown(wxKeyEvent &event)

@@ -147,6 +147,9 @@ void SyntaxTextBox::OnSettingsUpdated(bool isFromObservable)
         StyleSetForeground(wxSTC_B_KEYWORD2, settings->GetColour(SYNTAX_FUNCTIONS));
         StyleSetFont(wxSTC_B_KEYWORD3, settings->GetFont(SYNTAX_SYS_VARIABLES));
         StyleSetForeground(wxSTC_B_KEYWORD3, settings->GetColour(SYNTAX_SYS_VARIABLES));
+        // Location calls
+        StyleSetFont(wxSTC_B_DOCKEYWORD, settings->GetFont(SYNTAX_LOC_CALLS));
+        StyleSetForeground(wxSTC_B_DOCKEYWORD, settings->GetColour(SYNTAX_LOC_CALLS));
         // Strings
         StyleSetFont(wxSTC_B_STRING, settings->GetFont(SYNTAX_STRINGS));
         StyleSetForeground(wxSTC_B_STRING, settings->GetColour(SYNTAX_STRINGS));
@@ -158,6 +161,8 @@ void SyntaxTextBox::OnSettingsUpdated(bool isFromObservable)
         // Operations
         StyleSetFont(wxSTC_B_OPERATOR, settings->GetFont(SYNTAX_OPERATIONS));
         StyleSetForeground(wxSTC_B_OPERATOR, settings->GetColour(SYNTAX_OPERATIONS));
+        StyleSetFont(wxSTC_B_DOCLINE, settings->GetFont(SYNTAX_OPERATIONS));
+        StyleSetForeground(wxSTC_B_DOCLINE, settings->GetColour(SYNTAX_OPERATIONS));
         // Labels
         StyleSetFont(wxSTC_B_LABEL, settings->GetFont(SYNTAX_LABELS));
         StyleSetForeground(wxSTC_B_LABEL, settings->GetColour(SYNTAX_LABELS));
@@ -324,7 +329,7 @@ void SyntaxTextBox::OnRightClick(wxMouseEvent& event)
         if (_style & SYNTAX_STYLE_CODE)
         {
             menu.AppendSeparator();
-            menu.Append(ID_LOC_JUMPLOC, _("Go to selected location"));
+            menu.Append(ID_LOC_JUMPLOC, _("Go to location under cursor"));
         }
         PopupMenu(&menu);
     }

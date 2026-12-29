@@ -391,8 +391,8 @@ msgstr "Цвет функций:"
 msgid "Functions font:"
 msgstr "Шрифт функций:"
 
-msgid "G&o to selected location\tCtrl+G"
-msgstr "П&ерейти на выбранную локацию\tCtrl+G"
+msgid "G&o to location under cursor\tCtrl+G"
+msgstr "П&ерейти на локацию под курсором\tCtrl+G"
 
 msgid "Game password"
 msgstr "Ввод пароля"
@@ -403,8 +403,11 @@ msgstr "Информация об игре"
 msgid "General"
 msgstr "Основные"
 
-msgid "Go to selected location"
-msgstr "Перейти на выбранную локацию"
+msgid "Go to location l&ist\tCtrl+E"
+msgstr "Перейти к списку &локаций\tCtrl+E"
+
+msgid "Go to location under cursor"
+msgstr "Перейти на локацию под курсором"
 
 msgid "Help"
 msgstr "Помощь"
@@ -492,6 +495,12 @@ msgstr ""
 
 msgid "Location actions:\n"
 msgstr "Действия на локации:\n"
+
+msgid "Location calls color:"
+msgstr "Цвет вызовов локаций:"
+
+msgid "Location calls font:"
+msgstr "Шрифт вызовов локаций:"
 
 msgid "Location code:"
 msgstr "Код локации:"

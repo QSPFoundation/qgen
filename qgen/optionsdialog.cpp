@@ -27,6 +27,7 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_BUTTON(ID_COLORS_STATEMENTS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_FUNCTIONS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_SYSVARIABLES, OptionsDialog::OnColorSelect)
+    EVT_BUTTON(ID_COLORS_LOCCALLS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_STRINGS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_NUMBERS, OptionsDialog::OnColorSelect)
     EVT_BUTTON(ID_COLORS_OPERATIONSBRACKETS, OptionsDialog::OnColorSelect)
@@ -43,6 +44,7 @@ BEGIN_EVENT_TABLE(OptionsDialog, wxDialog)
     EVT_BUTTON(ID_FONTS_STATEMENTS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_FUNCTIONS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_SYSVARIABLES, OptionsDialog::OnFontSelect)
+    EVT_BUTTON(ID_FONTS_LOCCALLS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_STRINGS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_NUMBERS, OptionsDialog::OnFontSelect)
     EVT_BUTTON(ID_FONTS_OPERATIONSBRACKETS, OptionsDialog::OnFontSelect)
@@ -262,6 +264,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, IControls *controls, int style) :
     AddSyntaxColorConfig(ID_COLORS_STATEMENTS, SYNTAX_STATEMENTS, wxT("Statements color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_FUNCTIONS, SYNTAX_FUNCTIONS, wxT("Functions color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_SYSVARIABLES, SYNTAX_SYS_VARIABLES, wxT("System variables color:"), topSizerColors);
+    AddSyntaxColorConfig(ID_COLORS_LOCCALLS, SYNTAX_LOC_CALLS, wxT("Location calls color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_STRINGS, SYNTAX_STRINGS, wxT("Strings color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_NUMBERS, SYNTAX_NUMBERS, wxT("Numbers color:"), topSizerColors);
     AddSyntaxColorConfig(ID_COLORS_OPERATIONSBRACKETS, SYNTAX_OPERATIONS, wxT("Operations color:"), topSizerColors);
@@ -287,6 +290,7 @@ OptionsDialog::OptionsDialog(wxFrame *parent, IControls *controls, int style) :
     AddSyntaxFontConfig(ID_FONTS_STATEMENTS, SYNTAX_STATEMENTS, false, wxT("Statements font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_FUNCTIONS, SYNTAX_FUNCTIONS, false, wxT("Functions font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_SYSVARIABLES, SYNTAX_SYS_VARIABLES, false, wxT("System variables font:"), topSizerFonts);
+    AddSyntaxFontConfig(ID_FONTS_LOCCALLS, SYNTAX_LOC_CALLS, false, wxT("Location calls font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_STRINGS, SYNTAX_STRINGS, false, wxT("Strings font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_NUMBERS, SYNTAX_NUMBERS, false, wxT("Numbers font:"), topSizerFonts);
     AddSyntaxFontConfig(ID_FONTS_OPERATIONSBRACKETS, SYNTAX_OPERATIONS, false, wxT("Operations font:"), topSizerFonts);

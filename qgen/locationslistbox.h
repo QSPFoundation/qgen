@@ -108,6 +108,7 @@
         void DeleteLocation(const wxString &name);
         bool SelectLocation(const wxString &name);
         void SelectFolder(const wxString &name);
+        void ScrollToSelection();
         void SetLocName(const wxString &name, const wxString &newName);
         void SetFolderName(const wxString &name, const wxString &newName);
         wxString GetStringSelection();

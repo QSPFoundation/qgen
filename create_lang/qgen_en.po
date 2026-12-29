@@ -391,8 +391,8 @@ msgstr "Functions color:"
 msgid "Functions font:"
 msgstr "Functions font:"
 
-msgid "G&o to selected location\tCtrl+G"
-msgstr "G&o to selected location\tCtrl+G"
+msgid "G&o to location under cursor\tCtrl+G"
+msgstr "G&o to location under cursor\tCtrl+G"
 
 msgid "Game password"
 msgstr "Game password"
@@ -403,8 +403,11 @@ msgstr "Game statistics"
 msgid "General"
 msgstr "General"
 
-msgid "Go to selected location"
-msgstr "Go to selected location"
+msgid "Go to location l&ist\tCtrl+E"
+msgstr "Go to location l&ist\tCtrl+E"
+
+msgid "Go to location under cursor"
+msgstr "Go to location under cursor"
 
 msgid "Help"
 msgstr "Help"
@@ -492,6 +495,12 @@ msgstr ""
 
 msgid "Location actions:\n"
 msgstr "Location actions:\n"
+
+msgid "Location calls color:"
+msgstr "Location calls color:"
+
+msgid "Location calls font:"
+msgstr "Location calls font:"
 
 msgid "Location code:"
 msgstr "Location code:"

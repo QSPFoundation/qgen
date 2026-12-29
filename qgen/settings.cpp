@@ -53,6 +53,7 @@ static const DefaultSyntaxColour DefaultSyntaxColours[] =
     { SYNTAX_STATEMENTS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
     { SYNTAX_FUNCTIONS, wxColour(0, 0, 255), wxColour(86, 156, 214) },
     { SYNTAX_SYS_VARIABLES, wxColour(0, 0, 255), wxColour(86, 156, 214) },
+    { SYNTAX_LOC_CALLS, wxColour(121, 94, 38), wxColour(220, 220, 170) },
     { SYNTAX_STRINGS, wxColour(0, 120, 25), wxColour(106, 190, 106) },
     { SYNTAX_NUMBERS, wxColour(150, 0, 150), wxColour(197, 134, 192) },
     { SYNTAX_OPERATIONS, wxColour(0, 0, 140), wxColour(156, 170, 255) },
@@ -121,6 +122,7 @@ void Settings::InitSettings()
     _font[SYNTAX_STATEMENTS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_FUNCTIONS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_SYS_VARIABLES] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
+    _font[SYNTAX_LOC_CALLS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_STRINGS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Courier New"));
     _font[SYNTAX_NUMBERS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
     _font[SYNTAX_OPERATIONS] = wxFont(10, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Courier New"));
@@ -189,6 +191,7 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Fonts/Statements"), &_font[SYNTAX_STATEMENTS]);
     cfg.Read(wxT("Fonts/Functions"), &_font[SYNTAX_FUNCTIONS]);
     cfg.Read(wxT("Fonts/SysVariables"), &_font[SYNTAX_SYS_VARIABLES]);
+    cfg.Read(wxT("Fonts/LocCalls"), &_font[SYNTAX_LOC_CALLS], _font[SYNTAX_FUNCTIONS]);
     cfg.Read(wxT("Fonts/Strings"), &_font[SYNTAX_STRINGS]);
     cfg.Read(wxT("Fonts/Numbers"), &_font[SYNTAX_NUMBERS]);
     cfg.Read(wxT("Fonts/Operations"), &_font[SYNTAX_OPERATIONS]);
@@ -200,6 +203,7 @@ void Settings::LoadSettings()
     cfg.Read(wxT("Colours/Statements"), &_colour[SYNTAX_STATEMENTS]);
     cfg.Read(wxT("Colours/Functions"), &_colour[SYNTAX_FUNCTIONS]);
     cfg.Read(wxT("Colours/SysVariables"), &_colour[SYNTAX_SYS_VARIABLES]);
+    cfg.Read(wxT("Colours/LocCalls"), &_colour[SYNTAX_LOC_CALLS], _colour[SYNTAX_FUNCTIONS]);
     cfg.Read(wxT("Colours/Strings"), &_colour[SYNTAX_STRINGS]);
     cfg.Read(wxT("Colours/Numbers"), &_colour[SYNTAX_NUMBERS]);
     cfg.Read(wxT("Colours/Operations"), &_colour[SYNTAX_OPERATIONS]);
@@ -273,6 +277,7 @@ void Settings::SaveSettings()
     cfg.Write(wxT("Fonts/Statements"), _font[SYNTAX_STATEMENTS]);
     cfg.Write(wxT("Fonts/Functions"), _font[SYNTAX_FUNCTIONS]);
     cfg.Write(wxT("Fonts/SysVariables"), _font[SYNTAX_SYS_VARIABLES]);
+    cfg.Write(wxT("Fonts/LocCalls"), _font[SYNTAX_LOC_CALLS]);
     cfg.Write(wxT("Fonts/Strings"), _font[SYNTAX_STRINGS]);
     cfg.Write(wxT("Fonts/Numbers"), _font[SYNTAX_NUMBERS]);
     cfg.Write(wxT("Fonts/Operations"), _font[SYNTAX_OPERATIONS]);
@@ -283,6 +288,7 @@ void Settings::SaveSettings()
     cfg.Write(wxT("Colours/Statements"), _colour[SYNTAX_STATEMENTS]);
     cfg.Write(wxT("Colours/Functions"), _colour[SYNTAX_FUNCTIONS]);
     cfg.Write(wxT("Colours/SysVariables"), _colour[SYNTAX_SYS_VARIABLES]);
+    cfg.Write(wxT("Colours/LocCalls"), _colour[SYNTAX_LOC_CALLS]);
     cfg.Write(wxT("Colours/Strings"), _colour[SYNTAX_STRINGS]);
     cfg.Write(wxT("Colours/Numbers"), _colour[SYNTAX_NUMBERS]);
     cfg.Write(wxT("Colours/Operations"), _colour[SYNTAX_OPERATIONS]);

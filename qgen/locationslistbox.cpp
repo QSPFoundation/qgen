@@ -249,6 +249,12 @@ void LocationsListBox::SelectFolder(const wxString &name)
     if (itemId.IsOk()) SelectItem(itemId);
 }
 
+void LocationsListBox::ScrollToSelection()
+{
+    wxTreeItemId id(GetSelection());
+    if (id != GetRootItem() && id.IsOk()) EnsureVisible(id);
+}
+
 wxString LocationsListBox::GetStringSelection()
 {
     wxTreeItemId id(GetSelection());
