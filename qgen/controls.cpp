@@ -922,11 +922,9 @@ wxString Controls::GetSelectedWord() const
     return wxEmptyString;
 }
 
-bool Controls::FindSearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
+SearchStatus Controls::FindSearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
 {
-    if (!_container->GetLocationsCount()) return false;
     SyncWithLocationsList();
-
     _locNotebook->SaveOpenPages();
 
     int locIndex = -1;
@@ -934,26 +932,36 @@ bool Controls::FindSearchString(const wxString &str, bool toFindAgain, bool isCa
         locIndex = GetSelectedLocationIndex();
     if (locIndex < 0) locIndex = 0;
 
-    switch (_search->Find(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward, locIndex))
+    return _search->Find(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward, locIndex);
+}
+
+void Controls::ShowSearchStatus(SearchStatus status)
+{
+    switch (status)
     {
-    case SEARCH_FOUND:
-        return true;
     case SEARCH_ENDED:
         ShowMessage(_search->HasFoundAny() ? QGEN_MSG_SEARCHENDED : QGEN_MSG_NOTFOUND);
         break;
     case SEARCH_BADREGEXP:
         ShowMessage(QGEN_MSG_INVALIDREGEXP);
         break;
+    default:
+        break;
     }
-    return false;
 }
 
 bool Controls::SearchString(const wxString &str, bool toFindAgain, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
 {
-    if (!FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward))
-        return false;
-    ShowFoundString();
-    return true;
+    if (!_container->GetLocationsCount()) return false;
+
+    SearchStatus status = FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward);
+    if (status == SEARCH_FOUND)
+    {
+        ShowFoundString();
+        return true;
+    }
+    ShowSearchStatus(status);
+    return false;
 }
 
 void Controls::ShowFoundString()
@@ -998,65 +1006,100 @@ void Controls::ShowFoundString()
     }
 }
 
-bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceString, bool isCaseSensitive, bool isWholeString, bool isRegExp)
+bool Controls::ReplaceFieldStrings(const TextReplacementsArray &replacements)
 {
-    _locNotebook->SaveOpenPages();
-    if (!_search->CheckFoundString(str, isCaseSensitive, isWholeString, isRegExp)) return true;
-
     size_t locIndex = _search->GetLocIndex();
     size_t actIndex = _search->GetActIndex();
-    int startPos = _search->GetFoundPos();
-    wxString foundString(_search->GetFoundString());
     LocationPage *page = _locNotebook->GetPageByLocName(_container->GetLocationName(locIndex));
     bool isActionShown = page && page->GetSelectedAction() == (long)actIndex;
-    wxString newSubString(_search->GetReplacement(replaceString));
-    wxString temp;
+    wxString text(_search->GetReplacedText(replacements));
 
     switch (_search->GetFoundAt())
     {
     case SEARCH_LOCDESC:
-        temp = _container->GetLocationDesc(locIndex);
-        temp.replace(startPos, foundString.length(), newSubString);
-        _container->SetLocationDesc(locIndex, temp);
-        if (page) page->ReplaceLocDescString(startPos, startPos + foundString.length(), newSubString);
+        _container->SetLocationDesc(locIndex, text);
+        if (page) page->ReplaceLocDescStrings(replacements);
         break;
     case SEARCH_LOCCODE:
-        temp = _container->GetLocationCode(locIndex);
-        temp.replace(startPos, foundString.length(), newSubString);
-        _container->SetLocationCode(locIndex, temp);
-        if (page) page->ReplaceLocCodeString(startPos, startPos + foundString.length(), newSubString);
+        _container->SetLocationCode(locIndex, text);
+        if (page) page->ReplaceLocCodeStrings(replacements);
         break;
     case SEARCH_ACTNAME:
-        temp = _container->GetActionName(locIndex, actIndex);
-        temp.replace(startPos, foundString.length(), newSubString);
-        if (!RenameAction(locIndex, actIndex, temp)) return false;
-        break;
+        return RenameAction(locIndex, actIndex, text);
     case SEARCH_PATHPICT:
-        temp = _container->GetActionPicturePath(locIndex, actIndex);
-        temp.replace(startPos, foundString.length(), newSubString);
-        _container->SetActionPicturePath(locIndex, actIndex, temp);
-        if (isActionShown) page->ReplacePicturePathString(startPos, startPos + foundString.length(), newSubString);
+        _container->SetActionPicturePath(locIndex, actIndex, text);
+        if (isActionShown) page->ReplacePicturePathStrings(replacements);
         break;
     case SEARCH_ACTCODE:
-        temp = _container->GetActionCode(locIndex, actIndex);
-        temp.replace(startPos, foundString.length(), newSubString);
-        _container->SetActionCode(locIndex, actIndex, temp);
-        if (isActionShown) page->ReplaceActionCodeString(startPos, startPos + foundString.length(), newSubString);
+        _container->SetActionCode(locIndex, actIndex, text);
+        if (isActionShown) page->ReplaceActionCodeStrings(replacements);
+        break;
+    default:
         break;
     }
-    _search->SetReplaced(newSubString.length());
+    return true;
+}
+
+bool Controls::ReplaceSearchString(const wxString &str, const wxString &replaceString, bool isCaseSensitive, bool isWholeString, bool isRegExp)
+{
+    _locNotebook->SaveOpenPages();
+    if (!_search->CheckFoundString(str, isCaseSensitive, isWholeString, isRegExp))
+        return true;
+
+    TextReplacementsArray replacements;
+    replacements.Add(_search->GetFoundReplacement(replaceString));
+    if (!ReplaceFieldStrings(replacements))
+        return false;
+    _search->SetReplaced(replacements[0].Text.length());
     return true;
 }
 
 void Controls::ReplaceAllSearchStrings(const wxString &str, const wxString &replaceString, bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward)
 {
-    bool toFindAgain = true;
-    while (FindSearchString(str, toFindAgain, isCaseSensitive, isWholeString, isRegExp, isBackward))
+    size_t locsCount = _container->GetLocationsCount();
+    if (!locsCount) return;
+
+    FieldReplacementsArray replacements;
+    wxProgressDialog *dlgProgress = NULL;
+    wxStopWatch stopWatch;
+    long nextUpdate = QGEN_PROGRESSDELAY;
+    bool isCancelled = false;
+    SearchStatus status = FindSearchString(str, true, isCaseSensitive, isWholeString, isRegExp, isBackward);
+    while (status == SEARCH_FOUND)
     {
-        if (!ReplaceSearchString(str, replaceString, isCaseSensitive, isWholeString, isRegExp))
-            ShowFoundString();
-        toFindAgain = false;
+        replacements.Add(_search->GetFieldReplacement(replaceString));
+        if (stopWatch.Time() >= nextUpdate)
+        {
+            if (!dlgProgress)
+            {
+                dlgProgress = new wxProgressDialog(_("Replace all"), _("Replacing text..."), locsCount,
+                    GetCurrentTopLevelWindow(), wxPD_APP_MODAL|wxPD_CAN_ABORT|wxPD_AUTO_HIDE);
+            }
+            if (!dlgProgress->Update(_search->GetCheckedLocsCount()))
+            {
+                isCancelled = true;
+                break;
+            }
+            nextUpdate = stopWatch.Time() + QGEN_PROGRESSINTERVAL;
+        }
+        _search->SkipField();
+        status = FindSearchString(str, false, isCaseSensitive, isWholeString, isRegExp, isBackward);
     }
+    delete dlgProgress;
+
+    if (!isCancelled)
+    {
+        size_t i, count = replacements.GetCount();
+        for (i = 0; i < count; ++i)
+        {
+            const FieldReplacement &replacement = replacements[i];
+            _search->SelectField(replacement.LocIndex, replacement.FieldIndex);
+            if (!ReplaceFieldStrings(replacement.Items))
+                ShowFoundString();
+        }
+        ShowSearchStatus(status);
+    }
+    InitSearchData();
 }
 
 void Controls::InitSearchData()
@@ -1379,7 +1422,7 @@ bool Controls::ExecuteHotkey(int keyCode, int modifiers)
 void Controls::SetStatusText(const wxString &text)
 {
     wxStatusBar *statusBar = _mainFrame->GetStatusBar();
-    if (statusBar) statusBar->SetStatusText(text);
+    if (statusBar) statusBar->SetStatusText(text, STATUS_HINT);
 }
 
 void Controls::SelectLocation(size_t locIndex)

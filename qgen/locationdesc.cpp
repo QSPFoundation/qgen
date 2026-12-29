@@ -77,9 +77,9 @@ void LocationDesc::DeselectText()
     _text->SelectNone();
 }
 
-void LocationDesc::ReplaceString(long start, long end, const wxString& str)
+void LocationDesc::ReplaceStrings(const TextReplacementsArray &replacements)
 {
-    _text->Replace(start, end, str);
+    _text->ReplaceStrings(replacements);
 }
 
 void LocationDesc::OnSettingsUpdated(bool isFromObservable /*= false*/)

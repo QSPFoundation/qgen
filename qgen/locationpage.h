@@ -81,10 +81,10 @@
         void SelectActionCodeString(long startPos, long lastPos);
         void DeselectText();
 
-        void ReplaceLocDescString(long start, long end, const wxString& str);
-        void ReplaceLocCodeString(long start, long end, const wxString& str);
-        void ReplacePicturePathString(long start, long end, const wxString& str);
-        void ReplaceActionCodeString(long start, long end, const wxString& str);
+        void ReplaceLocDescStrings(const TextReplacementsArray &replacements);
+        void ReplaceLocCodeStrings(const TextReplacementsArray &replacements);
+        void ReplacePicturePathStrings(const TextReplacementsArray &replacements);
+        void ReplaceActionCodeStrings(const TextReplacementsArray &replacements);
     };
 
 #endif

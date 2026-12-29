@@ -136,14 +136,14 @@ void LocationActions::DeselectText()
     _actCode->DeselectText();
 }
 
-void LocationActions::ReplacePicturePathString(long start, long end, const wxString& str)
+void LocationActions::ReplacePicturePathStrings(const TextReplacementsArray &replacements)
 {
-    _actCode->ReplacePicturePathString(start, end, str);
+    _actCode->ReplacePicturePathStrings(replacements);
 }
 
-void LocationActions::ReplaceActionCodeString(long start, long end, const wxString& str)
+void LocationActions::ReplaceActionCodeStrings(const TextReplacementsArray &replacements)
 {
-    _actCode->ReplaceCodeString(start, end, str);
+    _actCode->ReplaceCodeStrings(replacements);
 }
 
 void LocationActions::MoveActionTo(size_t actIndex, size_t moveTo)

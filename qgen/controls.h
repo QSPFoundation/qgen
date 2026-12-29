@@ -25,7 +25,9 @@
     #include <wx/wx.h>
     #include <wx/clipbrd.h>
     #include <wx/filename.h>
+    #include <wx/progdlg.h>
     #include <wx/regex.h>
+    #include <wx/stopwatch.h>
     #include <wx/tokenzr.h>
     #include "mainframe.h"
     #include "datacontainer.h"
@@ -42,6 +44,9 @@
     #endif
     #include "utils.h"
     #include "gamesearch.h"
+
+    #define QGEN_PROGRESSDELAY 1000
+    #define QGEN_PROGRESSINTERVAL 100
 
     class Controls : public IControls
     {
@@ -64,9 +69,11 @@
         long _execHotkeyEnters;
         wxLocale * _locale;
 
-        bool FindSearchString(const wxString &str, bool toFindAgain,
+        SearchStatus FindSearchString(const wxString &str, bool toFindAgain,
             bool isCaseSensitive, bool isWholeString, bool isRegExp, bool isBackward);
+        void ShowSearchStatus(SearchStatus status);
         void ShowFoundString();
+        bool ReplaceFieldStrings(const TextReplacementsArray &replacements);
         void UpdateLocationsList(const wxString &filter);
         bool CheckNameLength(const wxString &name, size_t maxLength, long errorCode);
         bool SearchHelpFile();

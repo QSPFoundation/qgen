@@ -80,7 +80,7 @@
         void SetValue(const wxString &str);
         void SetSelection(long from, long to);
         void SelectNone();
-        void Replace(long from, long to, const wxString &str);
+        void ReplaceStrings(const TextReplacementsArray &replacements);
         long GetInsertionPoint() const;
         wxString GetStringSelection() const;
         void RemoveSelection();

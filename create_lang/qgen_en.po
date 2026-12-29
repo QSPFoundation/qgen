@@ -511,6 +511,9 @@ msgstr "Location: \"%s\""
 msgid "Locations"
 msgstr "Locations"
 
+msgid "Locations: %i"
+msgstr "Locations: %i"
+
 msgid "Locations without \"on visit\" code: %i\n"
 msgstr "Locations without \"on visit\" code: %i\n"
 
@@ -722,6 +725,9 @@ msgstr "Replace location"
 
 msgid "Replace the selected location with the clipboard data"
 msgstr "Replace the selected location with the clipboard data"
+
+msgid "Replacing text..."
+msgstr "Replacing text..."
 
 msgid "Reset"
 msgstr "Reset"

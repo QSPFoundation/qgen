@@ -108,13 +108,13 @@ BEGIN_EVENT_TABLE(MainFrame, wxFrame)
     EVT_MENU_OPEN(MainFrame::OnUpdateMenuItems)
     EVT_UPDATE_UI(wxID_ANY, MainFrame::OnUpdateCommand)
     EVT_TIMER(ID_TIMER_AUTO_SAVE, MainFrame::OnTimerAutoSave)
-    EVT_TIMER(ID_TIMER_UPD_TITLE, MainFrame::OnTimerUpdateTitle)
+    EVT_TIMER(ID_TIMER_UPD_INFO, MainFrame::OnTimerUpdateInfo)
     EVT_KEY_DOWN(MainFrame::OnKeyDown)
 END_EVENT_TABLE()
 
 MainFrame::MainFrame(IControls *controls) :
     _timerAutoSave(this, ID_TIMER_AUTO_SAVE),
-    _timerUpdTitle(this, ID_TIMER_UPD_TITLE)
+    _timerUpdInfo(this, ID_TIMER_UPD_INFO)
 {
     Bind(wxEVT_WEBREQUEST_STATE, &MainFrame::OnVersionRequestState, this);
 
@@ -122,7 +122,7 @@ MainFrame::MainFrame(IControls *controls) :
 
     _controls = controls;
     Create(wxSize(640, 480), wxDEFAULT_FRAME_STYLE);
-    _timerUpdTitle.Start(500);
+    _timerUpdInfo.Start(500);
     _findDlg = NULL;
     _isAutoSaveFailed = false;
 
@@ -156,7 +156,7 @@ bool MainFrame::Create(const wxSize &size, long style)
 void MainFrame::CreateControls()
 {
     _manager.SetManagedWindow(this);
-    CreateStatusBar();
+    CreateMainStatusBar();
     CreateMenuBar();
     CreateMainToolBar();
     CreateNotebook();
@@ -298,6 +298,13 @@ void MainFrame::UpdateMenuBitmaps()
         item->SetBitmap(Icons::GetBitmap(MenuIcons[i].Svg, 16, backColor));
         menu->Insert(pos, item);
     }
+}
+
+void MainFrame::CreateMainStatusBar()
+{
+    const int widths[] = { -1, FromDIP(130) };
+    CreateStatusBar(WXSIZEOF(widths));
+    SetStatusWidths(WXSIZEOF(widths), widths);
 }
 
 void MainFrame::CreateMainToolBar()
@@ -573,7 +580,7 @@ void MainFrame::LoadLayout()
     wxStatusBar *statusBar = GetStatusBar();
     if (settings->GetShowStatusBar())
     {
-        if (!statusBar) CreateStatusBar();
+        if (!statusBar) CreateMainStatusBar();
     }
     else
     {
@@ -649,7 +656,7 @@ void MainFrame::OnToggleStatusbar(wxCommandEvent &WXUNUSED(event))
         statusBar->Destroy();
     }
     else
-        CreateStatusBar();
+        CreateMainStatusBar();
 }
 
 bool MainFrame::TryBefore(wxEvent &event)
@@ -961,9 +968,10 @@ void MainFrame::OnTimerAutoSave(wxTimerEvent &WXUNUSED(event))
     _timerAutoSave.StartOnce();
 }
 
-void MainFrame::OnTimerUpdateTitle(wxTimerEvent &WXUNUSED(event))
+void MainFrame::OnTimerUpdateInfo(wxTimerEvent &WXUNUSED(event))
 {
     UpdateTitle();
+    UpdateLocationsCount();
 }
 
 bool MainFrame::SelectTxt2Gam()
@@ -1036,6 +1044,18 @@ void MainFrame::UpdateTitle()
     else
         title.Printf(wxT("* %s - %s %s"), _controls->GetGamePath(), QGEN_TITLE, QGEN_VER);
     SetTitle(title);
+}
+
+void MainFrame::UpdateLocationsCount()
+{
+    wxStatusBar *statusBar = GetStatusBar();
+    if (statusBar)
+    {
+        wxString locsInfo;
+        int locsCount = _controls->GetContainer()->GetLocationsCount();
+        locsInfo.Printf(_("Locations: %i"), locsCount);
+        statusBar->SetStatusText(locsInfo, STATUS_LOCSCOUNT);
+    }
 }
 
 void MainFrame::OnTabMenu(wxCommandEvent &event)

@@ -390,10 +390,26 @@ void SyntaxTextBox::SelectNone()
     SetEmptySelection(GetCurrentPos());
 }
 
-void SyntaxTextBox::Replace(long from, long to, const wxString &str)
+void SyntaxTextBox::ReplaceStrings(const TextReplacementsArray &replacements)
 {
-    SetSelection(from, to);
-    wxStyledTextCtrl::Replace(GetSelectionStart(), GetSelectionEnd(), str);
+    wxString text(GetText());
+    size_t i, count = replacements.GetCount();
+    int pos = 0, charIndex = 0;
+    BeginUndoAction();
+    for (i = 0; i < count; ++i)
+    {
+        const TextReplacement &replacement = replacements[i];
+        wxString skippedText(text.Mid(charIndex, replacement.StartPos - charIndex));
+        wxString foundText(text.Mid(replacement.StartPos, replacement.EndPos - replacement.StartPos));
+        int start = pos + skippedText.utf8_str().length();
+        int end = start + foundText.utf8_str().length();
+        EnsureVisible(LineFromPosition(start));
+        SetTargetRange(start, end);
+        ReplaceTarget(replacement.Text);
+        pos = GetTargetEnd();
+        charIndex = replacement.EndPos;
+    }
+    EndUndoAction();
 }
 
 long SyntaxTextBox::GetInsertionPoint() const

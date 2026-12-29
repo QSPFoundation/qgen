@@ -77,9 +77,9 @@ void LocationCode::DeselectText()
     _text->SelectNone();
 }
 
-void LocationCode::ReplaceString(long start, long end, const wxString& str)
+void LocationCode::ReplaceStrings(const TextReplacementsArray &replacements)
 {
-    _text->Replace(start, end, str);
+    _text->ReplaceStrings(replacements);
 }
 
 void LocationCode::ExpandCollapseAll(bool isExpanded)

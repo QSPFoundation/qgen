@@ -21,6 +21,10 @@
 
 #include "gamesearch.h"
 #include "game.h"
+#include <wx/arrimpl.cpp>
+
+WX_DEFINE_OBJARRAY(TextReplacementsArray);
+WX_DEFINE_OBJARRAY(FieldReplacementsArray);
 
 static const SearchPlace LocationFields[] = { SEARCH_LOCNAME, SEARCH_LOCDESC, SEARCH_LOCCODE };
 static const SearchPlace ActionFields[] = { SEARCH_ACTNAME, SEARCH_PATHPICT, SEARCH_ACTCODE };
@@ -41,15 +45,16 @@ void GameSearch::Init()
     _locIndex = 0;
     _fieldIndex = 0;
     _foundPos = 0;
-    _searchPos = 0;
     _forwardPos = 0;
     _foundString.Clear();
+    _foundGroups.Clear();
     _fieldText.Clear();
     _foundAt = SEARCH_NONE;
     _foundAny = false;
     _cycleLocIndex = 0;
     _cycleFieldIndex = 0;
     _cycleRestLength = 0;
+    _checkedLocsCount = 0;
     _isLastVisit = false;
     _isEnded = true;
 }
@@ -110,21 +115,6 @@ int GameSearch::GetMovedPos(const wxString &oldText, const wxString &newText, in
     return wxMin(pos, newEnd);
 }
 
-wxString GameSearch::GetRegExpReplacement(const wxString &replaceString)
-{
-    /* wxRegEx inserts the whole match for an unescaped & */
-    wxString res;
-    bool isEscaped = false;
-    for (size_t i = 0; i < replaceString.length(); ++i)
-    {
-        if (replaceString[i] == wxT('&') && !isEscaped)
-            res += wxT('\\');
-        res += replaceString[i];
-        isEscaped = (replaceString[i] == wxT('\\') && !isEscaped);
-    }
-    return res;
-}
-
 size_t GameSearch::GetFieldsCount() const
 {
     return WXSIZEOF(LocationFields) + WXSIZEOF(ActionFields) * _container->GetActionsCount(_locIndex);
@@ -157,6 +147,7 @@ void GameSearch::StartCycle()
     _cycleLocIndex = _locIndex;
     _cycleFieldIndex = _fieldIndex;
     _cycleRestLength = (_isBackward ? GetEndPos(_fieldText) - _forwardPos : _foundPos);
+    _checkedLocsCount = 0;
     _isLastVisit = false;
     _isEnded = false;
 }
@@ -205,6 +196,7 @@ bool GameSearch::EnterNextLocation()
             _locIndex = 0;
         EnterField(0);
     }
+    ++_checkedLocsCount;
     _isLastVisit = (_locIndex == _cycleLocIndex);
     return true;
 }
@@ -242,13 +234,10 @@ bool GameSearch::FindInField()
 
     _foundAt = GetFieldPlace(_fieldIndex);
     _foundString = res.FoundString;
-    _searchPos = res.SearchPos;
+    _foundGroups = res.Groups;
     _foundAny = true;
     if (_foundAt == SEARCH_LOCNAME)
-    {
-        _foundPos = 0;
-        _forwardPos = GetEndPos(_fieldText);
-    }
+        SkipField();
     else
     {
         _foundPos = res.Position;
@@ -288,9 +277,16 @@ SearchResult GameSearch::MatchRegExp(const wxString &text, size_t startInd) cons
     const wxRegEx &regExp = GetRegExp(startInd);
     size_t subStart, subLen, prevInd = GetPrevPos(text, startInd);
     wxString textToSearch(text.Mid(prevInd));
+    SearchResult res;
     if (regExp.Matches(textToSearch) && regExp.GetMatch(&subStart, &subLen))
-        return SearchResult((int)(prevInd + subStart), textToSearch.Mid(subStart, subLen), (int)startInd);
-    return SearchResult();
+    {
+        res.Position = prevInd + subStart;
+        res.FoundString = textToSearch.Mid(subStart, subLen);
+        size_t groupsCount = regExp.GetMatchCount();
+        for (size_t i = 0; i < groupsCount; ++i)
+            res.Groups.Add(regExp.GetMatch(textToSearch, i));
+    }
+    return res;
 }
 
 SearchResult GameSearch::FindFrom(const wxString &text, const wxString &source, size_t startInd) const
@@ -313,7 +309,7 @@ SearchResult GameSearch::FindFrom(const wxString &text, const wxString &source, 
         {
             /* We search depending on casing setting, but the found text always matches the source */
             if (!_isWholeString || IsWholeWord(text, startInd, subLen))
-                return SearchResult((int)startInd, text.Mid(startInd, subLen), (int)startInd);
+                return SearchResult((int)startInd, text.Mid(startInd, subLen));
 
             startInd = GetNextPos(text, startInd);
         }
@@ -344,6 +340,38 @@ SearchResult GameSearch::FindLast(const wxString &text, int beforePos) const
         startInd = GetForwardPos(text, res);
     }
     return lastRes;
+}
+
+wxString GameSearch::GetReplacement(const wxArrayString &groups, const wxString &replaceString) const
+{
+    if (!_isRegExp)
+        return replaceString;
+
+    wxString res;
+    size_t pos = 0, length = replaceString.length();
+    while (pos < length)
+    {
+        size_t numEnd = pos;
+        if (replaceString[pos] == wxT('\\') && pos + 1 < length)
+        {
+            ++pos;
+            numEnd = replaceString.find_first_not_of(wxT("0123456789"), pos);
+            if (numEnd == wxString::npos) numEnd = length;
+        }
+        if (numEnd > pos)
+        {
+            unsigned long groupIndex;
+            if (replaceString.Mid(pos, numEnd - pos).ToULong(&groupIndex) && groupIndex < groups.GetCount())
+                res += groups[groupIndex];
+            pos = numEnd;
+        }
+        else
+        {
+            res += replaceString[pos];
+            ++pos;
+        }
+    }
+    return res;
 }
 
 bool GameSearch::IsNewSearch(const wxString &str, bool toFindAgain) const
@@ -405,6 +433,19 @@ bool GameSearch::SkipLocation(bool isBackward)
     return EnterNextLocation();
 }
 
+void GameSearch::SkipField()
+{
+    _foundPos = 0;
+    _forwardPos = GetEndPos(_fieldText);
+}
+
+void GameSearch::SelectField(size_t locIndex, size_t fieldIndex)
+{
+    _locIndex = locIndex;
+    _fieldIndex = fieldIndex;
+    _foundAt = GetFieldPlace(fieldIndex);
+}
+
 bool GameSearch::CheckFoundString(const wxString &str, bool isCaseSensitive, bool isWholeString, bool isRegExp)
 {
     if (_foundAt == SEARCH_NONE || _foundAt == SEARCH_LOCNAME || str != _searchString)
@@ -420,15 +461,43 @@ bool GameSearch::CheckFoundString(const wxString &str, bool isCaseSensitive, boo
     return false;
 }
 
-wxString GameSearch::GetReplacement(const wxString &replaceString) const
+TextReplacement GameSearch::GetFoundReplacement(const wxString &replaceString) const
 {
-    if (!_isRegExp)
-        return replaceString;
-    size_t prevInd = GetPrevPos(_fieldText, _searchPos);
-    wxString text(_fieldText.Mid(prevInd));
-    wxString res(text);
-    GetRegExp(_searchPos).ReplaceFirst(&res, GetRegExpReplacement(replaceString));
-    return res.Mid(_foundPos - prevInd, res.length() + _foundString.length() - text.length());
+    return TextReplacement(_foundPos, _foundPos + _foundString.length(), GetReplacement(_foundGroups, replaceString));
+}
+
+FieldReplacement GameSearch::GetFieldReplacement(const wxString &replaceString) const
+{
+    wxString source(!_isRegExp && !_isCaseSensitive ? _fieldText.Upper() : _fieldText);
+    size_t startInd = 0, length = _fieldText.length();
+    FieldReplacement replacement;
+    replacement.LocIndex = _locIndex;
+    replacement.FieldIndex = _fieldIndex;
+    while (startInd <= length)
+    {
+        SearchResult res(FindFrom(_fieldText, source, startInd));
+        if (res.Position < 0)
+            break;
+        int endPos = res.Position + res.FoundString.length();
+        replacement.Items.Add(TextReplacement(res.Position, endPos, GetReplacement(res.Groups, replaceString)));
+        startInd = GetForwardPos(_fieldText, res);
+    }
+    return replacement;
+}
+
+wxString GameSearch::GetReplacedText(const TextReplacementsArray &replacements) const
+{
+    wxString text(GetFieldText()), res;
+    size_t i, copiedInd = 0, count = replacements.GetCount();
+    for (i = 0; i < count; ++i)
+    {
+        const TextReplacement &replacement = replacements[i];
+        res.append(text, copiedInd, replacement.StartPos - copiedInd);
+        res.append(replacement.Text);
+        copiedInd = replacement.EndPos;
+    }
+    res.append(text, copiedInd, text.length() - copiedInd);
+    return res;
 }
 
 void GameSearch::SetReplaced(size_t length)

@@ -46,7 +46,7 @@
         ID_LOCSLIST = 10000,
         ID_TOOLBAR,
         ID_TIMER_AUTO_SAVE,
-        ID_TIMER_UPD_TITLE,
+        ID_TIMER_UPD_INFO,
         ID_TOGGLE,
         ID_TOGGLE_TOOLBAR,
         ID_TOGGLE_STATUSBAR,
@@ -110,13 +110,19 @@
         ID_TAB_FIX
     };
 
+    enum
+    {
+        STATUS_HINT,
+        STATUS_LOCSCOUNT
+    };
+
     class MainFrame : public wxFrame, public ISettingsObserver
     {
         DECLARE_EVENT_TABLE()
     private:
         wxAuiManager _manager;
         wxTimer _timerAutoSave;
-        wxTimer _timerUpdTitle;
+        wxTimer _timerUpdInfo;
         bool _isAutoSaveFailed;
         ToolBar * _toolBar;
         wxMenuBar * _menu_bar;
@@ -187,17 +193,19 @@
         void OnUpdateMenuItems(wxMenuEvent &event);
         void OnUpdateCommand(wxUpdateUIEvent &event);
         void OnTimerAutoSave(wxTimerEvent &event);
-        void OnTimerUpdateTitle(wxTimerEvent &event);
+        void OnTimerUpdateInfo(wxTimerEvent &event);
         void OnKeyDown(wxKeyEvent &event);
 
         void CreateControls();
         void CreateMenuBar();
         void UpdateMenuBitmaps();
+        void CreateMainStatusBar();
         void CreateMainToolBar();
         void CreateLocListBox();
         void CreateNotebook();
         void LoadLayout();
         void SaveLayout();
+        void UpdateLocationsCount();
         bool CloseCurrentGame();
         void AutoSave();
         bool SelectTxt2Gam();

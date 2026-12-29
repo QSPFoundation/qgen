@@ -71,6 +71,22 @@ class LocationPage;
         UPDATE_SHOW_ALL_RESULTS
     };
 
+    struct TextReplacement
+    {
+        int StartPos;
+        int EndPos;
+        wxString Text;
+
+        TextReplacement(int startPos, int endPos, const wxString &text)
+        {
+            StartPos = startPos;
+            EndPos = endPos;
+            Text = text;
+        }
+    };
+
+    WX_DECLARE_OBJARRAY(TextReplacement, TextReplacementsArray);
+
     class IControls
     {
     public:

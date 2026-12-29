@@ -135,14 +135,19 @@ void ActionCode::DeselectText()
     _actCodeTxt->SelectNone();
 }
 
-void ActionCode::ReplacePicturePathString(long start, long end, const wxString& str)
+void ActionCode::ReplacePicturePathStrings(const TextReplacementsArray &replacements)
 {
-    _picPathTxt->Replace(start, end, str);
+    size_t i = replacements.GetCount();
+    while (i-- > 0)
+    {
+        const TextReplacement &replacement = replacements[i];
+        _picPathTxt->Replace(replacement.StartPos, replacement.EndPos, replacement.Text);
+    }
 }
 
-void ActionCode::ReplaceCodeString(long start, long end, const wxString& str)
+void ActionCode::ReplaceCodeStrings(const TextReplacementsArray &replacements)
 {
-    _actCodeTxt->Replace(start, end, str);
+    _actCodeTxt->ReplaceStrings(replacements);
 }
 
 void ActionCode::SetFocusOnActionCode()

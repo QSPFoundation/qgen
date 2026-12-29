@@ -37,21 +37,28 @@
     {
         int Position;
         wxString FoundString;
-        int SearchPos;
+        wxArrayString Groups;
 
         SearchResult()
         {
             Position = -1;
-            SearchPos = 0;
         }
 
-        SearchResult(int position, const wxString &foundString, int searchPos)
+        SearchResult(int position, const wxString &foundString)
         {
             Position = position;
             FoundString = foundString;
-            SearchPos = searchPos;
         }
     };
+
+    struct FieldReplacement
+    {
+        size_t LocIndex;
+        size_t FieldIndex;
+        TextReplacementsArray Items;
+    };
+
+    WX_DECLARE_OBJARRAY(FieldReplacement, FieldReplacementsArray);
 
     class GameSearch
     {
@@ -68,15 +75,16 @@
         size_t _locIndex;
         size_t _fieldIndex;
         int _foundPos; // position of the found text
-        int _searchPos;
         int _forwardPos;
         wxString _foundString;
+        wxArrayString _foundGroups;
         wxString _fieldText;
         SearchPlace _foundAt;
         bool _foundAny; // true if we found anything during the search session
         size_t _cycleLocIndex;
         size_t _cycleFieldIndex;
         int _cycleRestLength;
+        size_t _checkedLocsCount;
         bool _isLastVisit;
         bool _isEnded;
 
@@ -87,7 +95,6 @@
         static size_t GetPrevPos(const wxString &text, size_t pos);
         static int GetForwardPos(const wxString &text, const SearchResult &res);
         static int GetMovedPos(const wxString &oldText, const wxString &newText, int pos);
-        static wxString GetRegExpReplacement(const wxString &replaceString);
         static bool IsWholeWord(const wxString &text, size_t start, size_t length);
         size_t GetFieldsCount() const;
         wxString GetFieldText() const;
@@ -104,6 +111,7 @@
         SearchResult FindFrom(const wxString &text, const wxString &source, size_t startInd) const;
         SearchResult FindFirst(const wxString &text, int fromPos) const;
         SearchResult FindLast(const wxString &text, int beforePos) const;
+        wxString GetReplacement(const wxArrayString &groups, const wxString &replaceString) const;
     public:
         GameSearch(DataContainer *container);
 
@@ -112,11 +120,16 @@
         SearchStatus Find(const wxString &str, bool toFindAgain, bool isCaseSensitive,
             bool isWholeString, bool isRegExp, bool isBackward, size_t startLocIndex);
         bool SkipLocation(bool isBackward);
+        void SkipField();
+        void SelectField(size_t locIndex, size_t fieldIndex);
         bool CheckFoundString(const wxString &str, bool isCaseSensitive, bool isWholeString, bool isRegExp);
-        wxString GetReplacement(const wxString &replaceString) const;
+        TextReplacement GetFoundReplacement(const wxString &replaceString) const;
+        FieldReplacement GetFieldReplacement(const wxString &replaceString) const;
+        wxString GetReplacedText(const TextReplacementsArray &replacements) const;
         void SetReplaced(size_t length);
 
         SearchPlace GetFoundAt() const { return _foundAt; }
+        size_t GetCheckedLocsCount() const { return _checkedLocsCount; }
         size_t GetLocIndex() const { return _locIndex; }
         size_t GetActIndex() const { return GetFieldActIndex(_fieldIndex); }
         int GetFoundPos() const { return _foundPos; }

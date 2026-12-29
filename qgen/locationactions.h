@@ -60,8 +60,8 @@
         void SelectPicturePathString(long startPos, long lastPos);
         void SelectActionCodeString(long startPos, long lastPos);
         void DeselectText();
-        void ReplacePicturePathString(long start, long end, const wxString& str);
-        void ReplaceActionCodeString(long start, long end, const wxString& str);
+        void ReplacePicturePathStrings(const TextReplacementsArray &replacements);
+        void ReplaceActionCodeStrings(const TextReplacementsArray &replacements);
         void SetFocusOnActionCode();
     };
 

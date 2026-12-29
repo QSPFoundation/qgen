@@ -511,6 +511,9 @@ msgstr "Название локации: %s"
 msgid "Locations"
 msgstr "Локации"
 
+msgid "Locations: %i"
+msgstr "Локации: %i"
+
 msgid "Locations without \"on visit\" code: %i\n"
 msgstr "Локаций, не имеющих кода обработки события \"Посещение\": %i\n"
 
@@ -722,6 +725,9 @@ msgstr "Заменить локацию"
 
 msgid "Replace the selected location with the clipboard data"
 msgstr "Заменить выбранную локацию локацией из буфера"
+
+msgid "Replacing text..."
+msgstr "Замена текста..."
 
 msgid "Reset"
 msgstr "Сброс"

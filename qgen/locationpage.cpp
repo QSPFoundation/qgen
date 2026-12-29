@@ -211,24 +211,24 @@ void LocationPage::DeselectText()
     _locActs->DeselectText();
 }
 
-void LocationPage::ReplaceLocDescString(long start, long end, const wxString& str)
+void LocationPage::ReplaceLocDescStrings(const TextReplacementsArray &replacements)
 {
-    _locDesc->ReplaceString(start, end, str);
+    _locDesc->ReplaceStrings(replacements);
 }
 
-void LocationPage::ReplaceLocCodeString(long start, long end, const wxString& str)
+void LocationPage::ReplaceLocCodeStrings(const TextReplacementsArray &replacements)
 {
-    _locCode->ReplaceString(start, end, str);
+    _locCode->ReplaceStrings(replacements);
 }
 
-void LocationPage::ReplacePicturePathString(long start, long end, const wxString& str)
+void LocationPage::ReplacePicturePathStrings(const TextReplacementsArray &replacements)
 {
-    _locActs->ReplacePicturePathString(start, end, str);
+    _locActs->ReplacePicturePathStrings(replacements);
 }
 
-void LocationPage::ReplaceActionCodeString(long start, long end, const wxString& str)
+void LocationPage::ReplaceActionCodeStrings(const TextReplacementsArray &replacements)
 {
-    _locActs->ReplaceActionCodeString(start, end, str);
+    _locActs->ReplaceActionCodeStrings(replacements);
 }
 
 void LocationPage::MoveActionTo(size_t actIndex, size_t moveTo)
